@@ -1,0 +1,4390 @@
+{
+ "2015": {
+  "owners": {
+   "Planet Ertz": {
+    "mgr": "Jason",
+    "co": null,
+    "waiver": 8,
+    "moves": 42,
+    "trades": 2
+   },
+   "Pierre-Paul's Blown-Off Finger": {
+    "mgr": "Casey",
+    "co": null,
+    "waiver": 3,
+    "moves": 10,
+    "trades": 0
+   },
+   "rosterbation": {
+    "mgr": "Dan",
+    "co": null,
+    "waiver": 5,
+    "moves": 25,
+    "trades": 1
+   },
+   "Carlos Hyde": {
+    "mgr": "Nick",
+    "co": null,
+    "waiver": 4,
+    "moves": 15,
+    "trades": 0
+   },
+   "Geno 911": {
+    "mgr": "Conor",
+    "co": null,
+    "waiver": 10,
+    "moves": 18,
+    "trades": 0
+   },
+   "Jamaal About That Bass": {
+    "mgr": "Sean",
+    "co": null,
+    "waiver": 9,
+    "moves": 19,
+    "trades": 0
+   },
+   "Thunder Down Under": {
+    "mgr": "Matt",
+    "co": null,
+    "waiver": 7,
+    "moves": 28,
+    "trades": 1
+   },
+   "Rudolph The Red-Zone Reindeer": {
+    "mgr": "Chris",
+    "co": null,
+    "waiver": 6,
+    "moves": 18,
+    "trades": 0
+   },
+   "Mike Vick in a box": {
+    "mgr": "Alyssa",
+    "co": null,
+    "waiver": 2,
+    "moves": 12,
+    "trades": 2
+   },
+   "Asian Equation": {
+    "mgr": "Stephen",
+    "co": null,
+    "waiver": 1,
+    "moves": 16,
+    "trades": 0
+   }
+  },
+  "final": {
+   "Geno 911": 1,
+   "Jamaal About That Bass": 2,
+   "Thunder Down Under": 3,
+   "Planet Ertz": 4,
+   "rosterbation": 5,
+   "Rudolph The Red-Zone Reindeer": 6,
+   "Carlos Hyde": 7,
+   "Mike Vick in a box": 8,
+   "Pierre-Paul's Blown-Off Finger": 9,
+   "Asian Equation": 10
+  },
+  "games": [
+   {
+    "kind": "champ",
+    "week": 14,
+    "round": "Quarterfinal",
+    "s1": 4,
+    "t1": "Geno 911",
+    "p1": 150.68,
+    "s2": 5,
+    "t2": "rosterbation",
+    "p2": 113.62
+   },
+   {
+    "kind": "champ",
+    "week": 14,
+    "round": "Quarterfinal",
+    "s1": 3,
+    "t1": "Rudolph The Red-Zone Reindeer",
+    "p1": 97.08,
+    "s2": 6,
+    "t2": "Planet Ertz",
+    "p2": 180.2
+   },
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Semifinal",
+    "s1": 1,
+    "t1": "Thunder Down Under",
+    "p1": 108.08,
+    "s2": 4,
+    "t2": "Geno 911",
+    "p2": 167.14
+   },
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Semifinal",
+    "s1": 6,
+    "t1": "Planet Ertz",
+    "p1": 123.68,
+    "s2": 2,
+    "t2": "Jamaal About That Bass",
+    "p2": 160.66
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "Championship",
+    "s1": 4,
+    "t1": "Geno 911",
+    "p1": 140.4,
+    "s2": 2,
+    "t2": "Jamaal About That Bass",
+    "p2": 81.66
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "3rd Place Game",
+    "s1": 1,
+    "t1": "Thunder Down Under",
+    "p1": 138.94,
+    "s2": 6,
+    "t2": "Planet Ertz",
+    "p2": 132.12
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "5th Place Game",
+    "s1": 5,
+    "t1": "rosterbation",
+    "p1": 109.04,
+    "s2": 3,
+    "t2": "Rudolph The Red-Zone Reindeer",
+    "p2": 89.7
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "Week 15",
+    "s1": 1,
+    "t1": "Carlos Hyde",
+    "p1": 134.24,
+    "s2": 4,
+    "t2": "Asian Equation",
+    "p2": 89.54
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "vs.",
+    "s1": 3,
+    "t1": "Mike Vick in a box",
+    "p1": 135.6,
+    "s2": 2,
+    "t2": "Pierre-Paul's Blown-Off Finger",
+    "p2": 88.24
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "7th Place Game",
+    "s1": 1,
+    "t1": "Carlos Hyde",
+    "p1": 120.76,
+    "s2": 3,
+    "t2": "Mike Vick in a box",
+    "p2": 100.88
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "9th Place Game",
+    "s1": 4,
+    "t1": "Asian Equation",
+    "p1": 49.46,
+    "s2": 2,
+    "t2": "Pierre-Paul's Blown-Off Finger",
+    "p2": 124.3
+   }
+  ],
+  "draft_r1": [
+   {
+    "pick": 1,
+    "player": "Eddie Lacy",
+    "pos": "RB - GB",
+    "team": "Mike Vick in a box"
+   },
+   {
+    "pick": 2,
+    "player": "Adrian Peterson",
+    "pos": "RB - MIN",
+    "team": "Geno 911"
+   },
+   {
+    "pick": 3,
+    "player": "Le'Veon Bell",
+    "pos": "RB - PIT",
+    "team": "Thunder Down Under"
+   },
+   {
+    "pick": 4,
+    "player": "Jamaal Charles",
+    "pos": "RB - KC",
+    "team": "Planet Ertz"
+   },
+   {
+    "pick": 5,
+    "player": "Marshawn Lynch",
+    "pos": "RB - SEA",
+    "team": "Asian Equation"
+   },
+   {
+    "pick": 6,
+    "player": "Aaron Rodgers",
+    "pos": "QB - GB",
+    "team": "rosterbation"
+   },
+   {
+    "pick": 7,
+    "player": "Antonio Brown",
+    "pos": "WR - PIT",
+    "team": "Jamaal About That Bass"
+   },
+   {
+    "pick": 8,
+    "player": "Matt Forte",
+    "pos": "RB - CHI",
+    "team": "Carlos Hyde"
+   },
+   {
+    "pick": 9,
+    "player": "Calvin Johnson",
+    "pos": "WR - DET",
+    "team": "Pierre-Paul's Blown-Off Finger"
+   },
+   {
+    "pick": 10,
+    "player": "Rob Gronkowski",
+    "pos": "TE - NE",
+    "team": "Rudolph The Red-Zone Reindeer"
+   }
+  ],
+  "regular": [
+   {
+    "team": "Thunder Down Under",
+    "w": 11,
+    "l": 2,
+    "t": 0,
+    "pf": 1777.9,
+    "pa": 1503.14,
+    "rank": 1
+   },
+   {
+    "team": "Jamaal About That Bass",
+    "w": 9,
+    "l": 4,
+    "t": 0,
+    "pf": 1536.94,
+    "pa": 1379.3,
+    "rank": 2
+   },
+   {
+    "team": "Rudolph The Red-Zone Reindeer",
+    "w": 8,
+    "l": 5,
+    "t": 0,
+    "pf": 1647.2,
+    "pa": 1551.58,
+    "rank": 3
+   },
+   {
+    "team": "Geno 911",
+    "w": 7,
+    "l": 6,
+    "t": 0,
+    "pf": 1543.84,
+    "pa": 1431.9,
+    "rank": 4
+   },
+   {
+    "team": "rosterbation",
+    "w": 7,
+    "l": 6,
+    "t": 0,
+    "pf": 1506.02,
+    "pa": 1456.5,
+    "rank": 5
+   },
+   {
+    "team": "Planet Ertz",
+    "w": 7,
+    "l": 6,
+    "t": 0,
+    "pf": 1697.74,
+    "pa": 1667.66,
+    "rank": 6
+   },
+   {
+    "team": "Carlos Hyde",
+    "w": 5,
+    "l": 8,
+    "t": 0,
+    "pf": 1371.8,
+    "pa": 1528.76,
+    "rank": 7
+   },
+   {
+    "team": "Pierre-Paul's Blown-Off Finger",
+    "w": 5,
+    "l": 8,
+    "t": 0,
+    "pf": 1372.48,
+    "pa": 1506.14,
+    "rank": 8
+   },
+   {
+    "team": "Mike Vick in a box",
+    "w": 4,
+    "l": 9,
+    "t": 0,
+    "pf": 1396.02,
+    "pa": 1500.56,
+    "rank": 9
+   },
+   {
+    "team": "Asian Equation",
+    "w": 2,
+    "l": 11,
+    "t": 0,
+    "pf": 1266.6,
+    "pa": 1591.0,
+    "rank": 10
+   }
+  ]
+ },
+ "2016": {
+  "owners": {
+   "Planet Ertz": {
+    "mgr": "Jason",
+    "co": null,
+    "waiver": 7,
+    "moves": 33,
+    "trades": 0
+   },
+   "D Runner": {
+    "mgr": "Dan",
+    "co": null,
+    "waiver": 2,
+    "moves": 13,
+    "trades": 0
+   },
+   "the soccer squad": {
+    "mgr": "Nick",
+    "co": null,
+    "waiver": 10,
+    "moves": 23,
+    "trades": 0
+   },
+   "Geno 911": {
+    "mgr": "Conor",
+    "co": null,
+    "waiver": 1,
+    "moves": 17,
+    "trades": 1
+   },
+   "Gronky Kong": {
+    "mgr": "Sean",
+    "co": null,
+    "waiver": 9,
+    "moves": 9,
+    "trades": 0
+   },
+   "Feel the Johnson": {
+    "mgr": "Matt",
+    "co": null,
+    "waiver": 8,
+    "moves": 36,
+    "trades": 1
+   },
+   "My Toe Ertz": {
+    "mgr": "Chris",
+    "co": null,
+    "waiver": 6,
+    "moves": 41,
+    "trades": 0
+   },
+   "Decker is BAE": {
+    "mgr": "Alyssa",
+    "co": null,
+    "waiver": 4,
+    "moves": 12,
+    "trades": 0
+   },
+   "Tom's Team Sucks": {
+    "mgr": "Stephen",
+    "co": null,
+    "waiver": 5,
+    "moves": 15,
+    "trades": 0
+   },
+   "David's Big Johnsons": {
+    "mgr": "Thomas",
+    "co": null,
+    "waiver": 3,
+    "moves": 31,
+    "trades": 0
+   }
+  },
+  "final": {
+   "My Toe Ertz": 1,
+   "Tom's Team Sucks": 2,
+   "Gronky Kong": 3,
+   "the soccer squad": 4,
+   "Decker is BAE": 5,
+   "Planet Ertz": 6,
+   "Geno 911": 7,
+   "D Runner": 8,
+   "Feel the Johnson": 9,
+   "David's Big Johnsons": 10
+  },
+  "games": [
+   {
+    "kind": "champ",
+    "week": 14,
+    "round": "Quarterfinal",
+    "s1": 4,
+    "t1": "the soccer squad",
+    "p1": 100.98,
+    "s2": 5,
+    "t2": "Planet Ertz",
+    "p2": 87.5
+   },
+   {
+    "kind": "champ",
+    "week": 14,
+    "round": "Quarterfinal",
+    "s1": 3,
+    "t1": "My Toe Ertz",
+    "p1": 100.86,
+    "s2": 6,
+    "t2": "Decker is BAE",
+    "p2": 51.4
+   },
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Semifinal",
+    "s1": 1,
+    "t1": "Tom's Team Sucks",
+    "p1": 141.26,
+    "s2": 4,
+    "t2": "the soccer squad",
+    "p2": 133.14
+   },
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Semifinal",
+    "s1": 3,
+    "t1": "My Toe Ertz",
+    "p1": 95.0,
+    "s2": 2,
+    "t2": "Gronky Kong",
+    "p2": 82.88
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "Championship",
+    "s1": 1,
+    "t1": "Tom's Team Sucks",
+    "p1": 123.96,
+    "s2": 3,
+    "t2": "My Toe Ertz",
+    "p2": 131.8
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "3rd Place Game",
+    "s1": 4,
+    "t1": "the soccer squad",
+    "p1": 110.18,
+    "s2": 2,
+    "t2": "Gronky Kong",
+    "p2": 112.86
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "5th Place Game",
+    "s1": 5,
+    "t1": "Planet Ertz",
+    "p1": 121.78,
+    "s2": 6,
+    "t2": "Decker is BAE",
+    "p2": 121.9
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "Week 15",
+    "s1": 1,
+    "t1": "David's Big Johnsons",
+    "p1": 94.78,
+    "s2": 4,
+    "t2": "Geno 911",
+    "p2": 94.82
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "vs.",
+    "s1": 3,
+    "t1": "D Runner",
+    "p1": 91.32,
+    "s2": 2,
+    "t2": "Feel the Johnson",
+    "p2": 75.44
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "7th Place Game",
+    "s1": 4,
+    "t1": "Geno 911",
+    "p1": 110.06,
+    "s2": 3,
+    "t2": "D Runner",
+    "p2": 77.58
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "9th Place Game",
+    "s1": 1,
+    "t1": "David's Big Johnsons",
+    "p1": 108.78,
+    "s2": 2,
+    "t2": "Feel the Johnson",
+    "p2": 110.18
+   }
+  ],
+  "draft_r1": [
+   {
+    "pick": 1,
+    "player": "Adrian Peterson",
+    "pos": "RB - MIN",
+    "team": "Planet Ertz"
+   },
+   {
+    "pick": 2,
+    "player": "Dez Bryant",
+    "pos": "WR - DAL",
+    "team": "Geno 911"
+   },
+   {
+    "pick": 3,
+    "player": "David Johnson",
+    "pos": "RB - ARI",
+    "team": "David's Big Johnsons"
+   },
+   {
+    "pick": 4,
+    "player": "DeAndre Hopkins",
+    "pos": "WR - HOU",
+    "team": "Feel the Johnson"
+   },
+   {
+    "pick": 5,
+    "player": "Odell Beckham",
+    "pos": "WR - NYG",
+    "team": "My Toe Ertz"
+   },
+   {
+    "pick": 6,
+    "player": "Todd Gurley",
+    "pos": "RB - LA",
+    "team": "the soccer squad"
+   },
+   {
+    "pick": 7,
+    "player": "Cam Newton",
+    "pos": "QB - CAR",
+    "team": "D Runner"
+   },
+   {
+    "pick": 8,
+    "player": "Julio Jones",
+    "pos": "WR - ATL",
+    "team": "Gronky Kong"
+   },
+   {
+    "pick": 9,
+    "player": "Devonta Freeman",
+    "pos": "RB - ATL",
+    "team": "Decker is BAE"
+   },
+   {
+    "pick": 10,
+    "player": "Antonio Brown",
+    "pos": "WR - PIT",
+    "team": "Tom's Team Sucks"
+   }
+  ],
+  "regular": [
+   {
+    "team": "Tom's Team Sucks",
+    "w": 10,
+    "l": 3,
+    "t": 0,
+    "pf": 1536.26,
+    "pa": 1291.4,
+    "rank": 1
+   },
+   {
+    "team": "Gronky Kong",
+    "w": 9,
+    "l": 4,
+    "t": 0,
+    "pf": 1448.78,
+    "pa": 1351.0,
+    "rank": 2
+   },
+   {
+    "team": "My Toe Ertz",
+    "w": 7,
+    "l": 6,
+    "t": 0,
+    "pf": 1408.26,
+    "pa": 1332.12,
+    "rank": 3
+   },
+   {
+    "team": "the soccer squad",
+    "w": 7,
+    "l": 6,
+    "t": 0,
+    "pf": 1341.72,
+    "pa": 1284.96,
+    "rank": 4
+   },
+   {
+    "team": "Planet Ertz",
+    "w": 6,
+    "l": 7,
+    "t": 0,
+    "pf": 1253.5,
+    "pa": 1371.8,
+    "rank": 5
+   },
+   {
+    "team": "Decker is BAE",
+    "w": 6,
+    "l": 7,
+    "t": 0,
+    "pf": 1232.28,
+    "pa": 1319.6,
+    "rank": 6
+   },
+   {
+    "team": "David's Big Johnsons",
+    "w": 5,
+    "l": 8,
+    "t": 0,
+    "pf": 1358.54,
+    "pa": 1511.44,
+    "rank": 7
+   },
+   {
+    "team": "Feel the Johnson",
+    "w": 5,
+    "l": 8,
+    "t": 0,
+    "pf": 1405.64,
+    "pa": 1373.68,
+    "rank": 8
+   },
+   {
+    "team": "D Runner",
+    "w": 5,
+    "l": 8,
+    "t": 0,
+    "pf": 1442.5,
+    "pa": 1449.7,
+    "rank": 9
+   },
+   {
+    "team": "Geno 911",
+    "w": 5,
+    "l": 8,
+    "t": 0,
+    "pf": 1363.12,
+    "pa": 1504.9,
+    "rank": 10
+   }
+  ]
+ },
+ "2017": {
+  "owners": {
+   "Planet Ertz": {
+    "mgr": "Jason",
+    "co": null,
+    "waiver": 9,
+    "moves": 27,
+    "trades": 0
+   },
+   "D Runner": {
+    "mgr": "Dan",
+    "co": null,
+    "waiver": 1,
+    "moves": 16,
+    "trades": 1
+   },
+   "lol danny sucks": {
+    "mgr": "Nick",
+    "co": null,
+    "waiver": 4,
+    "moves": 17,
+    "trades": 1
+   },
+   "Suck Todd Gurley's Balls Nick": {
+    "mgr": "Conor",
+    "co": null,
+    "waiver": 6,
+    "moves": 24,
+    "trades": 1
+   },
+   "Gronky Kong": {
+    "mgr": "Sean",
+    "co": null,
+    "waiver": 3,
+    "moves": 13,
+    "trades": 0
+   },
+   "A Gurley Has No Name": {
+    "mgr": "Matt",
+    "co": null,
+    "waiver": 10,
+    "moves": 77,
+    "trades": 4
+   },
+   "Boston TE Party": {
+    "mgr": "Chris",
+    "co": null,
+    "waiver": 7,
+    "moves": 31,
+    "trades": 3
+   },
+   "Decker is BAE": {
+    "mgr": "Alyssa",
+    "co": null,
+    "waiver": 2,
+    "moves": 8,
+    "trades": 0
+   },
+   "Bow Down Nick": {
+    "mgr": "Stephen",
+    "co": null,
+    "waiver": 5,
+    "moves": 14,
+    "trades": 0
+   },
+   "David's Big Johnsons": {
+    "mgr": "Thomas",
+    "co": null,
+    "waiver": 8,
+    "moves": 25,
+    "trades": 0
+   }
+  },
+  "final": {
+   "David's Big Johnsons": 1,
+   "Boston TE Party": 2,
+   "Suck Todd Gurley's Balls Nick": 3,
+   "Planet Ertz": 4,
+   "lol danny sucks": 5,
+   "Bow Down Nick": 6,
+   "D Runner": 7,
+   "Decker is BAE": 8,
+   "Gronky Kong": 9,
+   "A Gurley Has No Name": 10
+  },
+  "games": [
+   {
+    "kind": "champ",
+    "week": 14,
+    "round": "Quarterfinal",
+    "s1": 4,
+    "t1": "Planet Ertz",
+    "p1": 100.44,
+    "s2": 5,
+    "t2": "lol danny sucks",
+    "p2": 88.76
+   },
+   {
+    "kind": "champ",
+    "week": 14,
+    "round": "Quarterfinal",
+    "s1": 3,
+    "t1": "Bow Down Nick",
+    "p1": 110.56,
+    "s2": 6,
+    "t2": "David's Big Johnsons",
+    "p2": 120.24
+   },
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Semifinal",
+    "s1": 1,
+    "t1": "Boston TE Party",
+    "p1": 137.64,
+    "s2": 4,
+    "t2": "Planet Ertz",
+    "p2": 84.04
+   },
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Semifinal",
+    "s1": 6,
+    "t1": "David's Big Johnsons",
+    "p1": 154.44,
+    "s2": 2,
+    "t2": "Suck Todd Gurley's Balls Nick",
+    "p2": 144.68
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "Championship",
+    "s1": 1,
+    "t1": "Boston TE Party",
+    "p1": 83.66,
+    "s2": 6,
+    "t2": "David's Big Johnsons",
+    "p2": 121.98
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "3rd Place Game",
+    "s1": 4,
+    "t1": "Planet Ertz",
+    "p1": 79.96,
+    "s2": 2,
+    "t2": "Suck Todd Gurley's Balls Nick",
+    "p2": 124.5
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "5th Place Game",
+    "s1": 5,
+    "t1": "lol danny sucks",
+    "p1": 99.54,
+    "s2": 3,
+    "t2": "Bow Down Nick",
+    "p2": 81.0
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "Week 15",
+    "s1": 1,
+    "t1": "A Gurley Has No Name",
+    "p1": 75.44,
+    "s2": 4,
+    "t2": "D Runner",
+    "p2": 115.12
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "vs.",
+    "s1": 3,
+    "t1": "Decker is BAE",
+    "p1": 79.38,
+    "s2": 2,
+    "t2": "Gronky Kong",
+    "p2": 71.44
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "7th Place Game",
+    "s1": 4,
+    "t1": "D Runner",
+    "p1": 106.26,
+    "s2": 3,
+    "t2": "Decker is BAE",
+    "p2": 83.42
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "9th Place Game",
+    "s1": 1,
+    "t1": "A Gurley Has No Name",
+    "p1": 82.26,
+    "s2": 2,
+    "t2": "Gronky Kong",
+    "p2": 88.74
+   }
+  ],
+  "draft_r1": [
+   {
+    "pick": 1,
+    "player": "Mike Evans",
+    "pos": "WR - TB",
+    "team": "Planet Ertz"
+   },
+   {
+    "pick": 2,
+    "player": "Julio Jones",
+    "pos": "WR - ATL",
+    "team": "Suck Todd Gurley's Balls Nick"
+   },
+   {
+    "pick": 3,
+    "player": "LeSean McCoy",
+    "pos": "RB - BUF",
+    "team": "David's Big Johnsons"
+   },
+   {
+    "pick": 4,
+    "player": "Odell Beckham",
+    "pos": "WR - NYG",
+    "team": "A Gurley Has No Name"
+   },
+   {
+    "pick": 5,
+    "player": "Antonio Brown",
+    "pos": "WR - PIT",
+    "team": "Boston TE Party"
+   },
+   {
+    "pick": 6,
+    "player": "Jordan Howard",
+    "pos": "RB - CHI",
+    "team": "lol danny sucks"
+   },
+   {
+    "pick": 7,
+    "player": "Devonta Freeman",
+    "pos": "RB - ATL",
+    "team": "D Runner"
+   },
+   {
+    "pick": 8,
+    "player": "Jordy Nelson",
+    "pos": "WR - GB",
+    "team": "Gronky Kong"
+   },
+   {
+    "pick": 9,
+    "player": "David Johnson",
+    "pos": "RB - ARI",
+    "team": "Decker is BAE"
+   },
+   {
+    "pick": 10,
+    "player": "Le'Veon Bell",
+    "pos": "RB - PIT",
+    "team": "Bow Down Nick"
+   }
+  ],
+  "regular": [
+   {
+    "team": "Boston TE Party",
+    "w": 9,
+    "l": 3,
+    "t": 1,
+    "pf": 1613.34,
+    "pa": 1356.5,
+    "rank": 1
+   },
+   {
+    "team": "Suck Todd Gurley's Balls Nick",
+    "w": 8,
+    "l": 5,
+    "t": 0,
+    "pf": 1445.6,
+    "pa": 1409.98,
+    "rank": 2
+   },
+   {
+    "team": "Bow Down Nick",
+    "w": 8,
+    "l": 5,
+    "t": 0,
+    "pf": 1361.76,
+    "pa": 1266.2,
+    "rank": 3
+   },
+   {
+    "team": "Planet Ertz",
+    "w": 7,
+    "l": 5,
+    "t": 1,
+    "pf": 1324.2,
+    "pa": 1310.96,
+    "rank": 4
+   },
+   {
+    "team": "lol danny sucks",
+    "w": 7,
+    "l": 6,
+    "t": 0,
+    "pf": 1373.2,
+    "pa": 1301.06,
+    "rank": 5
+   },
+   {
+    "team": "David's Big Johnsons",
+    "w": 6,
+    "l": 7,
+    "t": 0,
+    "pf": 1303.72,
+    "pa": 1304.14,
+    "rank": 6
+   },
+   {
+    "team": "A Gurley Has No Name",
+    "w": 6,
+    "l": 7,
+    "t": 0,
+    "pf": 1334.7,
+    "pa": 1360.98,
+    "rank": 7
+   },
+   {
+    "team": "Gronky Kong",
+    "w": 5,
+    "l": 8,
+    "t": 0,
+    "pf": 1155.2,
+    "pa": 1381.62,
+    "rank": 8
+   },
+   {
+    "team": "Decker is BAE",
+    "w": 4,
+    "l": 9,
+    "t": 0,
+    "pf": 1233.96,
+    "pa": 1361.1,
+    "rank": 9
+   },
+   {
+    "team": "D Runner",
+    "w": 4,
+    "l": 9,
+    "t": 0,
+    "pf": 1195.14,
+    "pa": 1288.28,
+    "rank": 10
+   }
+  ]
+ },
+ "2018": {
+  "owners": {
+   "Planet Ertz": {
+    "mgr": "Jason",
+    "co": null,
+    "waiver": 6,
+    "moves": 27,
+    "trades": 1
+   },
+   "D Runner": {
+    "mgr": "Dan",
+    "co": null,
+    "waiver": 7,
+    "moves": 21,
+    "trades": 0
+   },
+   "lol danny sucks": {
+    "mgr": "Nick",
+    "co": null,
+    "waiver": 1,
+    "moves": 9,
+    "trades": 0
+   },
+   "Suck Todd Gurley's Balls Nick": {
+    "mgr": "Conor",
+    "co": null,
+    "waiver": 3,
+    "moves": 14,
+    "trades": 0
+   },
+   "Gronky Kong": {
+    "mgr": "Sean",
+    "co": null,
+    "waiver": 4,
+    "moves": 20,
+    "trades": 0
+   },
+   "Saved By the Conner": {
+    "mgr": "Matt",
+    "co": null,
+    "waiver": 10,
+    "moves": 48,
+    "trades": 1
+   },
+   "Boston TE Party": {
+    "mgr": "Chris",
+    "co": null,
+    "waiver": 8,
+    "moves": 31,
+    "trades": 0
+   },
+   "Decker is BAE": {
+    "mgr": "Alyssa",
+    "co": null,
+    "waiver": 5,
+    "moves": 8,
+    "trades": 0
+   },
+   "Steev": {
+    "mgr": "Stephen",
+    "co": null,
+    "waiver": 9,
+    "moves": 29,
+    "trades": 0
+   },
+   "David's Big Johnsons": {
+    "mgr": "Thomas",
+    "co": null,
+    "waiver": 2,
+    "moves": 16,
+    "trades": 0
+   }
+  },
+  "final": {
+   "Planet Ertz": 1,
+   "Saved By the Conner": 2,
+   "D Runner": 3,
+   "Boston TE Party": 4,
+   "Gronky Kong": 5,
+   "Decker is BAE": 6,
+   "Steev": 7,
+   "Suck Todd Gurley's Balls Nick": 8,
+   "lol danny sucks": 9,
+   "David's Big Johnsons": 10
+  },
+  "games": [
+   {
+    "kind": "champ",
+    "week": 14,
+    "round": "Quarterfinal",
+    "s1": 4,
+    "t1": "Gronky Kong",
+    "p1": 87.8,
+    "s2": 5,
+    "t2": "Boston TE Party",
+    "p2": 99.44
+   },
+   {
+    "kind": "champ",
+    "week": 14,
+    "round": "Quarterfinal",
+    "s1": 3,
+    "t1": "Decker is BAE",
+    "p1": 92.5,
+    "s2": 6,
+    "t2": "D Runner",
+    "p2": 114.88
+   },
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Semifinal",
+    "s1": 1,
+    "t1": "Planet Ertz",
+    "p1": 99.9,
+    "s2": 5,
+    "t2": "Boston TE Party",
+    "p2": 98.02
+   },
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Semifinal",
+    "s1": 6,
+    "t1": "D Runner",
+    "p1": 77.32,
+    "s2": 2,
+    "t2": "Saved By the Conner",
+    "p2": 98.22
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "Championship",
+    "s1": 1,
+    "t1": "Planet Ertz",
+    "p1": 140.1,
+    "s2": 2,
+    "t2": "Saved By the Conner",
+    "p2": 126.28
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "3rd Place Game",
+    "s1": 5,
+    "t1": "Boston TE Party",
+    "p1": 88.74,
+    "s2": 6,
+    "t2": "D Runner",
+    "p2": 115.72
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "5th Place Game",
+    "s1": 4,
+    "t1": "Gronky Kong",
+    "p1": 102.64,
+    "s2": 3,
+    "t2": "Decker is BAE",
+    "p2": 93.9
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "Week 15",
+    "s1": 1,
+    "t1": "Steev",
+    "p1": 108.7,
+    "s2": 4,
+    "t2": "lol danny sucks",
+    "p2": 60.5
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "vs.",
+    "s1": 3,
+    "t1": "David's Big Johnsons",
+    "p1": 65.68,
+    "s2": 2,
+    "t2": "Suck Todd Gurley's Balls Nick",
+    "p2": 70.44
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "7th Place Game",
+    "s1": 1,
+    "t1": "Steev",
+    "p1": 127.12,
+    "s2": 2,
+    "t2": "Suck Todd Gurley's Balls Nick",
+    "p2": 74.86
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "9th Place Game",
+    "s1": 4,
+    "t1": "lol danny sucks",
+    "p1": 108.16,
+    "s2": 3,
+    "t2": "David's Big Johnsons",
+    "p2": 60.16
+   }
+  ],
+  "draft_r1": [
+   {
+    "pick": 1,
+    "player": "David Johnson",
+    "pos": "RB - ARI",
+    "team": "Planet Ertz"
+   },
+   {
+    "pick": 2,
+    "player": "Saquon Barkley",
+    "pos": "RB - NYG",
+    "team": "Suck Todd Gurley's Balls Nick"
+   },
+   {
+    "pick": 3,
+    "player": "Todd Gurley",
+    "pos": "RB - LA",
+    "team": "David's Big Johnsons"
+   },
+   {
+    "pick": 4,
+    "player": "Le'Veon Bell",
+    "pos": "RB - PIT",
+    "team": "Saved By the Conner"
+   },
+   {
+    "pick": 5,
+    "player": "Leonard Fournette",
+    "pos": "RB - JAX",
+    "team": "Boston TE Party"
+   },
+   {
+    "pick": 6,
+    "player": "Antonio Brown",
+    "pos": "WR - PIT",
+    "team": "lol danny sucks"
+   },
+   {
+    "pick": 7,
+    "player": "Ezekiel Elliott",
+    "pos": "RB - DAL",
+    "team": "D Runner"
+   },
+   {
+    "pick": 8,
+    "player": "Melvin Gordon",
+    "pos": "RB - LAC",
+    "team": "Gronky Kong"
+   },
+   {
+    "pick": 9,
+    "player": "Alvin Kamara",
+    "pos": "RB - NO",
+    "team": "Decker is BAE"
+   },
+   {
+    "pick": 10,
+    "player": "Kareem Hunt",
+    "pos": "RB",
+    "team": "Steev"
+   }
+  ],
+  "regular": [
+   {
+    "team": "Planet Ertz",
+    "w": 10,
+    "l": 3,
+    "t": 0,
+    "pf": 1661.1,
+    "pa": 1432.6,
+    "rank": 1
+   },
+   {
+    "team": "Saved By the Conner",
+    "w": 8,
+    "l": 5,
+    "t": 0,
+    "pf": 1685.14,
+    "pa": 1558.42,
+    "rank": 2
+   },
+   {
+    "team": "Decker is BAE",
+    "w": 8,
+    "l": 5,
+    "t": 0,
+    "pf": 1491.46,
+    "pa": 1427.28,
+    "rank": 3
+   },
+   {
+    "team": "Gronky Kong",
+    "w": 8,
+    "l": 5,
+    "t": 0,
+    "pf": 1525.06,
+    "pa": 1489.1,
+    "rank": 4
+   },
+   {
+    "team": "Boston TE Party",
+    "w": 7,
+    "l": 6,
+    "t": 0,
+    "pf": 1412.04,
+    "pa": 1411.22,
+    "rank": 5
+   },
+   {
+    "team": "D Runner",
+    "w": 7,
+    "l": 6,
+    "t": 0,
+    "pf": 1543.66,
+    "pa": 1464.86,
+    "rank": 6
+   },
+   {
+    "team": "Steev",
+    "w": 6,
+    "l": 7,
+    "t": 0,
+    "pf": 1435.66,
+    "pa": 1416.32,
+    "rank": 7
+   },
+   {
+    "team": "Suck Todd Gurley's Balls Nick",
+    "w": 5,
+    "l": 8,
+    "t": 0,
+    "pf": 1365.62,
+    "pa": 1486.0,
+    "rank": 8
+   },
+   {
+    "team": "David's Big Johnsons",
+    "w": 4,
+    "l": 9,
+    "t": 0,
+    "pf": 1228.82,
+    "pa": 1404.52,
+    "rank": 9
+   },
+   {
+    "team": "lol danny sucks",
+    "w": 2,
+    "l": 11,
+    "t": 0,
+    "pf": 1353.96,
+    "pa": 1612.2,
+    "rank": 10
+   }
+  ]
+ },
+ "2019": {
+  "owners": {
+   "Planet Ertz": {
+    "mgr": "Jason",
+    "co": null,
+    "waiver": 2,
+    "moves": 30,
+    "trades": 0
+   },
+   "Danver Broncos": {
+    "mgr": "Dan",
+    "co": null,
+    "waiver": 5,
+    "moves": 23,
+    "trades": 0
+   },
+   "American Civil Liberties Union": {
+    "mgr": "Nick",
+    "co": null,
+    "waiver": 1,
+    "moves": 14,
+    "trades": 0
+   },
+   "Suck Todd Gurley's Balls Nick": {
+    "mgr": "Conor",
+    "co": null,
+    "waiver": 3,
+    "moves": 22,
+    "trades": 0
+   },
+   "StraightouttaHopkins": {
+    "mgr": "Sean",
+    "co": null,
+    "waiver": 8,
+    "moves": 25,
+    "trades": 0
+   },
+   "big chungus": {
+    "mgr": "Matt",
+    "co": null,
+    "waiver": 10,
+    "moves": 61,
+    "trades": 0
+   },
+   "McCaffrican Camericans": {
+    "mgr": "Chris",
+    "co": null,
+    "waiver": 9,
+    "moves": 30,
+    "trades": 0
+   },
+   "Decker is BAE": {
+    "mgr": "Alyssa",
+    "co": null,
+    "waiver": 4,
+    "moves": 8,
+    "trades": 0
+   },
+   "Steev": {
+    "mgr": "Stephen",
+    "co": null,
+    "waiver": 7,
+    "moves": 25,
+    "trades": 0
+   },
+   "David's Big Johnsons": {
+    "mgr": "Thomas",
+    "co": null,
+    "waiver": 6,
+    "moves": 18,
+    "trades": 0
+   }
+  },
+  "final": {
+   "McCaffrican Camericans": 1,
+   "big chungus": 2,
+   "StraightouttaHopkins": 3,
+   "David's Big Johnsons": 4,
+   "Steev": 5,
+   "Danver Broncos": 6,
+   "Planet Ertz": 7,
+   "American Civil Liberties Union": 8,
+   "Decker is BAE": 9,
+   "Suck Todd Gurley's Balls Nick": 10
+  },
+  "games": [
+   {
+    "kind": "champ",
+    "week": 14,
+    "round": "Quarterfinal",
+    "s1": 4,
+    "t1": "McCaffrican Camericans",
+    "p1": 109.42,
+    "s2": 5,
+    "t2": "Danver Broncos",
+    "p2": 106.96
+   },
+   {
+    "kind": "champ",
+    "week": 14,
+    "round": "Quarterfinal",
+    "s1": 3,
+    "t1": "David's Big Johnsons",
+    "p1": 122.0,
+    "s2": 6,
+    "t2": "Steev",
+    "p2": 81.0
+   },
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Semifinal",
+    "s1": 1,
+    "t1": "StraightouttaHopkins",
+    "p1": 126.94,
+    "s2": 4,
+    "t2": "McCaffrican Camericans",
+    "p2": 170.06
+   },
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Semifinal",
+    "s1": 3,
+    "t1": "David's Big Johnsons",
+    "p1": 74.62,
+    "s2": 2,
+    "t2": "big chungus",
+    "p2": 174.58
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "Fantasy Super Bowl",
+    "s1": 4,
+    "t1": "McCaffrican Camericans",
+    "p1": 128.68,
+    "s2": 2,
+    "t2": "big chungus",
+    "p2": 94.42
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "3rd Place Game",
+    "s1": 1,
+    "t1": "StraightouttaHopkins",
+    "p1": 110.76,
+    "s2": 3,
+    "t2": "David's Big Johnsons",
+    "p2": 96.34
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "5th Place Game",
+    "s1": 5,
+    "t1": "Danver Broncos",
+    "p1": 95.62,
+    "s2": 6,
+    "t2": "Steev",
+    "p2": 148.26
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "Week 15",
+    "s1": 1,
+    "t1": "Decker is BAE",
+    "p1": 105.7,
+    "s2": 4,
+    "t2": "American Civil Liberties Union",
+    "p2": 123.92
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "vs.",
+    "s1": 3,
+    "t1": "Planet Ertz",
+    "p1": 120.18,
+    "s2": 2,
+    "t2": "Suck Todd Gurley's Balls Nick",
+    "p2": 76.62
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "7th Place Game",
+    "s1": 4,
+    "t1": "American Civil Liberties Union",
+    "p1": 102.46,
+    "s2": 3,
+    "t2": "Planet Ertz",
+    "p2": 107.36
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "9th Place Game",
+    "s1": 1,
+    "t1": "Decker is BAE",
+    "p1": 103.24,
+    "s2": 2,
+    "t2": "Suck Todd Gurley's Balls Nick",
+    "p2": 101.82
+   }
+  ],
+  "draft_r1": [
+   {
+    "pick": 1,
+    "player": "Michael Thomas",
+    "pos": "WR - NO",
+    "team": "Planet Ertz"
+   },
+   {
+    "pick": 2,
+    "player": "Alvin Kamara",
+    "pos": "RB - NO",
+    "team": "Suck Todd Gurley's Balls Nick"
+   },
+   {
+    "pick": 3,
+    "player": "David Johnson",
+    "pos": "RB - ARI",
+    "team": "David's Big Johnsons"
+   },
+   {
+    "pick": 4,
+    "player": "Ezekiel Elliott",
+    "pos": "RB - DAL",
+    "team": "big chungus"
+   },
+   {
+    "pick": 5,
+    "player": "Christian McCaffrey",
+    "pos": "RB - CAR",
+    "team": "McCaffrican Camericans"
+   },
+   {
+    "pick": 6,
+    "player": "Odell Beckham",
+    "pos": "WR - CLE",
+    "team": "American Civil Liberties Union"
+   },
+   {
+    "pick": 7,
+    "player": "Davante Adams",
+    "pos": "WR - GB",
+    "team": "Danver Broncos"
+   },
+   {
+    "pick": 8,
+    "player": "DeAndre Hopkins",
+    "pos": "WR - HOU",
+    "team": "StraightouttaHopkins"
+   },
+   {
+    "pick": 9,
+    "player": "Le'Veon Bell",
+    "pos": "RB - NYJ",
+    "team": "Decker is BAE"
+   },
+   {
+    "pick": 10,
+    "player": "Saquon Barkley",
+    "pos": "RB - NYG",
+    "team": "Steev"
+   }
+  ],
+  "regular": [
+   {
+    "team": "StraightouttaHopkins",
+    "w": 9,
+    "l": 4,
+    "t": 0,
+    "pf": 1379.14,
+    "pa": 1290.92,
+    "rank": 1
+   },
+   {
+    "team": "big chungus",
+    "w": 9,
+    "l": 4,
+    "t": 0,
+    "pf": 1522.9,
+    "pa": 1441.14,
+    "rank": 2
+   },
+   {
+    "team": "David's Big Johnsons",
+    "w": 8,
+    "l": 5,
+    "t": 0,
+    "pf": 1425.12,
+    "pa": 1455.86,
+    "rank": 3
+   },
+   {
+    "team": "McCaffrican Camericans",
+    "w": 8,
+    "l": 5,
+    "t": 0,
+    "pf": 1554.82,
+    "pa": 1394.18,
+    "rank": 4
+   },
+   {
+    "team": "Danver Broncos",
+    "w": 6,
+    "l": 7,
+    "t": 0,
+    "pf": 1426.66,
+    "pa": 1494.9,
+    "rank": 5
+   },
+   {
+    "team": "Steev",
+    "w": 6,
+    "l": 7,
+    "t": 0,
+    "pf": 1402.56,
+    "pa": 1334.38,
+    "rank": 6
+   },
+   {
+    "team": "Decker is BAE",
+    "w": 6,
+    "l": 7,
+    "t": 0,
+    "pf": 1401.62,
+    "pa": 1346.4,
+    "rank": 7
+   },
+   {
+    "team": "Suck Todd Gurley's Balls Nick",
+    "w": 6,
+    "l": 7,
+    "t": 0,
+    "pf": 1275.5,
+    "pa": 1302.9,
+    "rank": 8
+   },
+   {
+    "team": "Planet Ertz",
+    "w": 4,
+    "l": 9,
+    "t": 0,
+    "pf": 1431.18,
+    "pa": 1519.92,
+    "rank": 9
+   },
+   {
+    "team": "American Civil Liberties Union",
+    "w": 3,
+    "l": 10,
+    "t": 0,
+    "pf": 1298.52,
+    "pa": 1537.42,
+    "rank": 10
+   }
+  ]
+ },
+ "2020": {
+  "owners": {
+   "CeeDee had a Little Lamb": {
+    "mgr": "Jason",
+    "co": null,
+    "waiver": 1,
+    "moves": 37,
+    "trades": 0
+   },
+   "Danver Broncos": {
+    "mgr": "Dan",
+    "co": null,
+    "waiver": 3,
+    "moves": 26,
+    "trades": 2
+   },
+   "Marshy No No": {
+    "mgr": "Nick",
+    "co": null,
+    "waiver": 4,
+    "moves": 16,
+    "trades": 0
+   },
+   "StraightouttaHopkins": {
+    "mgr": "Sean",
+    "co": null,
+    "waiver": 7,
+    "moves": 31,
+    "trades": 1
+   },
+   "Rowdyruff Boys": {
+    "mgr": "Matt",
+    "co": null,
+    "waiver": 8,
+    "moves": 49,
+    "trades": 1
+   },
+   "Big Waller Brand": {
+    "mgr": "Chris",
+    "co": null,
+    "waiver": 9,
+    "moves": 39,
+    "trades": 0
+   },
+   "Chubb Rubb": {
+    "mgr": "Alyssa",
+    "co": null,
+    "waiver": 2,
+    "moves": 14,
+    "trades": 0
+   },
+   "Football Joke": {
+    "mgr": "Stephen",
+    "co": null,
+    "waiver": 6,
+    "moves": 14,
+    "trades": 0
+   },
+   "David's Big Johnsons": {
+    "mgr": "Thomas",
+    "co": null,
+    "waiver": 5,
+    "moves": 25,
+    "trades": 0
+   },
+   "The Last Chargers Fan": {
+    "mgr": "Jayce",
+    "co": null,
+    "waiver": 10,
+    "moves": 35,
+    "trades": 0
+   }
+  },
+  "final": {
+   "Big Waller Brand": 1,
+   "The Last Chargers Fan": 2,
+   "StraightouttaHopkins": 3,
+   "Football Joke": 4,
+   "Rowdyruff Boys": 5,
+   "David's Big Johnsons": 6,
+   "CeeDee had a Little Lamb": 7,
+   "Danver Broncos": 8,
+   "Marshy No No": 9,
+   "Chubb Rubb": 10
+  },
+  "games": [
+   {
+    "kind": "champ",
+    "week": 14,
+    "round": "Quarterfinal",
+    "s1": 4,
+    "t1": "Rowdyruff Boys",
+    "p1": 99.6,
+    "s2": 5,
+    "t2": "Big Waller Brand",
+    "p2": 152.92
+   },
+   {
+    "kind": "champ",
+    "week": 14,
+    "round": "Quarterfinal",
+    "s1": 3,
+    "t1": "The Last Chargers Fan",
+    "p1": 111.34,
+    "s2": 6,
+    "t2": "David's Big Johnsons",
+    "p2": 110.46
+   },
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Semifinal",
+    "s1": 1,
+    "t1": "StraightouttaHopkins",
+    "p1": 147.84,
+    "s2": 5,
+    "t2": "Big Waller Brand",
+    "p2": 149.76
+   },
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Semifinal",
+    "s1": 3,
+    "t1": "The Last Chargers Fan",
+    "p1": 126.12,
+    "s2": 2,
+    "t2": "Football Joke",
+    "p2": 93.24
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "Fantasy Super Bowl",
+    "s1": 5,
+    "t1": "Big Waller Brand",
+    "p1": 130.0,
+    "s2": 3,
+    "t2": "The Last Chargers Fan",
+    "p2": 104.68
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "3rd Place Game",
+    "s1": 1,
+    "t1": "StraightouttaHopkins",
+    "p1": 121.78,
+    "s2": 2,
+    "t2": "Football Joke",
+    "p2": 119.8
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "5th Place Game",
+    "s1": 4,
+    "t1": "Rowdyruff Boys",
+    "p1": 114.84,
+    "s2": 6,
+    "t2": "David's Big Johnsons",
+    "p2": 110.36
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "Week 15",
+    "s1": 1,
+    "t1": "Marshy No No",
+    "p1": 100.02,
+    "s2": 4,
+    "t2": "CeeDee had a Little Lamb",
+    "p2": 120.46
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "vs.",
+    "s1": 3,
+    "t1": "Chubb Rubb",
+    "p1": 38.3,
+    "s2": 2,
+    "t2": "Danver Broncos",
+    "p2": 86.76
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "7th Place Game",
+    "s1": 4,
+    "t1": "CeeDee had a Little Lamb",
+    "p1": 119.72,
+    "s2": 2,
+    "t2": "Danver Broncos",
+    "p2": 64.42
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "9th Place Game",
+    "s1": 1,
+    "t1": "Marshy No No",
+    "p1": 110.42,
+    "s2": 3,
+    "t2": "Chubb Rubb",
+    "p2": 84.5
+   }
+  ],
+  "draft_r1": [
+   {
+    "pick": 1,
+    "player": "Saquon Barkley",
+    "pos": "RB - NYG",
+    "team": "CeeDee had a Little Lamb"
+   },
+   {
+    "pick": 2,
+    "player": "Christian McCaffrey",
+    "pos": "RB - CAR",
+    "team": "The Last Chargers Fan"
+   },
+   {
+    "pick": 3,
+    "player": "Josh Jacobs",
+    "pos": "RB - LV",
+    "team": "David's Big Johnsons"
+   },
+   {
+    "pick": 4,
+    "player": "Clyde Edwards-Helaire",
+    "pos": "RB - KC",
+    "team": "Rowdyruff Boys"
+   },
+   {
+    "pick": 5,
+    "player": "Derrick Henry",
+    "pos": "RB - TEN",
+    "team": "Big Waller Brand"
+   },
+   {
+    "pick": 6,
+    "player": "Ezekiel Elliott",
+    "pos": "RB - DAL",
+    "team": "Marshy No No"
+   },
+   {
+    "pick": 7,
+    "player": "Austin Ekeler",
+    "pos": "RB - LAC",
+    "team": "Danver Broncos"
+   },
+   {
+    "pick": 8,
+    "player": "Dalvin Cook",
+    "pos": "RB - MIN",
+    "team": "StraightouttaHopkins"
+   },
+   {
+    "pick": 9,
+    "player": "Joe Mixon",
+    "pos": "RB - CIN",
+    "team": "Chubb Rubb"
+   },
+   {
+    "pick": 10,
+    "player": "Alvin Kamara",
+    "pos": "RB - NO",
+    "team": "Football Joke"
+   }
+  ],
+  "regular": [
+   {
+    "team": "StraightouttaHopkins",
+    "w": 9,
+    "l": 4,
+    "t": 0,
+    "pf": 1613.06,
+    "pa": 1481.0,
+    "rank": 1
+   },
+   {
+    "team": "Football Joke",
+    "w": 9,
+    "l": 4,
+    "t": 0,
+    "pf": 1571.8,
+    "pa": 1452.72,
+    "rank": 2
+   },
+   {
+    "team": "The Last Chargers Fan",
+    "w": 9,
+    "l": 4,
+    "t": 0,
+    "pf": 1504.26,
+    "pa": 1296.04,
+    "rank": 3
+   },
+   {
+    "team": "Rowdyruff Boys",
+    "w": 8,
+    "l": 5,
+    "t": 0,
+    "pf": 1432.98,
+    "pa": 1301.98,
+    "rank": 4
+   },
+   {
+    "team": "Big Waller Brand",
+    "w": 7,
+    "l": 6,
+    "t": 0,
+    "pf": 1495.18,
+    "pa": 1440.42,
+    "rank": 5
+   },
+   {
+    "team": "David's Big Johnsons",
+    "w": 7,
+    "l": 6,
+    "t": 0,
+    "pf": 1438.54,
+    "pa": 1449.88,
+    "rank": 6
+   },
+   {
+    "team": "Marshy No No",
+    "w": 5,
+    "l": 8,
+    "t": 0,
+    "pf": 1128.7,
+    "pa": 1317.42,
+    "rank": 7
+   },
+   {
+    "team": "Danver Broncos",
+    "w": 5,
+    "l": 8,
+    "t": 0,
+    "pf": 1261.08,
+    "pa": 1422.56,
+    "rank": 8
+   },
+   {
+    "team": "Chubb Rubb",
+    "w": 3,
+    "l": 10,
+    "t": 0,
+    "pf": 1233.34,
+    "pa": 1430.3,
+    "rank": 9
+   },
+   {
+    "team": "CeeDee had a Little Lamb",
+    "w": 3,
+    "l": 10,
+    "t": 0,
+    "pf": 1421.24,
+    "pa": 1507.86,
+    "rank": 10
+   }
+  ]
+ },
+ "2021": {
+  "owners": {
+   "Show Us Your Pitts": {
+    "mgr": "Jason",
+    "co": null,
+    "waiver": 5,
+    "moves": 22,
+    "trades": 0
+   },
+   "Judge Jeudy": {
+    "mgr": "Dan",
+    "co": null,
+    "waiver": 4,
+    "moves": 33,
+    "trades": 2
+   },
+   "Montell": {
+    "mgr": "Nick",
+    "co": null,
+    "waiver": 11,
+    "moves": 27,
+    "trades": 3
+   },
+   "Wilsoooooooooon": {
+    "mgr": "Conor",
+    "co": null,
+    "waiver": 6,
+    "moves": 41,
+    "trades": 3
+   },
+   "CARRonavirus": {
+    "mgr": "Sean",
+    "co": null,
+    "waiver": 3,
+    "moves": 40,
+    "trades": 0
+   },
+   "No More Sheehanigans": {
+    "mgr": "Matt",
+    "co": null,
+    "waiver": 12,
+    "moves": 64,
+    "trades": 3
+   },
+   "Sherlock Mahomes": {
+    "mgr": "Chris",
+    "co": null,
+    "waiver": 7,
+    "moves": 36,
+    "trades": 1
+   },
+   "CeeDees Nutz": {
+    "mgr": "Alyssa",
+    "co": null,
+    "waiver": 8,
+    "moves": 22,
+    "trades": 1
+   },
+   "Detroit Lions but worse again": {
+    "mgr": "Stephen",
+    "co": null,
+    "waiver": 1,
+    "moves": 25,
+    "trades": 1
+   },
+   "Big Joes Smokeshows": {
+    "mgr": "Thomas",
+    "co": null,
+    "waiver": 2,
+    "moves": 15,
+    "trades": 0
+   },
+   "Let Jared Cook": {
+    "mgr": "Jayce",
+    "co": null,
+    "waiver": 10,
+    "moves": 30,
+    "trades": 1
+   },
+   "Lunch Money Bandits": {
+    "mgr": "William",
+    "co": null,
+    "waiver": 9,
+    "moves": 8,
+    "trades": 1
+   }
+  },
+  "final": {
+   "Let Jared Cook": 1,
+   "No More Sheehanigans": 2,
+   "Sherlock Mahomes": 3,
+   "CeeDees Nutz": 4,
+   "Montell": 5,
+   "Wilsoooooooooon": 6,
+   "Judge Jeudy": 7,
+   "CARRonavirus": 8,
+   "Lunch Money Bandits": 9,
+   "Show Us Your Pitts": 10,
+   "Detroit Lions but worse again": 11,
+   "Big Joes Smokeshows": 12
+  },
+  "games": [
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Quarterfinal",
+    "s1": 4,
+    "t1": "CeeDees Nutz",
+    "p1": 128.1,
+    "s2": 5,
+    "t2": "Wilsoooooooooon",
+    "p2": 88.5
+   },
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Quarterfinal",
+    "s1": 3,
+    "t1": "Montell",
+    "p1": 80.68,
+    "s2": 6,
+    "t2": "Sherlock Mahomes",
+    "p2": 120.8
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "Semifinal",
+    "s1": 1,
+    "t1": "Let Jared Cook",
+    "p1": 126.0,
+    "s2": 4,
+    "t2": "CeeDees Nutz",
+    "p2": 107.38
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "Semifinal",
+    "s1": 6,
+    "t1": "Sherlock Mahomes",
+    "p1": 124.62,
+    "s2": 2,
+    "t2": "No More Sheehanigans",
+    "p2": 124.96
+   },
+   {
+    "kind": "champ",
+    "week": 17,
+    "round": "Fantasy Super Bowl",
+    "s1": 1,
+    "t1": "Let Jared Cook",
+    "p1": 107.68,
+    "s2": 2,
+    "t2": "No More Sheehanigans",
+    "p2": 81.06
+   },
+   {
+    "kind": "champ",
+    "week": 17,
+    "round": "3rd Place Game",
+    "s1": 4,
+    "t1": "CeeDees Nutz",
+    "p1": 94.44,
+    "s2": 6,
+    "t2": "Sherlock Mahomes",
+    "p2": 131.06
+   },
+   {
+    "kind": "champ",
+    "week": 17,
+    "round": "5th Place Game",
+    "s1": 5,
+    "t1": "Wilsoooooooooon",
+    "p1": 80.8,
+    "s2": 3,
+    "t2": "Montell",
+    "p2": 86.2
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "View Game Center",
+    "s1": 4,
+    "t1": "CARRonavirus",
+    "p1": 99.78,
+    "s2": 5,
+    "t2": "Big Joes Smokeshows",
+    "p2": 94.58
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "vs.",
+    "s1": 3,
+    "t1": "Judge Jeudy",
+    "p1": 101.48,
+    "s2": 6,
+    "t2": "Detroit Lions but worse again",
+    "p2": 83.92
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "Week 16",
+    "s1": 1,
+    "t1": "Show Us Your Pitts",
+    "p1": 51.04,
+    "s2": 4,
+    "t2": "CARRonavirus",
+    "p2": 111.2
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "vs.",
+    "s1": 3,
+    "t1": "Judge Jeudy",
+    "p1": 134.1,
+    "s2": 2,
+    "t2": "Lunch Money Bandits",
+    "p2": 95.88
+   },
+   {
+    "kind": "consolation",
+    "week": 17,
+    "round": "7th Place Game",
+    "s1": 4,
+    "t1": "CARRonavirus",
+    "p1": 93.52,
+    "s2": 3,
+    "t2": "Judge Jeudy",
+    "p2": 133.64
+   },
+   {
+    "kind": "consolation",
+    "week": 17,
+    "round": "9th Place Game",
+    "s1": 1,
+    "t1": "Show Us Your Pitts",
+    "p1": 66.08,
+    "s2": 2,
+    "t2": "Lunch Money Bandits",
+    "p2": 127.56
+   },
+   {
+    "kind": "consolation",
+    "week": 17,
+    "round": "11th Place Game",
+    "s1": 5,
+    "t1": "Big Joes Smokeshows",
+    "p1": 118.64,
+    "s2": 6,
+    "t2": "Detroit Lions but worse again",
+    "p2": 127.02
+   }
+  ],
+  "draft_r1": [
+   {
+    "pick": 1,
+    "player": "Alvin Kamara",
+    "pos": "RB - NO",
+    "team": "Show Us Your Pitts"
+   },
+   {
+    "pick": 2,
+    "player": "Christian McCaffrey",
+    "pos": "RB - CAR",
+    "team": "Let Jared Cook"
+   },
+   {
+    "pick": 3,
+    "player": "Austin Ekeler",
+    "pos": "RB - LAC",
+    "team": "Big Joes Smokeshows"
+   },
+   {
+    "pick": 4,
+    "player": "Dalvin Cook",
+    "pos": "RB - MIN",
+    "team": "No More Sheehanigans"
+   },
+   {
+    "pick": 5,
+    "player": "Derrick Henry",
+    "pos": "RB - TEN",
+    "team": "Sherlock Mahomes"
+   },
+   {
+    "pick": 6,
+    "player": "Joe Mixon",
+    "pos": "RB - CIN",
+    "team": "Montell"
+   },
+   {
+    "pick": 7,
+    "player": "Aaron Jones",
+    "pos": "RB - GB",
+    "team": "Judge Jeudy"
+   },
+   {
+    "pick": 8,
+    "player": "Nick Chubb",
+    "pos": "RB - CLE",
+    "team": "CARRonavirus"
+   },
+   {
+    "pick": 9,
+    "player": "Travis Kelce",
+    "pos": "TE - KC",
+    "team": "CeeDees Nutz"
+   },
+   {
+    "pick": 10,
+    "player": "Saquon Barkley",
+    "pos": "RB - NYG",
+    "team": "Detroit Lions but worse again"
+   },
+   {
+    "pick": 11,
+    "player": "Ezekiel Elliott",
+    "pos": "RB - DAL",
+    "team": "Wilsoooooooooon"
+   },
+   {
+    "pick": 12,
+    "player": "Antonio Gibson",
+    "pos": "RB - WAS",
+    "team": "Lunch Money Bandits"
+   }
+  ],
+  "regular": [
+   {
+    "team": "Let Jared Cook",
+    "w": 9,
+    "l": 5,
+    "t": 0,
+    "pf": 1475.98,
+    "pa": 1420.84,
+    "rank": 1
+   },
+   {
+    "team": "No More Sheehanigans",
+    "w": 9,
+    "l": 5,
+    "t": 0,
+    "pf": 1495.68,
+    "pa": 1391.68,
+    "rank": 2
+   },
+   {
+    "team": "Montell",
+    "w": 9,
+    "l": 5,
+    "t": 0,
+    "pf": 1617.5,
+    "pa": 1473.92,
+    "rank": 3
+   },
+   {
+    "team": "CeeDees Nutz",
+    "w": 8,
+    "l": 6,
+    "t": 0,
+    "pf": 1512.24,
+    "pa": 1490.2,
+    "rank": 4
+   },
+   {
+    "team": "Wilsoooooooooon",
+    "w": 8,
+    "l": 6,
+    "t": 0,
+    "pf": 1536.02,
+    "pa": 1496.86,
+    "rank": 5
+   },
+   {
+    "team": "Sherlock Mahomes",
+    "w": 8,
+    "l": 6,
+    "t": 0,
+    "pf": 1506.52,
+    "pa": 1464.9,
+    "rank": 6
+   },
+   {
+    "team": "Show Us Your Pitts",
+    "w": 8,
+    "l": 6,
+    "t": 0,
+    "pf": 1454.96,
+    "pa": 1462.68,
+    "rank": 7
+   },
+   {
+    "team": "Lunch Money Bandits",
+    "w": 7,
+    "l": 7,
+    "t": 0,
+    "pf": 1467.84,
+    "pa": 1513.76,
+    "rank": 8
+   },
+   {
+    "team": "Judge Jeudy",
+    "w": 6,
+    "l": 8,
+    "t": 0,
+    "pf": 1538.1,
+    "pa": 1560.82,
+    "rank": 9
+   },
+   {
+    "team": "CARRonavirus",
+    "w": 6,
+    "l": 8,
+    "t": 0,
+    "pf": 1382.08,
+    "pa": 1360.04,
+    "rank": 10
+   },
+   {
+    "team": "Big Joes Smokeshows",
+    "w": 5,
+    "l": 9,
+    "t": 0,
+    "pf": 1455.5,
+    "pa": 1502.76,
+    "rank": 11
+   },
+   {
+    "team": "Detroit Lions but worse again",
+    "w": 1,
+    "l": 13,
+    "t": 0,
+    "pf": 1263.58,
+    "pa": 1567.54,
+    "rank": 12
+   }
+  ]
+ },
+ "2022": {
+  "owners": {
+   "Waddle Waddle": {
+    "mgr": "Jason",
+    "co": null,
+    "waiver": 10,
+    "moves": 28,
+    "trades": 1
+   },
+   "Sutton My Face": {
+    "mgr": "Dan",
+    "co": null,
+    "waiver": 9,
+    "moves": 46,
+    "trades": 3
+   },
+   "2nd cousins what can they do": {
+    "mgr": "Nick",
+    "co": null,
+    "waiver": 7,
+    "moves": 20,
+    "trades": 1
+   },
+   "Wilsoooooooooon": {
+    "mgr": "Conor",
+    "co": null,
+    "waiver": 2,
+    "moves": 45,
+    "trades": 4
+   },
+   "The Oregon Treylon": {
+    "mgr": "Sean",
+    "co": null,
+    "waiver": 12,
+    "moves": 32,
+    "trades": 0
+   },
+   "Ram Bam Thank You Ma'am": {
+    "mgr": "Matt",
+    "co": null,
+    "waiver": 11,
+    "moves": 63,
+    "trades": 6
+   },
+   "Hit the Saquon": {
+    "mgr": "Chris",
+    "co": null,
+    "waiver": 8,
+    "moves": 47,
+    "trades": 2
+   },
+   "CeeDees Nutz": {
+    "mgr": "Alyssa",
+    "co": null,
+    "waiver": 6,
+    "moves": 9,
+    "trades": 1
+   },
+   "Team": {
+    "mgr": "Stephen",
+    "co": null,
+    "waiver": 3,
+    "moves": 13,
+    "trades": 1
+   },
+   "Big Joes Smokeshows": {
+    "mgr": "Thomas",
+    "co": null,
+    "waiver": 4,
+    "moves": 16,
+    "trades": 0
+   },
+   "Mount Everett": {
+    "mgr": "Jayce",
+    "co": null,
+    "waiver": 5,
+    "moves": 19,
+    "trades": 1
+   },
+   "Lunch Money Bandits": {
+    "mgr": "William",
+    "co": null,
+    "waiver": 1,
+    "moves": 5,
+    "trades": 0
+   }
+  },
+  "final": {
+   "Waddle Waddle": 1,
+   "2nd cousins what can they do": 2,
+   "Sutton My Face": 3,
+   "CeeDees Nutz": 4,
+   "Mount Everett": 5,
+   "Ram Bam Thank You Ma'am": 6,
+   "Hit the Saquon": 7,
+   "Lunch Money Bandits": 8,
+   "The Oregon Treylon": 9,
+   "Team": 10,
+   "Wilsoooooooooon": 11,
+   "Big Joes Smokeshows": 12
+  },
+  "games": [
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Quarterfinal",
+    "s1": 4,
+    "t1": "Ram Bam Thank You Ma'am",
+    "p1": 88.48,
+    "s2": 5,
+    "t2": "Sutton My Face",
+    "p2": 111.8
+   },
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Quarterfinal",
+    "s1": 3,
+    "t1": "CeeDees Nutz",
+    "p1": 119.72,
+    "s2": 6,
+    "t2": "Mount Everett",
+    "p2": 115.06
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "Semifinal",
+    "s1": 1,
+    "t1": "2nd cousins what can they do",
+    "p1": 111.68,
+    "s2": 5,
+    "t2": "Sutton My Face",
+    "p2": 77.82
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "Semifinal",
+    "s1": 3,
+    "t1": "CeeDees Nutz",
+    "p1": 98.16,
+    "s2": 2,
+    "t2": "Waddle Waddle",
+    "p2": 116.96
+   },
+   {
+    "kind": "champ",
+    "week": 17,
+    "round": "Fantasy Super Bowl",
+    "s1": 1,
+    "t1": "2nd cousins what can they do",
+    "p1": 67.1,
+    "s2": 2,
+    "t2": "Waddle Waddle",
+    "p2": 94.4
+   },
+   {
+    "kind": "champ",
+    "week": 17,
+    "round": "3rd Place Game",
+    "s1": 5,
+    "t1": "Sutton My Face",
+    "p1": 120.06,
+    "s2": 3,
+    "t2": "CeeDees Nutz",
+    "p2": 66.08
+   },
+   {
+    "kind": "champ",
+    "week": 17,
+    "round": "5th Place Game",
+    "s1": 4,
+    "t1": "Ram Bam Thank You Ma'am",
+    "p1": 58.8,
+    "s2": 6,
+    "t2": "Mount Everett",
+    "p2": 108.9
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "View Game Center",
+    "s1": 4,
+    "t1": "Team",
+    "p1": 75.52,
+    "s2": 5,
+    "t2": "Wilsoooooooooon",
+    "p2": 57.8
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "vs.",
+    "s1": 3,
+    "t1": "Big Joes Smokeshows",
+    "p1": 70.62,
+    "s2": 6,
+    "t2": "Lunch Money Bandits",
+    "p2": 118.2
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "Week 16",
+    "s1": 1,
+    "t1": "Hit the Saquon",
+    "p1": 129.54,
+    "s2": 4,
+    "t2": "Team",
+    "p2": 81.4
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "vs.",
+    "s1": 6,
+    "t1": "Lunch Money Bandits",
+    "p1": 104.46,
+    "s2": 2,
+    "t2": "The Oregon Treylon",
+    "p2": 93.48
+   },
+   {
+    "kind": "consolation",
+    "week": 17,
+    "round": "7th Place Game",
+    "s1": 1,
+    "t1": "Hit the Saquon",
+    "p1": 79.18,
+    "s2": 6,
+    "t2": "Lunch Money Bandits",
+    "p2": 48.72
+   },
+   {
+    "kind": "consolation",
+    "week": 17,
+    "round": "9th Place Game",
+    "s1": 4,
+    "t1": "Team",
+    "p1": 70.42,
+    "s2": 2,
+    "t2": "The Oregon Treylon",
+    "p2": 117.36
+   },
+   {
+    "kind": "consolation",
+    "week": 17,
+    "round": "11th Place Game",
+    "s1": 5,
+    "t1": "Wilsoooooooooon",
+    "p1": 87.2,
+    "s2": 3,
+    "t2": "Big Joes Smokeshows",
+    "p2": 84.58
+   }
+  ],
+  "draft_r1": [
+   {
+    "pick": 1,
+    "player": "Jonathan Taylor",
+    "pos": "RB - IND",
+    "team": "Team"
+   },
+   {
+    "pick": 2,
+    "player": "Austin Ekeler",
+    "pos": "RB - LAC",
+    "team": "Big Joes Smokeshows"
+   },
+   {
+    "pick": 3,
+    "player": "Patrick Mahomes",
+    "pos": "QB - KC",
+    "team": "Lunch Money Bandits"
+   },
+   {
+    "pick": 4,
+    "player": "Christian McCaffrey",
+    "pos": "RB - SF",
+    "team": "The Oregon Treylon"
+   },
+   {
+    "pick": 5,
+    "player": "Justin Jefferson",
+    "pos": "WR - MIN",
+    "team": "Hit the Saquon"
+   },
+   {
+    "pick": 6,
+    "player": "Derrick Henry",
+    "pos": "RB - TEN",
+    "team": "Waddle Waddle"
+   },
+   {
+    "pick": 7,
+    "player": "Cooper Kupp",
+    "pos": "WR - LA",
+    "team": "Ram Bam Thank You Ma'am"
+   },
+   {
+    "pick": 8,
+    "player": "Dalvin Cook",
+    "pos": "RB - MIN",
+    "team": "Mount Everett"
+   },
+   {
+    "pick": 9,
+    "player": "Najee Harris",
+    "pos": "RB - PIT",
+    "team": "Sutton My Face"
+   },
+   {
+    "pick": 10,
+    "player": "Joe Mixon",
+    "pos": "RB - CIN",
+    "team": "Wilsoooooooooon"
+   },
+   {
+    "pick": 11,
+    "player": "Travis Kelce",
+    "pos": "TE - KC",
+    "team": "CeeDees Nutz"
+   },
+   {
+    "pick": 12,
+    "player": "Ja'Marr Chase",
+    "pos": "WR - CIN",
+    "team": "2nd cousins what can they do"
+   }
+  ],
+  "regular": [
+   {
+    "team": "2nd cousins what can they do",
+    "w": 11,
+    "l": 3,
+    "t": 0,
+    "pf": 1574.9,
+    "pa": 1270.52,
+    "rank": 1
+   },
+   {
+    "team": "Waddle Waddle",
+    "w": 10,
+    "l": 4,
+    "t": 0,
+    "pf": 1555.48,
+    "pa": 1265.44,
+    "rank": 2
+   },
+   {
+    "team": "CeeDees Nutz",
+    "w": 9,
+    "l": 5,
+    "t": 0,
+    "pf": 1467.62,
+    "pa": 1422.66,
+    "rank": 3
+   },
+   {
+    "team": "Ram Bam Thank You Ma'am",
+    "w": 9,
+    "l": 5,
+    "t": 0,
+    "pf": 1432.48,
+    "pa": 1488.16,
+    "rank": 4
+   },
+   {
+    "team": "Sutton My Face",
+    "w": 8,
+    "l": 6,
+    "t": 0,
+    "pf": 1472.16,
+    "pa": 1376.62,
+    "rank": 5
+   },
+   {
+    "team": "Mount Everett",
+    "w": 7,
+    "l": 7,
+    "t": 0,
+    "pf": 1591.68,
+    "pa": 1569.48,
+    "rank": 6
+   },
+   {
+    "team": "Hit the Saquon",
+    "w": 6,
+    "l": 8,
+    "t": 0,
+    "pf": 1495.12,
+    "pa": 1614.14,
+    "rank": 7
+   },
+   {
+    "team": "The Oregon Treylon",
+    "w": 6,
+    "l": 8,
+    "t": 0,
+    "pf": 1469.8,
+    "pa": 1575.04,
+    "rank": 8
+   },
+   {
+    "team": "Big Joes Smokeshows",
+    "w": 6,
+    "l": 8,
+    "t": 0,
+    "pf": 1314.6,
+    "pa": 1429.42,
+    "rank": 9
+   },
+   {
+    "team": "Team",
+    "w": 5,
+    "l": 9,
+    "t": 0,
+    "pf": 1325.02,
+    "pa": 1452.4,
+    "rank": 10
+   },
+   {
+    "team": "Wilsoooooooooon",
+    "w": 4,
+    "l": 10,
+    "t": 0,
+    "pf": 1266.1,
+    "pa": 1400.38,
+    "rank": 11
+   },
+   {
+    "team": "Lunch Money Bandits",
+    "w": 3,
+    "l": 11,
+    "t": 0,
+    "pf": 1256.84,
+    "pa": 1357.54,
+    "rank": 12
+   }
+  ]
+ },
+ "2023": {
+  "owners": {
+   "More like James BADberry": {
+    "mgr": "Jason",
+    "co": null,
+    "waiver": 12,
+    "moves": 27,
+    "trades": 0
+   },
+   "Aiyukidding me": {
+    "mgr": "Dan",
+    "co": null,
+    "waiver": 8,
+    "moves": 38,
+    "trades": 0
+   },
+   "2nd cousins what can they do": {
+    "mgr": "Nick",
+    "co": null,
+    "waiver": 1,
+    "moves": 17,
+    "trades": 1
+   },
+   "Wilsoooooooooon": {
+    "mgr": "Conor",
+    "co": null,
+    "waiver": 2,
+    "moves": 34,
+    "trades": 0
+   },
+   "Griddy Griddy Bang Bang": {
+    "mgr": "Sean",
+    "co": null,
+    "waiver": 11,
+    "moves": 24,
+    "trades": 0
+   },
+   "I Pitty The Fool": {
+    "mgr": "Matt",
+    "co": null,
+    "waiver": 9,
+    "moves": 53,
+    "trades": 2
+   },
+   "Netflix and Hill": {
+    "mgr": "Chris",
+    "co": null,
+    "waiver": 10,
+    "moves": 38,
+    "trades": 4
+   },
+   "Chubb Rubb": {
+    "mgr": "Alyssa",
+    "co": null,
+    "waiver": 5,
+    "moves": 10,
+    "trades": 1
+   },
+   "Team": {
+    "mgr": "Stephen",
+    "co": null,
+    "waiver": 3,
+    "moves": 8,
+    "trades": 0
+   },
+   "Big Joes Smokeshows": {
+    "mgr": "Thomas",
+    "co": null,
+    "waiver": 4,
+    "moves": 8,
+    "trades": 1
+   },
+   "The Kittle Caboodle": {
+    "mgr": "Jayce",
+    "co": null,
+    "waiver": 6,
+    "moves": 10,
+    "trades": 1
+   },
+   "Lunch Money Bandits": {
+    "mgr": "William",
+    "co": "Steve",
+    "waiver": 7,
+    "moves": 36,
+    "trades": 2
+   }
+  },
+  "final": {
+   "Netflix and Hill": 1,
+   "I Pitty The Fool": 2,
+   "Griddy Griddy Bang Bang": 3,
+   "More like James BADberry": 4,
+   "Aiyukidding me": 5,
+   "The Kittle Caboodle": 6,
+   "Lunch Money Bandits": 7,
+   "Chubb Rubb": 8,
+   "2nd cousins what can they do": 9,
+   "Wilsoooooooooon": 10,
+   "Big Joes Smokeshows": 11,
+   "Team": 12
+  },
+  "games": [
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Quarterfinal",
+    "s1": 4,
+    "t1": "Aiyukidding me",
+    "p1": 102.62,
+    "s2": 5,
+    "t2": "I Pitty The Fool",
+    "p2": 123.36
+   },
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Quarterfinal",
+    "s1": 3,
+    "t1": "Netflix and Hill",
+    "p1": 106.62,
+    "s2": 6,
+    "t2": "The Kittle Caboodle",
+    "p2": 78.44
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "Semifinal",
+    "s1": 1,
+    "t1": "Griddy Griddy Bang Bang",
+    "p1": 114.68,
+    "s2": 5,
+    "t2": "I Pitty The Fool",
+    "p2": 123.72
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "Semifinal",
+    "s1": 3,
+    "t1": "Netflix and Hill",
+    "p1": 139.32,
+    "s2": 2,
+    "t2": "More like James BADberry",
+    "p2": 101.6
+   },
+   {
+    "kind": "champ",
+    "week": 17,
+    "round": "Fantasy Super Bowl",
+    "s1": 5,
+    "t1": "I Pitty The Fool",
+    "p1": 98.52,
+    "s2": 3,
+    "t2": "Netflix and Hill",
+    "p2": 126.68
+   },
+   {
+    "kind": "champ",
+    "week": 17,
+    "round": "3rd Place Game",
+    "s1": 1,
+    "t1": "Griddy Griddy Bang Bang",
+    "p1": 117.74,
+    "s2": 2,
+    "t2": "More like James BADberry",
+    "p2": 100.9
+   },
+   {
+    "kind": "champ",
+    "week": 17,
+    "round": "5th Place Game",
+    "s1": 4,
+    "t1": "Aiyukidding me",
+    "p1": 122.28,
+    "s2": 6,
+    "t2": "The Kittle Caboodle",
+    "p2": 101.34
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "View Game Center",
+    "s1": 4,
+    "t1": "Team",
+    "p1": 63.16,
+    "s2": 5,
+    "t2": "Wilsoooooooooon",
+    "p2": 65.5
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "vs.",
+    "s1": 3,
+    "t1": "Big Joes Smokeshows",
+    "p1": 55.88,
+    "s2": 6,
+    "t2": "2nd cousins what can they do",
+    "p2": 99.0
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "Week 16",
+    "s1": 1,
+    "t1": "Lunch Money Bandits",
+    "p1": 122.98,
+    "s2": 5,
+    "t2": "Wilsoooooooooon",
+    "p2": 81.4
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "vs.",
+    "s1": 6,
+    "t1": "2nd cousins what can they do",
+    "p1": 67.3,
+    "s2": 2,
+    "t2": "Chubb Rubb",
+    "p2": 88.18
+   },
+   {
+    "kind": "consolation",
+    "week": 17,
+    "round": "7th Place Game",
+    "s1": 1,
+    "t1": "Lunch Money Bandits",
+    "p1": 125.46,
+    "s2": 2,
+    "t2": "Chubb Rubb",
+    "p2": 66.44
+   },
+   {
+    "kind": "consolation",
+    "week": 17,
+    "round": "9th Place Game",
+    "s1": 5,
+    "t1": "Wilsoooooooooon",
+    "p1": 49.2,
+    "s2": 6,
+    "t2": "2nd cousins what can they do",
+    "p2": 64.7
+   },
+   {
+    "kind": "consolation",
+    "week": 17,
+    "round": "11th Place Game",
+    "s1": 4,
+    "t1": "Team",
+    "p1": 77.98,
+    "s2": 3,
+    "t2": "Big Joes Smokeshows",
+    "p2": 116.6
+   }
+  ],
+  "draft_r1": [
+   {
+    "pick": 1,
+    "player": "Justin Jefferson",
+    "pos": "WR - MIN",
+    "team": "Griddy Griddy Bang Bang"
+   },
+   {
+    "pick": 2,
+    "player": "Ja'Marr Chase",
+    "pos": "WR - CIN",
+    "team": "Aiyukidding me"
+   },
+   {
+    "pick": 3,
+    "player": "Travis Kelce",
+    "pos": "TE - KC",
+    "team": "Wilsoooooooooon"
+   },
+   {
+    "pick": 4,
+    "player": "Christian McCaffrey",
+    "pos": "RB - SF",
+    "team": "More like James BADberry"
+   },
+   {
+    "pick": 5,
+    "player": "Austin Ekeler",
+    "pos": "RB - WAS",
+    "team": "Team"
+   },
+   {
+    "pick": 6,
+    "player": "Nick Chubb",
+    "pos": "RB - CLE",
+    "team": "Chubb Rubb"
+   },
+   {
+    "pick": 7,
+    "player": "Tyreek Hill",
+    "pos": "WR - MIA",
+    "team": "Netflix and Hill"
+   },
+   {
+    "pick": 8,
+    "player": "Cooper Kupp",
+    "pos": "WR - LA",
+    "team": "2nd cousins what can they do"
+   },
+   {
+    "pick": 9,
+    "player": "Stefon Diggs",
+    "pos": "WR - HOU",
+    "team": "Lunch Money Bandits"
+   },
+   {
+    "pick": 10,
+    "player": "Bijan Robinson",
+    "pos": "RB - ATL",
+    "team": "The Kittle Caboodle"
+   },
+   {
+    "pick": 11,
+    "player": "Saquon Barkley",
+    "pos": "RB - PHI",
+    "team": "I Pitty The Fool"
+   },
+   {
+    "pick": 12,
+    "player": "Derrick Henry",
+    "pos": "RB - BAL",
+    "team": "Big Joes Smokeshows"
+   }
+  ],
+  "regular": [
+   {
+    "team": "Griddy Griddy Bang Bang",
+    "w": 10,
+    "l": 4,
+    "t": 0,
+    "pf": 1481.28,
+    "pa": 1311.16,
+    "rank": 1
+   },
+   {
+    "team": "More like James BADberry",
+    "w": 9,
+    "l": 5,
+    "t": 0,
+    "pf": 1687.52,
+    "pa": 1499.7,
+    "rank": 2
+   },
+   {
+    "team": "Netflix and Hill",
+    "w": 9,
+    "l": 5,
+    "t": 0,
+    "pf": 1641.52,
+    "pa": 1433.38,
+    "rank": 3
+   },
+   {
+    "team": "Aiyukidding me",
+    "w": 9,
+    "l": 5,
+    "t": 0,
+    "pf": 1546.28,
+    "pa": 1491.68,
+    "rank": 4
+   },
+   {
+    "team": "I Pitty The Fool",
+    "w": 8,
+    "l": 6,
+    "t": 0,
+    "pf": 1400.74,
+    "pa": 1403.54,
+    "rank": 5
+   },
+   {
+    "team": "The Kittle Caboodle",
+    "w": 7,
+    "l": 7,
+    "t": 0,
+    "pf": 1462.32,
+    "pa": 1482.28,
+    "rank": 6
+   },
+   {
+    "team": "Lunch Money Bandits",
+    "w": 7,
+    "l": 7,
+    "t": 0,
+    "pf": 1424.82,
+    "pa": 1360.34,
+    "rank": 7
+   },
+   {
+    "team": "Chubb Rubb",
+    "w": 7,
+    "l": 7,
+    "t": 0,
+    "pf": 1373.56,
+    "pa": 1503.92,
+    "rank": 8
+   },
+   {
+    "team": "Big Joes Smokeshows",
+    "w": 6,
+    "l": 8,
+    "t": 0,
+    "pf": 1555.3,
+    "pa": 1487.94,
+    "rank": 9
+   },
+   {
+    "team": "Team",
+    "w": 4,
+    "l": 10,
+    "t": 0,
+    "pf": 1398.8,
+    "pa": 1530.5,
+    "rank": 10
+   },
+   {
+    "team": "Wilsoooooooooon",
+    "w": 4,
+    "l": 10,
+    "t": 0,
+    "pf": 1302.46,
+    "pa": 1572.06,
+    "rank": 11
+   },
+   {
+    "team": "2nd cousins what can they do",
+    "w": 4,
+    "l": 10,
+    "t": 0,
+    "pf": 1232.38,
+    "pa": 1430.48,
+    "rank": 12
+   }
+  ]
+ },
+ "2024": {
+  "owners": {
+   "Skylars Spirit Squad": {
+    "mgr": "Jason",
+    "co": null,
+    "waiver": 7,
+    "moves": 17,
+    "trades": 1
+   },
+   "Aiyukidding me": {
+    "mgr": "Dan",
+    "co": null,
+    "waiver": 9,
+    "moves": 36,
+    "trades": 1
+   },
+   "2nd cousins what can they do": {
+    "mgr": "Nick",
+    "co": null,
+    "waiver": 3,
+    "moves": 11,
+    "trades": 0
+   },
+   "Dangerwich": {
+    "mgr": "Conor",
+    "co": null,
+    "waiver": 6,
+    "moves": 38,
+    "trades": 0
+   },
+   "Griddy Griddy Bang Bang": {
+    "mgr": "Sean",
+    "co": null,
+    "waiver": 4,
+    "moves": 17,
+    "trades": 0
+   },
+   "Harbinger of Destruction": {
+    "mgr": "Matt",
+    "co": null,
+    "waiver": 12,
+    "moves": 63,
+    "trades": 3
+   },
+   "Breece's Pieces": {
+    "mgr": "Chris",
+    "co": null,
+    "waiver": 11,
+    "moves": 54,
+    "trades": 1
+   },
+   "Karma is the guy on the chiefs": {
+    "mgr": "Alyssa",
+    "co": null,
+    "waiver": 2,
+    "moves": 14,
+    "trades": 0
+   },
+   "Team": {
+    "mgr": "Stephen",
+    "co": null,
+    "waiver": 5,
+    "moves": 20,
+    "trades": 1
+   },
+   "Big Joes Smokeshows": {
+    "mgr": "Thomas",
+    "co": null,
+    "waiver": 1,
+    "moves": 12,
+    "trades": 0
+   },
+   "McConk 'n Donk": {
+    "mgr": "Jayce",
+    "co": null,
+    "waiver": 8,
+    "moves": 15,
+    "trades": 0
+   },
+   "The Worst Team": {
+    "mgr": "William",
+    "co": "Steve",
+    "waiver": 10,
+    "moves": 27,
+    "trades": 1
+   }
+  },
+  "final": {
+   "McConk 'n Donk": 1,
+   "Harbinger of Destruction": 2,
+   "Skylars Spirit Squad": 3,
+   "Aiyukidding me": 4,
+   "Dangerwich": 5,
+   "Breece's Pieces": 6,
+   "Big Joes Smokeshows": 7,
+   "Team": 8,
+   "Karma is the guy on the chiefs": 9,
+   "The Worst Team": 10,
+   "Griddy Griddy Bang Bang": 11,
+   "2nd cousins what can they do": 12
+  },
+  "games": [
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Quarterfinal",
+    "s1": 4,
+    "t1": "Harbinger of Destruction",
+    "p1": 153.1,
+    "s2": 5,
+    "t2": "Breece's Pieces",
+    "p2": 79.84
+   },
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Quarterfinal",
+    "s1": 3,
+    "t1": "Aiyukidding me",
+    "p1": 119.96,
+    "s2": 6,
+    "t2": "Dangerwich",
+    "p2": 98.2
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "Semifinal",
+    "s1": 1,
+    "t1": "Skylars Spirit Squad",
+    "p1": 111.08,
+    "s2": 4,
+    "t2": "Harbinger of Destruction",
+    "p2": 114.44
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "Semifinal",
+    "s1": 3,
+    "t1": "Aiyukidding me",
+    "p1": 139.28,
+    "s2": 2,
+    "t2": "McConk 'n Donk",
+    "p2": 157.98
+   },
+   {
+    "kind": "champ",
+    "week": 17,
+    "round": "Fantasy Super Bowl",
+    "s1": 4,
+    "t1": "Harbinger of Destruction",
+    "p1": 129.78,
+    "s2": 2,
+    "t2": "McConk 'n Donk",
+    "p2": 157.58
+   },
+   {
+    "kind": "champ",
+    "week": 17,
+    "round": "3rd Place Game",
+    "s1": 1,
+    "t1": "Skylars Spirit Squad",
+    "p1": 158.9,
+    "s2": 3,
+    "t2": "Aiyukidding me",
+    "p2": 86.04
+   },
+   {
+    "kind": "champ",
+    "week": 17,
+    "round": "5th Place Game",
+    "s1": 5,
+    "t1": "Breece's Pieces",
+    "p1": 93.98,
+    "s2": 6,
+    "t2": "Dangerwich",
+    "p2": 128.8
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "View Game Center",
+    "s1": 4,
+    "t1": "2nd cousins what can they do",
+    "p1": 102.54,
+    "s2": 5,
+    "t2": "Karma is the guy on the chiefs",
+    "p2": 146.34
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "vs.",
+    "s1": 3,
+    "t1": "Griddy Griddy Bang Bang",
+    "p1": 92.94,
+    "s2": 6,
+    "t2": "Big Joes Smokeshows",
+    "p2": 98.42
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "Week 16",
+    "s1": 1,
+    "t1": "Team",
+    "p1": 157.26,
+    "s2": 5,
+    "t2": "Karma is the guy on the chiefs",
+    "p2": 103.92
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "vs.",
+    "s1": 6,
+    "t1": "Big Joes Smokeshows",
+    "p1": 88.92,
+    "s2": 2,
+    "t2": "The Worst Team",
+    "p2": 65.86
+   },
+   {
+    "kind": "consolation",
+    "week": 17,
+    "round": "7th Place Game",
+    "s1": 1,
+    "t1": "Team",
+    "p1": 101.5,
+    "s2": 6,
+    "t2": "Big Joes Smokeshows",
+    "p2": 113.66
+   },
+   {
+    "kind": "consolation",
+    "week": 17,
+    "round": "9th Place Game",
+    "s1": 5,
+    "t1": "Karma is the guy on the chiefs",
+    "p1": 88.34,
+    "s2": 2,
+    "t2": "The Worst Team",
+    "p2": 76.68
+   },
+   {
+    "kind": "consolation",
+    "week": 17,
+    "round": "11th Place Game",
+    "s1": 4,
+    "t1": "2nd cousins what can they do",
+    "p1": 75.32,
+    "s2": 3,
+    "t2": "Griddy Griddy Bang Bang",
+    "p2": 121.68
+   }
+  ],
+  "draft_r1": [
+   {
+    "pick": 1,
+    "player": "Christian McCaffrey",
+    "pos": "RB - SF",
+    "team": "Team"
+   },
+   {
+    "pick": 2,
+    "player": "Breece Hall",
+    "pos": "RB - NYJ",
+    "team": "Breece's Pieces"
+   },
+   {
+    "pick": 3,
+    "player": "Tyreek Hill",
+    "pos": "WR - MIA",
+    "team": "The Worst Team"
+   },
+   {
+    "pick": 4,
+    "player": "Bijan Robinson",
+    "pos": "RB - ATL",
+    "team": "Big Joes Smokeshows"
+   },
+   {
+    "pick": 5,
+    "player": "Travis Kelce",
+    "pos": "TE - KC",
+    "team": "Karma is the guy on the chiefs"
+   },
+   {
+    "pick": 6,
+    "player": "CeeDee Lamb",
+    "pos": "WR - DAL",
+    "team": "Harbinger of Destruction"
+   },
+   {
+    "pick": 7,
+    "player": "Justin Jefferson",
+    "pos": "WR - MIN",
+    "team": "Dangerwich"
+   },
+   {
+    "pick": 8,
+    "player": "Saquon Barkley",
+    "pos": "RB - PHI",
+    "team": "Griddy Griddy Bang Bang"
+   },
+   {
+    "pick": 9,
+    "player": "Amon-Ra St. Brown",
+    "pos": "WR - DET",
+    "team": "2nd cousins what can they do"
+   },
+   {
+    "pick": 10,
+    "player": "A.J. Brown",
+    "pos": "WR - PHI",
+    "team": "Aiyukidding me"
+   },
+   {
+    "pick": 11,
+    "player": "Jonathan Taylor",
+    "pos": "RB - IND",
+    "team": "McConk 'n Donk"
+   },
+   {
+    "pick": 12,
+    "player": "Ja'Marr Chase",
+    "pos": "WR - CIN",
+    "team": "Skylars Spirit Squad"
+   }
+  ],
+  "regular": [
+   {
+    "team": "Skylars Spirit Squad",
+    "w": 10,
+    "l": 4,
+    "t": 0,
+    "pf": 1701.22,
+    "pa": 1441.2,
+    "rank": 1
+   },
+   {
+    "team": "McConk 'n Donk",
+    "w": 10,
+    "l": 4,
+    "t": 0,
+    "pf": 1531.22,
+    "pa": 1440.3,
+    "rank": 2
+   },
+   {
+    "team": "Aiyukidding me",
+    "w": 9,
+    "l": 5,
+    "t": 0,
+    "pf": 1489.02,
+    "pa": 1367.72,
+    "rank": 3
+   },
+   {
+    "team": "Harbinger of Destruction",
+    "w": 8,
+    "l": 6,
+    "t": 0,
+    "pf": 1659.1,
+    "pa": 1504.98,
+    "rank": 4
+   },
+   {
+    "team": "Breece's Pieces",
+    "w": 8,
+    "l": 6,
+    "t": 0,
+    "pf": 1508.46,
+    "pa": 1490.36,
+    "rank": 5
+   },
+   {
+    "team": "Dangerwich",
+    "w": 7,
+    "l": 7,
+    "t": 0,
+    "pf": 1593.0,
+    "pa": 1558.98,
+    "rank": 6
+   },
+   {
+    "team": "Team",
+    "w": 7,
+    "l": 7,
+    "t": 0,
+    "pf": 1470.18,
+    "pa": 1427.54,
+    "rank": 7
+   },
+   {
+    "team": "The Worst Team",
+    "w": 6,
+    "l": 8,
+    "t": 0,
+    "pf": 1491.2,
+    "pa": 1489.04,
+    "rank": 8
+   },
+   {
+    "team": "Griddy Griddy Bang Bang",
+    "w": 5,
+    "l": 9,
+    "t": 0,
+    "pf": 1344.22,
+    "pa": 1400.46,
+    "rank": 9
+   },
+   {
+    "team": "2nd cousins what can they do",
+    "w": 5,
+    "l": 9,
+    "t": 0,
+    "pf": 1269.12,
+    "pa": 1478.36,
+    "rank": 10
+   },
+   {
+    "team": "Karma is the guy on the chiefs",
+    "w": 5,
+    "l": 9,
+    "t": 0,
+    "pf": 1228.5,
+    "pa": 1450.44,
+    "rank": 11
+   },
+   {
+    "team": "Big Joes Smokeshows",
+    "w": 4,
+    "l": 10,
+    "t": 0,
+    "pf": 1312.74,
+    "pa": 1548.6,
+    "rank": 12
+   }
+  ]
+ },
+ "2025": {
+  "owners": {
+   "Skylars Spirit Squad": {
+    "mgr": "Jason",
+    "co": null,
+    "waiver": 10,
+    "moves": 32,
+    "trades": 0
+   },
+   "NY Jets 2 Holiday": {
+    "mgr": "Dan",
+    "co": null,
+    "waiver": 8,
+    "moves": 45,
+    "trades": 1
+   },
+   "Wouldn't it be Rice": {
+    "mgr": "Nick",
+    "co": null,
+    "waiver": 3,
+    "moves": 17,
+    "trades": 1
+   },
+   "Dangerwich": {
+    "mgr": "Conor",
+    "co": null,
+    "waiver": 1,
+    "moves": 28,
+    "trades": 3
+   },
+   "Griddy Griddy Bang Bang": {
+    "mgr": "Sean",
+    "co": null,
+    "waiver": 4,
+    "moves": 13,
+    "trades": 0
+   },
+   "Luka Puka Egbuka": {
+    "mgr": "Matt",
+    "co": null,
+    "waiver": 12,
+    "moves": 49,
+    "trades": 1
+   },
+   "2016 Cleveland Cavaliers": {
+    "mgr": "Chris",
+    "co": null,
+    "waiver": 11,
+    "moves": 42,
+    "trades": 2
+   },
+   "Karma is the guy on the chiefs": {
+    "mgr": "Alyssa",
+    "co": null,
+    "waiver": 6,
+    "moves": 13,
+    "trades": 0
+   },
+   "Team": {
+    "mgr": "Stephen",
+    "co": null,
+    "waiver": 9,
+    "moves": 16,
+    "trades": 0
+   },
+   "Big Joes Smokeshows": {
+    "mgr": "Thomas",
+    "co": null,
+    "waiver": 2,
+    "moves": 13,
+    "trades": 0
+   },
+   "McConk 'n Donk": {
+    "mgr": "Jayce",
+    "co": null,
+    "waiver": 5,
+    "moves": 8,
+    "trades": 1
+   },
+   "Oronde Grande": {
+    "mgr": "William",
+    "co": "Steve",
+    "waiver": 7,
+    "moves": 17,
+    "trades": 1
+   }
+  },
+  "final": {
+   "Luka Puka Egbuka": 1,
+   "Team": 2,
+   "Skylars Spirit Squad": 3,
+   "Karma is the guy on the chiefs": 4,
+   "NY Jets 2 Holiday": 5,
+   "McConk 'n Donk": 6,
+   "Griddy Griddy Bang Bang": 7,
+   "Big Joes Smokeshows": 8,
+   "Dangerwich": 9,
+   "Oronde Grande": 10,
+   "2016 Cleveland Cavaliers": 11,
+   "Wouldn't it be Rice": 12
+  },
+  "games": [
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Quarterfinal",
+    "s1": 4,
+    "t1": "Karma is the guy on the chiefs",
+    "p1": 124.92,
+    "s2": 5,
+    "t2": "McConk 'n Donk",
+    "p2": 85.56
+   },
+   {
+    "kind": "champ",
+    "week": 15,
+    "round": "Quarterfinal",
+    "s1": 3,
+    "t1": "Skylars Spirit Squad",
+    "p1": 129.7,
+    "s2": 6,
+    "t2": "NY Jets 2 Holiday",
+    "p2": 95.52
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "Semifinal",
+    "s1": 1,
+    "t1": "Team",
+    "p1": 128.1,
+    "s2": 4,
+    "t2": "Karma is the guy on the chiefs",
+    "p2": 92.16
+   },
+   {
+    "kind": "champ",
+    "week": 16,
+    "round": "Semifinal",
+    "s1": 3,
+    "t1": "Skylars Spirit Squad",
+    "p1": 78.22,
+    "s2": 2,
+    "t2": "Luka Puka Egbuka",
+    "p2": 185.7
+   },
+   {
+    "kind": "champ",
+    "week": 17,
+    "round": "Fantasy Super Bowl",
+    "s1": 1,
+    "t1": "Team",
+    "p1": 130.66,
+    "s2": 2,
+    "t2": "Luka Puka Egbuka",
+    "p2": 146.52
+   },
+   {
+    "kind": "champ",
+    "week": 17,
+    "round": "3rd Place Game",
+    "s1": 4,
+    "t1": "Karma is the guy on the chiefs",
+    "p1": 92.36,
+    "s2": 3,
+    "t2": "Skylars Spirit Squad",
+    "p2": 124.82
+   },
+   {
+    "kind": "champ",
+    "week": 17,
+    "round": "5th Place Game",
+    "s1": 5,
+    "t1": "McConk 'n Donk",
+    "p1": 52.42,
+    "s2": 6,
+    "t2": "NY Jets 2 Holiday",
+    "p2": 69.08
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "View Game Center",
+    "s1": 4,
+    "t1": "Wouldn't it be Rice",
+    "p1": 83.6,
+    "s2": 5,
+    "t2": "Big Joes Smokeshows",
+    "p2": 132.52
+   },
+   {
+    "kind": "consolation",
+    "week": 15,
+    "round": "vs.",
+    "s1": 3,
+    "t1": "2016 Cleveland Cavaliers",
+    "p1": 92.3,
+    "s2": 6,
+    "t2": "Dangerwich",
+    "p2": 110.94
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "Week 16",
+    "s1": 1,
+    "t1": "Oronde Grande",
+    "p1": 65.34,
+    "s2": 5,
+    "t2": "Big Joes Smokeshows",
+    "p2": 102.46
+   },
+   {
+    "kind": "consolation",
+    "week": 16,
+    "round": "vs.",
+    "s1": 6,
+    "t1": "Dangerwich",
+    "p1": 92.12,
+    "s2": 2,
+    "t2": "Griddy Griddy Bang Bang",
+    "p2": 115.5
+   },
+   {
+    "kind": "consolation",
+    "week": 17,
+    "round": "7th Place Game",
+    "s1": 5,
+    "t1": "Big Joes Smokeshows",
+    "p1": 57.48,
+    "s2": 2,
+    "t2": "Griddy Griddy Bang Bang",
+    "p2": 73.12
+   },
+   {
+    "kind": "consolation",
+    "week": 17,
+    "round": "9th Place Game",
+    "s1": 1,
+    "t1": "Oronde Grande",
+    "p1": 62.0,
+    "s2": 6,
+    "t2": "Dangerwich",
+    "p2": 82.78
+   },
+   {
+    "kind": "consolation",
+    "week": 17,
+    "round": "11th Place Game",
+    "s1": 4,
+    "t1": "Wouldn't it be Rice",
+    "p1": 72.9,
+    "s2": 3,
+    "t2": "2016 Cleveland Cavaliers",
+    "p2": 108.44
+   }
+  ],
+  "draft_r1": [
+   {
+    "pick": 1,
+    "player": "Ja'Marr Chase",
+    "pos": "WR - CIN",
+    "team": "Wouldn't it be Rice"
+   },
+   {
+    "pick": 2,
+    "player": "Bijan Robinson",
+    "pos": "RB - ATL",
+    "team": "Team"
+   },
+   {
+    "pick": 3,
+    "player": "Jahmyr Gibbs",
+    "pos": "RB - DET",
+    "team": "Oronde Grande"
+   },
+   {
+    "pick": 4,
+    "player": "Saquon Barkley",
+    "pos": "RB - PHI",
+    "team": "Luka Puka Egbuka"
+   },
+   {
+    "pick": 5,
+    "player": "Justin Jefferson",
+    "pos": "WR - MIN",
+    "team": "Griddy Griddy Bang Bang"
+   },
+   {
+    "pick": 6,
+    "player": "A.J. Brown",
+    "pos": "WR - PHI",
+    "team": "McConk 'n Donk"
+   },
+   {
+    "pick": 7,
+    "player": "CeeDee Lamb",
+    "pos": "WR - DAL",
+    "team": "2016 Cleveland Cavaliers"
+   },
+   {
+    "pick": 8,
+    "player": "Ashton Jeanty",
+    "pos": "RB - LV",
+    "team": "Dangerwich"
+   },
+   {
+    "pick": 9,
+    "player": "Amon-Ra St. Brown",
+    "pos": "WR - DET",
+    "team": "Big Joes Smokeshows"
+   },
+   {
+    "pick": 10,
+    "player": "Drake London",
+    "pos": "WR - ATL",
+    "team": "NY Jets 2 Holiday"
+   },
+   {
+    "pick": 11,
+    "player": "Derrick Henry",
+    "pos": "RB - BAL",
+    "team": "Skylars Spirit Squad"
+   },
+   {
+    "pick": 12,
+    "player": "Josh Jacobs",
+    "pos": "RB - GB",
+    "team": "Karma is the guy on the chiefs"
+   }
+  ],
+  "regular": [
+   {
+    "team": "Team",
+    "w": 11,
+    "l": 3,
+    "t": 0,
+    "pf": 1603.78,
+    "pa": 1408.62,
+    "rank": 1
+   },
+   {
+    "team": "Luka Puka Egbuka",
+    "w": 10,
+    "l": 4,
+    "t": 0,
+    "pf": 1585.0,
+    "pa": 1479.24,
+    "rank": 2
+   },
+   {
+    "team": "Skylars Spirit Squad",
+    "w": 9,
+    "l": 5,
+    "t": 0,
+    "pf": 1490.1,
+    "pa": 1495.78,
+    "rank": 3
+   },
+   {
+    "team": "Karma is the guy on the chiefs",
+    "w": 8,
+    "l": 6,
+    "t": 0,
+    "pf": 1480.1,
+    "pa": 1424.32,
+    "rank": 4
+   },
+   {
+    "team": "McConk 'n Donk",
+    "w": 8,
+    "l": 6,
+    "t": 0,
+    "pf": 1376.94,
+    "pa": 1337.44,
+    "rank": 5
+   },
+   {
+    "team": "NY Jets 2 Holiday",
+    "w": 7,
+    "l": 7,
+    "t": 0,
+    "pf": 1656.34,
+    "pa": 1506.5,
+    "rank": 6
+   },
+   {
+    "team": "Oronde Grande",
+    "w": 7,
+    "l": 7,
+    "t": 0,
+    "pf": 1474.82,
+    "pa": 1492.58,
+    "rank": 7
+   },
+   {
+    "team": "Griddy Griddy Bang Bang",
+    "w": 7,
+    "l": 7,
+    "t": 0,
+    "pf": 1459.14,
+    "pa": 1367.48,
+    "rank": 8
+   },
+   {
+    "team": "2016 Cleveland Cavaliers",
+    "w": 5,
+    "l": 9,
+    "t": 0,
+    "pf": 1547.16,
+    "pa": 1502.6,
+    "rank": 9
+   },
+   {
+    "team": "Wouldn't it be Rice",
+    "w": 5,
+    "l": 9,
+    "t": 0,
+    "pf": 1296.32,
+    "pa": 1551.72,
+    "rank": 10
+   },
+   {
+    "team": "Big Joes Smokeshows",
+    "w": 4,
+    "l": 10,
+    "t": 0,
+    "pf": 1335.22,
+    "pa": 1461.26,
+    "rank": 11
+   },
+   {
+    "team": "Dangerwich",
+    "w": 3,
+    "l": 11,
+    "t": 0,
+    "pf": 1222.96,
+    "pa": 1500.34,
+    "rank": 12
+   }
+  ]
+ }
+}

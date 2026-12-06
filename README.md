@@ -1,0 +1,48 @@
+# WMFFB: West Milford Fantasy Football league history
+
+A static website for league members covering champions, season-by-season standings and brackets, manager profiles, head-to-head records, all-time records, and advanced analytics (all-play records, luck index, consistency, scoring heatmaps, playoff odds, power rankings, and draft-slot outcomes).
+
+No build step and no dependencies. GitHub Pages serves the `docs/` folder as-is.
+
+## Pages
+
+| Page | What's there |
+|---|---|
+| Home | Reigning champion, current-season table with all-play record, luck and playoff odds, and a champions timeline |
+| Seasons | Every season 2010–present: standings, playoff bracket, consolation games, PF-vs-PA scatter, first round of the draft |
+| Managers | Career cards and a profile per manager: finish by season, rivalries (nemesis / favorite opponent), weekly-score stats, team names |
+| Head-to-Head | Regular-season and playoff win/loss heatmap, plus a lookup for any two managers |
+| Records | Sortable all-time leaderboard, single-season and single-week records, title games, playoff blowouts and nail-biters |
+| Analytics | Luck index, scoring vs. consistency, all-play standings, weekly heatmap, playoff odds and power-rank lines, career luck, draft slot vs. finish |
+| Draft & Keepers | Current keepers, every first round since 2015, and RB vs. WR trends in round 1 |
+
+## Data sources
+
+- **NFL.com league-history export** (`league-3329214-raw-2026-08-01.zip` in Drive): owners, regular-season standings, final standings, playoff and consolation brackets, and round-1 draft results for 2015–2025. `scripts/parse_nfl.py` turns it into `scripts/nfl.json`.
+- **Stats Corner sheets (2023–2026)**: weekly scores and W/L, used for all-play, luck, consistency and heatmaps, plus 2026 playoff odds and power rankings.
+- **WMFFB – Head-to-Head Matchups** sheet: regular-season head-to-head matrix.
+- **WMFFB – Regular Season** sheet: 2010–2014 members and all-time title counts.
+- **WMFFB – Keeper Eligibility** sheet: current keepers.
+
+## Updating each week
+
+1. In `scripts/weekly_src.py`, add the new week's scores and results to the current season. Copy them from the Stats Corner "DATA INPUT" tab.
+2. Run `python scripts/build_data.py`. It rewrites `docs/data/league.js`.
+3. Commit and push. GitHub Pages redeploys on its own.
+
+At season's end, re-download the NFL.com history pages, re-run `parse_nfl.py <export-folder> scripts/nfl.json`, then run `build_data.py`.
+
+## Preview locally
+
+```
+python -m http.server 8765 --directory docs
+```
+
+Then open http://localhost:8765.
+
+## Known data gaps
+
+- 2010–2014: only members and title counts survive. The All-Time sheet credits one pre-2015 title each to Matt, Conor, Jason, Nick and Sean, but not the years.
+- 2022: NFL.com lists Jason as champion. League records split that title with Nick, and the site follows the league.
+- Chris: NFL.com shows four titles (2016, 2019, 2020, 2023). The All-Time sheet says three.
+- Weekly analytics only cover 2023 onward, because earlier seasons don't have weekly scores in the sheets.

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WMFFB · League History</title>
+<meta name="description" content="West Milford Fantasy Football league history, records, head-to-head and analytics.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏈</text></svg>">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/">
+    <span class="brand-mark" aria-hidden="true">WM</span>
+    <span class="brand-text"><strong>WMFFB</strong><small>West Milford Fantasy Football · est. 2010</small></span>
+  </a>
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <a href="#/">Home</a>
+    <a href="#/seasons">Seasons</a>
+    <a href="#/managers">Managers</a>
+    <a href="#/h2h">Head-to-Head</a>
+    <a href="#/records">Records</a>
+    <a href="#/analytics">Analytics</a>
+    <a href="#/draft">Draft &amp; Keepers</a>
+  </nav>
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">◐</button>
+</header>
+<main id="app" tabindex="-1"></main>
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+<footer class="foot">
+  <span id="footNote"></span>
+</footer>
+<script src="data/league.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

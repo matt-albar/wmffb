@@ -1,0 +1,206 @@
+"""Build docs/data/league.js from the parsed NFL.com history export and the Stats Corner weekly data.
+
+Inputs (in scripts/):
+  nfl.json        - parsed NFL.com league-history pages (2015-2025): owners, standings, playoffs, round-1 draft
+  weekly_src.py   - weekly scores / results 2023-2026, head-to-head matrix, early members, keepers
+
+Run:  python scripts/build_data.py
+"""
+import json, os, statistics as st
+from collections import defaultdict
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+nfl = json.load(open(os.path.join(HERE, "nfl.json"), encoding="utf-8"))
+src = {}
+exec(open(os.path.join(HERE, "weekly_src.py"), encoding="utf-8").read(), src)
+
+# Pre-2015 titles: All-Time sheet totals minus titles found in the NFL.com export (years not recorded).
+PRE2015_TITLES = {"Matt": 1, "Conor": 1, "Jason": 1, "Nick": 1, "Sean": 1}
+# 2022: league split the title between the two finalists (per the WMFFB Playoffs deck / All-Time sheet).
+SHARED_TITLES = {2022: ["Jason", "Nick"]}
+
+
+def mgr_key(o):
+    if o["mgr"] == "William":
+        return "Steve" if o["co"] == "Steve" else "Will"
+    return o["mgr"]
+
+
+seasons = {}
+for ys, r in nfl.items():
+    y = int(ys)
+    t2m = {t: mgr_key(o) for t, o in r["owners"].items()}
+    teams = []
+    seeds = {}
+    for g in r["games"]:
+        if g["kind"] == "champ" and g["week"] == min(x["week"] for x in r["games"]):
+            seeds[g["t1"]] = g["s1"]; seeds[g["t2"]] = g["s2"]
+    for x in r["regular"]:
+        o = r["owners"][x["team"]]
+        teams.append({
+            "mgr": t2m[x["team"]], "team": x["team"], "w": x["w"], "l": x["l"], "t": x["t"],
+            "pf": x["pf"], "pa": x["pa"], "rank": x["rank"], "final": r["final"].get(x["team"]),
+            "moves": o["moves"], "trades": o["trades"],
+        })
+    # playoff seeds: top-6 regular-season rank make the bracket (seed == rank)
+    nteams = len(teams)
+    games = []
+    for g in r["games"]:
+        rnd = g["round"]
+        if g["kind"] == "consolation" and not rnd.endswith("Game"):
+            rnd = "Consolation"
+        games.append({"week": g["week"], "kind": g["kind"], "round": rnd,
+                      "a": t2m[g["t1"]], "as": g["s1"], "ap": g["p1"],
+                      "b": t2m[g["t2"]], "bs": g["s2"], "bp": g["p2"]})
+    champ = next(t["mgr"] for t in teams if t["final"] == 1)
+    runner = next(t["mgr"] for t in teams if t["final"] == 2)
+    draft = [{"pick": p["pick"], "player": p["player"], "pos": p["pos"].split(" - ")[0],
+              "nfl": (p["pos"].split(" - ") + [""])[1], "mgr": t2m.get(p["team"], p["team"])}
+             for p in r["draft_r1"]]
+    seasons[y] = {"year": y, "teams": teams, "games": games, "champion": champ, "runnerUp": runner,
+                  "sharedTitle": SHARED_TITLES.get(y), "draftR1": draft, "size": nteams,
+                  "playoffTeams": 6, "regWeeks": 13 if nteams == 10 else 14}
+
+# ---------- all-time aggregates (2015-2025) ----------
+agg = defaultdict(lambda: defaultdict(float))
+for y, s in seasons.items():
+    for t in s["teams"]:
+        a = agg[t["mgr"]]
+        a["seasons"] += 1; a["w"] += t["w"]; a["l"] += t["l"]; a["t"] += t["t"]
+        a["pf"] += t["pf"]; a["pa"] += t["pa"]; a["moves"] += t["moves"]; a["trades"] += t["trades"]
+        if t["rank"] <= s["playoffTeams"]: a["playoffs"] += 1
+        if t["final"] <= 2: a["finals"] += 1
+        if t["final"] <= 3: a["podiums"] += 1
+        if t["final"] == s["size"]: a["lastPlace"] += 1
+        if t["rank"] == 1: a["regSeasonTitles"] += 1
+        a["finishSum"] += t["final"]
+    sh = s["sharedTitle"]
+    if sh:
+        for m in sh: agg[m]["titles"] += 0.5
+    else:
+        agg[s["champion"]]["titles"] += 1
+    for g in s["games"]:
+        if g["kind"] != "champ" or "5th" in g["round"] or "3rd" in g["round"]:
+            continue
+        for me, mp, op in ((g["a"], g["ap"], g["bp"]), (g["b"], g["bp"], g["ap"])):
+            if mp > op: agg[me]["pw"] += 1
+            elif mp < op: agg[me]["pl"] += 1
+for m, n in PRE2015_TITLES.items():
+    agg[m]["pre2015Titles"] = n
+
+early = {y: v for y, v in src["EARLY"].items()}
+seasons_played = defaultdict(list)
+for y, ms in early.items():
+    for m in ms: seasons_played[m].append(y)
+for y, s in seasons.items():
+    for t in s["teams"]: seasons_played[t["mgr"]].append(y)
+for t in src["W"][2026]["scores"]: seasons_played[t].append(2026)
+
+managers = []
+for m in sorted(set(seasons_played)):
+    a = agg.get(m, {})
+    g = a.get("w", 0) + a.get("l", 0) + a.get("t", 0)
+    yrs = sorted(set(seasons_played[m]))
+    names = {s["year"]: next((t["team"] for t in s["teams"] if t["mgr"] == m), None) for s in seasons.values()}
+    managers.append({
+        "key": m, "years": yrs, "active": 2026 in yrs,
+        "seasons15": int(a.get("seasons", 0)), "w": int(a.get("w", 0)), "l": int(a.get("l", 0)), "t": int(a.get("t", 0)),
+        "pct": round((a.get("w", 0) + 0.5 * a.get("t", 0)) / g, 4) if g else None,
+        "pf": round(a.get("pf", 0), 2), "pa": round(a.get("pa", 0), 2),
+        "ppg": round(a.get("pf", 0) / g, 2) if g else None,
+        "titles": a.get("titles", 0), "pre2015Titles": a.get("pre2015Titles", 0),
+        "finals": int(a.get("finals", 0)), "podiums": int(a.get("podiums", 0)),
+        "playoffs": int(a.get("playoffs", 0)), "pw": int(a.get("pw", 0)), "pl": int(a.get("pl", 0)),
+        "lastPlace": int(a.get("lastPlace", 0)), "regSeasonTitles": int(a.get("regSeasonTitles", 0)),
+        "avgFinish": round(a["finishSum"] / a["seasons"], 2) if a.get("seasons") else None,
+        "moves": int(a.get("moves", 0)), "trades": int(a.get("trades", 0)),
+        "teamNames": {y: n for y, n in names.items() if n},
+    })
+
+# ---------- weekly analytics (2023-2026) ----------
+weekly = {}
+for y, W in src["W"].items():
+    sc, res = W["scores"], W["results"]
+    nweeks_reg = min(len(v) for v in res.values())
+    mgrs = list(sc)
+    out = {"year": y, "inProgress": W.get("in_progress", False), "regWeeksPlayed": nweeks_reg,
+           "scores": sc, "results": res, "teams": {}}
+    medians = []
+    for wk in range(nweeks_reg):
+        week = [sc[m][wk] for m in mgrs]
+        medians.append(st.median(week))
+    out["weeklyMedian"] = [round(x, 2) for x in medians]
+    for m in mgrs:
+        s = sc[m][:nweeks_reg]
+        apw = apl = 0
+        for wk in range(nweeks_reg):
+            for o in mgrs:
+                if o == m: continue
+                if sc[m][wk] > sc[o][wk]: apw += 1
+                elif sc[m][wk] < sc[o][wk]: apl += 1
+        n_opp = len(mgrs) - 1
+        exp_w = apw / n_opp
+        act_w = sum(res[m])
+        out["teams"][m] = {
+            "w": act_w, "l": nweeks_reg - act_w,
+            "allPlayW": apw, "allPlayL": apl, "allPlayPct": round(apw / (apw + apl), 4),
+            "expW": round(exp_w, 2), "luck": round(act_w - exp_w, 2),
+            "pf": round(sum(s), 2), "avg": round(st.mean(s), 2), "sd": round(st.stdev(s), 2),
+            "high": max(s), "low": min(s),
+            "aboveMedian": sum(1 for wk in range(nweeks_reg) if s[wk] > medians[wk]),
+            "topScorer": sum(1 for wk in range(nweeks_reg) if s[wk] == max(sc[o][wk] for o in mgrs)),
+            "lowScorer": sum(1 for wk in range(nweeks_reg) if s[wk] == min(sc[o][wk] for o in mgrs)),
+        }
+    for k in ("playoff_odds", "power_rank"):
+        if k in W: out[k] = W[k]
+    weekly[y] = out
+
+# single-week records across weekly data (regular season weeks only)
+week_scores = []
+for y, w in weekly.items():
+    for m, arr in w["scores"].items():
+        for i, v in enumerate(arr[: w["regWeeksPlayed"]]):
+            week_scores.append({"year": y, "week": i + 1, "mgr": m, "pts": v})
+week_scores.sort(key=lambda x: -x["pts"])
+
+# playoff games for records
+pg = []
+for y, s in seasons.items():
+    for g in s["games"]:
+        if g["kind"] == "champ":
+            pg.append({"year": y, **g, "margin": round(abs(g["ap"] - g["bp"]), 2)})
+
+# playoff head-to-head (championship bracket, 2015-2025)
+ph2h = defaultdict(lambda: [0, 0])
+for g in pg:
+    if g["ap"] == g["bp"]: continue
+    wnr, lsr = (g["a"], g["b"]) if g["ap"] > g["bp"] else (g["b"], g["a"])
+    ph2h[f"{wnr}|{lsr}"][0] += 1
+    ph2h[f"{lsr}|{wnr}"][1] += 1
+
+data = {
+    "league": {"name": "West Milford Fantasy Football (WMFFB)", "founded": 2010, "platform": "NFL.com",
+               "updated": "2026-12-06", "currentSeason": 2026,
+               "format": "12 teams · 0.5 PPR · 2 keepers · 6-team playoffs (weeks 15–17)"},
+    "managers": managers, "seasons": seasons, "early": early, "weekly": weekly,
+    "topWeeks": week_scores[:15], "bottomWeeks": week_scores[-10:][::-1],
+    "playoffGames": pg,
+    "h2hReg": {"order": src["H2H_ORDER"], "grid": src["H2H_REG"]},
+    "h2hPlayoff": dict(ph2h),
+    "keepers2026": [{"mgr": a, "player": b, "pos": c, "round": d} for a, b, c, d in src["KEEPERS_2026"]],
+    "notes": [
+        "Seasons 2015–2025 come from the NFL.com league-history export; 2010–2014 records were not preserved, only members and title counts.",
+        "Pre-2015 titles (Matt, Conor, Jason, Nick, Sean: one each) are inferred from the All-Time sheet; exact years are unknown.",
+        "2022 title shared by Jason and Nick per league records (NFL.com lists Jason).",
+        "Advanced weekly analytics (all-play, luck, consistency) use 2023–2026, the seasons with weekly scores in the Stats Corner sheets.",
+    ],
+}
+os.makedirs(os.path.join(ROOT, "docs", "data"), exist_ok=True)
+with open(os.path.join(ROOT, "docs", "data", "league.js"), "w", encoding="utf-8") as f:
+    f.write("window.LEAGUE = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")
+print("managers", len(managers), "seasons", len(seasons), "weekly", list(weekly))
+for m in sorted(managers, key=lambda x: -(x["titles"] + x["pre2015Titles"])):
+    print(f'{m["key"]:8} titles {m["titles"]}+{m["pre2015Titles"]}  {m["w"]}-{m["l"]}-{m["t"]}  pw-pl {m["pw"]}-{m["pl"]}  finals {m["finals"]}')
+for y, w in weekly.items():
+    print(y, sorted(((t["luck"], m) for m, t in w["teams"].items()))[:2], sorted(((t["luck"], m) for m, t in w["teams"].items()))[-2:])
