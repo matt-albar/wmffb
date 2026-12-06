@@ -87,7 +87,24 @@ def main():
         pid = p["player_id"]; ref.add(pid)
         draft_out.append({"pick": p["pick_no"], "round": p["round"], "slot": p["draft_slot"],
                           "mgr": rid2mgr.get(p["roster_id"]), "pid": pid, "pts": pts(pid),
-                          "gp": (stats.get(pid) or {}).get("gp", 0)})
+                          "gp": (stats.get(pid) or {}).get("gp", 0),
+                          "injAtDraft": (p.get("metadata") or {}).get("injury_status") or None})
+
+    # ---- weekly availability of drafted players (for injury luck).
+    # Sleeper's per-week stats list every player whose team played that week, with the
+    # player's injury status as of that week. No entry = team on bye (or no NFL team).
+    drafted = {p["pid"] for p in draft_out}
+    avail = {pid: [] for pid in drafted}
+    for w in range(1, min(last_done, 18) + 1):
+        req = urllib.request.Request(f"https://api.sleeper.com/stats/nfl/{season}/{w}?season_type=regular",
+                                     headers={"User-Agent": "wmffb-site"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            rows = json.load(r)
+        for x in rows:
+            pid = x.get("player_id")
+            if pid in drafted and x.get("team"):
+                avail[pid].append([w, 1 if (x.get("stats") or {}).get("gp") else 0,
+                                   (x.get("player") or {}).get("injury_status")])
 
     # ---- transactions
     counts = defaultdict(Counter)
@@ -122,7 +139,8 @@ def main():
     for pid in ref:
         p = players_all.get(pid) or {}
         players[pid] = {"n": p.get("full_name") or (f"{p.get('first_name','')} {p.get('last_name','')}".strip() or pid),
-                        "pos": p.get("position") or "DEF", "tm": p.get("team") or "", "pts": pts(pid)}
+                        "pos": p.get("position") or "DEF", "tm": p.get("team") or "", "pts": pts(pid),
+                        "gp": (stats.get(pid) or {}).get("gp", 0)}
 
     out = {"season": int(season), "leagueId": LEAGUE_ID, "currentWeek": cur_week, "lastFinalWeek": last_done,
            "fetched": state.get("season") and __import__("datetime").date.today().isoformat(),
@@ -131,7 +149,7 @@ def main():
            "draft": {"rounds": draft["settings"].get("rounds"), "type": draft.get("type"), "startTime": draft.get("start_time"), "picks": draft_out},
            "txnCounts": {m: dict(c) for m, c in counts.items()},
            "topAdds": [{"pid": p, "n": n} for p, n in adds.most_common(15)],
-           "trades": trades, "players": players}
+           "trades": trades, "players": players, "availability": avail}
     path = os.path.join(HERE, f"sleeper_{season}.json")
     json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"wrote {path}: {len(games)} games, {len(draft_out)} picks, {len(trades)} trades, last final week {last_done}")

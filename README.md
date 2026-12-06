@@ -8,7 +8,7 @@ No build step and no dependencies. GitHub Pages serves the `docs/` folder as-is.
 
 | Page | What's there |
 |---|---|
-| 2026 Season | Live scoreboard straight from Sleeper, standings with recent form, weekly results, lineup efficiency (points left on the bench), close games and blowouts, trades, transactions, rosters |
+| 2026 Season | Live scoreboard straight from Sleeper, standings with recent form, weekly results, lineup efficiency (points left on the bench), injury luck (draft value lost to injured players, weighted by round and keepers), close games and blowouts, trades, transactions, rosters |
 | Home | Reigning champion, current-season table with all-play record, luck and playoff odds, and a champions timeline |
 | Seasons | Every season 2010–present: standings, playoff bracket, consolation games, PF-vs-PA scatter, first round of the draft |
 | Managers | Career cards and a profile per manager: finish by season, rivalries (nemesis / favorite opponent), weekly-score stats, team names |
@@ -49,4 +49,5 @@ Then open http://localhost:8765.
 - 2022: NFL.com lists Jason as champion. League records split that title with Nick, and the site follows the league.
 - Chris: NFL.com shows four titles (2016, 2019, 2020, 2023). The All-Time sheet says three.
 - 2026 keepers: the Keeper Eligibility sheet marks Brian Thomas Jr. as kept by Stephen, but Sleeper shows Dan drafting him at pick 96. The site follows Sleeper.
+- Injury luck: Sleeper doesn't say why a player sat, so any game a drafted player missed while his team played counts (suspensions excluded). Tuning knobs (`KEEPER_ROUNDS_EARLIER`, the known-out statuses) are at the top of the injury section in `scripts/sleeper_merge.py`.
 - Weekly analytics only cover 2023 onward, because earlier seasons don't have weekly scores in the sheets.

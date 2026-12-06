@@ -90,7 +90,7 @@
     return `M${right},${y}H${left + r}Q${left},${y} ${left},${y + r}V${y + h - r}Q${left},${y + h} ${left + r},${y + h}H${right}Z`;
   }
   /** Horizontal bars. items: [{label, value, tip}]; diverging -> pos/neg colors around 0. */
-  function hbars(items, { width = halfW(), fmt = f1, diverging = false, color = "var(--series-1)", min = null } = {}) {
+  function hbars(items, { width = halfW(), fmt = f1, diverging = false, color = "var(--series-1)", min = null, sdec = 2 } = {}) {
     const rowH = 26, barH = 14, labelW = 78, valW = 56, top = 6;
     const H = top + items.length * rowH + 18;
     const vals = items.map(d => d.value);
@@ -108,7 +108,7 @@
       s += `<text class="lbl" x="${labelW - 8}" y="${y + barH - 3}" text-anchor="end">${esc(d.label)}</text>`;
       s += `<path d="${barPath(base, x(d.value), y, barH)}" fill="${fill}"/>`;
       const vx = d.value >= 0 ? Math.max(x(d.value), base) + 6 : (diverging ? x(d.value) - 6 : base + 6);
-      s += `<text x="${vx}" y="${y + barH - 3}" text-anchor="${d.value >= 0 || !diverging ? "start" : "end"}" class="num">${diverging ? signed(d.value, 2) : fmt(d.value)}</text>`;
+      s += `<text x="${vx}" y="${y + barH - 3}" text-anchor="${d.value >= 0 || !diverging ? "start" : "end"}" class="num">${diverging ? signed(d.value, sdec) : fmt(d.value)}</text>`;
       s += `<rect class="hit" x="0" y="${top + i * rowH}" width="${width}" height="${rowH}" data-tip="${esc(d.tip || `<b>${esc(d.label)}</b>: ${fmt(d.value)}`)}"/>`;
     });
     s += diverging ? `<line class="zero" x1="${x(0)}" x2="${x(0)}" y1="${top}" y2="${H - 18}"/>` : "";
@@ -684,6 +684,7 @@
           { key: "costWins", label: "Avoidable losses", align: "r", num: true, title: "Losses where the best possible lineup would have won" },
         ], eff, { sort: "benchLoss" })}</div>
     </div>
+    ${S.injuries ? injurySection(S.injuries) : ""}
     <div class="grid g2 section">
       <div class="card"><h2>Closest games</h2>${close.map(g => `<div class="callout"><b>${esc(g.win)}</b> ${f2(g.wp)}–${f2(g.lp)} ${esc(g.lose)} <span class="sub">· wk ${g.week} · by ${f2(g.margin)}</span></div>`).join("")}</div>
       <div class="card"><h2>Biggest blowouts</h2>${blow.map(g => `<div class="callout"><b>${esc(g.win)}</b> ${f2(g.wp)}–${f2(g.lp)} ${esc(g.lose)} <span class="sub">· wk ${g.week} · by ${f2(g.margin)}</span></div>`).join("")}</div>
@@ -705,6 +706,26 @@
       <p class="sub">${esc(teamName(rm))} · sorted by season points (league scoring)</p>
       ${hbars((S.rosters[rm] || []).map(([n, p, pts]) => ({ label: n.length > 18 ? n.slice(0, 17) + "…" : n, value: pts, color: posVar(p), tip: `<b>${esc(n)}</b> (${esc(p)})<br>${f1(pts)} season pts` })), { width: fullW(), fmt: f1 })}
       ${posLegend()}</div>`;
+  }
+
+  function injurySection(I) {
+    const pick = h => `${h.round}.${String(h.slot).padStart(2, "0")}`;
+    return `<div class="grid g2 section">
+      <div class="card"><div class="card-head"><h2>Injury luck</h2><p>Draft value lost to injuries vs. league average</p></div>
+        ${hbars(I.managers.map(m => ({ label: m.mgr, value: m.luck, tip: `<b>${esc(m.mgr)}</b><br>${f1(m.lost)} pts of draft value lost (league avg ${f1(I.avgLost)})<br>${m.games} games missed by ${m.players} drafted player${m.players === 1 ? "" : "s"}${m.keeperGames ? `<br>${m.keeperGames} of those games by keepers` : ""}` })), { diverging: true, sdec: 1 })}
+        <div class="legend"><span><i style="background:var(--pos)"></i>Luckier than average</span><span><i style="background:var(--neg)"></i>Unluckier</span></div>
+        <p class="note">Each game a drafted player missed while his NFL team played costs his drafting manager that pick's expected points per game above a waiver pickup (${f1(I.replacementPpg)} PPG, the median of the most-added players). Expected value by round: ${I.roundValue.slice(0, 6).map((v, i) => `R${i + 1} ${f1(v)}`).join(", ")}, rounds 7+ under 1. Keepers count like a pick ${I.keeperRoundsEarlier} rounds before their keeper round. Players already out on draft day only count games missed after they first played. Regular season through week ${I.throughWeek}.</p></div>
+      <div class="card"><div class="card-head"><h2>Biggest injury hits</h2><p>Drafted players, weighted by round</p></div>
+        ${table([
+          { key: "player", label: "Player", fmt: h => `${esc(h.player)} <span class="badge">${esc(h.pos)}</span>${h.keeper ? ' <span class="badge">K</span>' : ""}` },
+          { key: "mgr", label: "Drafted by", fmt: h => mlink(h.mgr) },
+          { key: "round", label: "Pick", fmt: pick, align: "c", num: true, ascFirst: true },
+          { key: "missed", label: "Missed", align: "r", num: true, title: "Games missed while his team played" },
+          { key: "weight", label: "Per game", fmt: h => f1(h.weight), align: "r", num: true, title: "Expected points per game above a waiver pickup for this pick" },
+          { key: "lost", label: "Value lost", fmt: h => f1(h.lost), align: "r", num: true },
+        ], I.hits.filter(h => h.lost > 0).slice(0, 12), { sort: "lost" })}
+        <p class="note"><b>K</b> = keeper. Sleeper doesn't separate injuries from other absences, so a rare healthy scratch counts too; suspended players are left out.</p></div>
+    </div>`;
   }
 
   function pageDraft() {

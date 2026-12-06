@@ -47,6 +47,63 @@ def _norm(n):
     return n.lower().replace(".", "").replace(" jr", "").replace(" iii", "").replace(" ii", "").strip()
 
 
+# ---- injury luck ---------------------------------------------------------
+# A drafted player "misses" a week when his NFL team played and he didn't (byes don't count).
+# Each missed game costs the drafting manager what that pick was expected to score per game
+# above a waiver replacement: the average points-per-game of players taken in that round
+# (non-keepers, 3+ games), smoothed so a later round is never worth more than an earlier one,
+# minus the median points-per-game of the league's most-added waiver players.
+# Keepers are valued like a pick KEEPER_ROUNDS_EARLIER rounds before their keeper round: the
+# round a keeper costs is a discount, not what he's worth.
+# Players already out at the draft (IR, PUP, NFI, suspended...) only count games missed after
+# they first suit up, since the manager knew about the early absence.
+KEEPER_ROUNDS_EARLIER = 3
+KNOWN_OUT = {"IR", "PUP", "NFI", "NA", "Out", "Sus", "DNR", "COV"}
+
+
+def injury_luck(S, picks, draft):
+    P, avail = S["players"], S.get("availability") or {}
+    last = min(S["lastFinalWeek"], S["playoffWeekStart"] - 1)
+    rounds = S["draft"]["rounds"]
+    ppg = defaultdict(list)
+    for p, d in zip(picks, draft):
+        if not d["keeper"] and p["gp"] >= 3:
+            ppg[p["round"]].append(p["pts"] / p["gp"])
+    rv, run = [], None
+    for r in range(1, rounds + 1):
+        v = sum(ppg[r]) / len(ppg[r]) if ppg[r] else (run or 0)
+        run = v if run is None else min(run, v)
+        rv.append(run)
+    adds = sorted(P[a["pid"]]["pts"] / P[a["pid"]]["gp"] for a in S["topAdds"] if P[a["pid"]].get("gp", 0) >= 3)
+    repl = adds[len(adds) // 2] if adds else 0
+    rv = [round(max(0.0, v - repl), 2) for v in rv]
+
+    hits, mgr = [], defaultdict(lambda: {"lost": 0.0, "games": 0, "players": 0, "keeperGames": 0})
+    for p, d in zip(picks, draft):
+        av = sorted(x for x in avail.get(p["pid"], []) if x[0] <= last)
+        missed = [w for w, gp, _ in av if not gp]
+        if p.get("injAtDraft") in KNOWN_OUT:
+            first = next((w for w, gp, _ in av if gp), None)
+            missed = [w for w in missed if first is not None and w > first]
+        now = av[-1][2] if av else None
+        if not missed or now == "Sus":
+            continue
+        wt = rv[max(1, p["round"] - (KEEPER_ROUNDS_EARLIER if d["keeper"] else 0)) - 1]
+        lost = len(missed) * wt
+        m = mgr[p["mgr"]]
+        m["lost"] += lost; m["games"] += len(missed); m["players"] += 1
+        m["keeperGames"] += len(missed) if d["keeper"] else 0
+        hits.append({"player": d["player"], "pos": d["pos"], "mgr": p["mgr"], "round": p["round"], "slot": p["slot"],
+                     "keeper": d["keeper"], "missed": len(missed), "weeks": missed, "weight": round(wt, 2),
+                     "lost": round(lost, 1), "status": now, "knownAtDraft": p.get("injAtDraft") in KNOWN_OUT})
+    managers = {s["mgr"] for s in S["standings"]}
+    avg = sum(mgr[m]["lost"] for m in managers) / len(managers)
+    out = [{"mgr": m, "lost": round(mgr[m]["lost"], 1), "games": mgr[m]["games"], "players": mgr[m]["players"],
+            "keeperGames": mgr[m]["keeperGames"], "luck": round(avg - mgr[m]["lost"], 1)} for m in managers]
+    return {"managers": sorted(out, key=lambda x: -x["luck"]), "hits": sorted(hits, key=lambda h: -h["lost"]),
+            "roundValue": rv, "replacementPpg": round(repl, 1), "keeperRoundsEarlier": KEEPER_ROUNDS_EARLIER, "throughWeek": last, "avgLost": round(avg, 1)}
+
+
 def section(S, keepers):
     P = S["players"]
     keep = [(m, _norm(n)) for m, n, *_ in keepers]
@@ -110,6 +167,6 @@ def section(S, keepers):
             "teamNames": S["teamNames"], "rosterIds": S.get("rosterIds", {}), "games": S["games"],
             "standings": [{k: v for k, v in x.items() if k != "roster"} for x in S["standings"]],
             "draft": draft, "draftRounds": S["draft"]["rounds"], "draftGrades": grades,
-            "efficiency": eff, "trades": trades, "txnCounts": S["txnCounts"],
+            "efficiency": eff, "injuries": injury_luck(S, picks, draft), "trades": trades, "txnCounts": S["txnCounts"],
             "topAdds": [{"player": P[a["pid"]]["n"], "pos": P[a["pid"]]["pos"], "n": a["n"], "pts": P[a["pid"]]["pts"]} for a in S["topAdds"]],
             "rosters": {m: sorted(([P[p]["n"], P[p]["pos"], P[p]["pts"]] for p in r), key=lambda x: -x[2]) for m, r in roster_of.items()}}
