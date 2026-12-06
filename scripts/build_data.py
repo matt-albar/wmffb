@@ -3,6 +3,7 @@
 Inputs (in scripts/):
   nfl.json        - parsed NFL.com league-history pages (2015-2025): owners, standings, playoffs, round-1 draft
   weekly_src.py   - weekly scores / results 2023-2026, head-to-head matrix, early members, keepers
+  sleeper_2026.json - current season from Sleeper (fetch_sleeper.py); overrides 2026 weekly data
 
 Run:  python scripts/build_data.py
 """
@@ -14,6 +15,11 @@ ROOT = os.path.dirname(HERE)
 nfl = json.load(open(os.path.join(HERE, "nfl.json"), encoding="utf-8"))
 src = {}
 exec(open(os.path.join(HERE, "weekly_src.py"), encoding="utf-8").read(), src)
+import sys; sys.path.insert(0, HERE)
+import sleeper_merge
+SLEEPER = sleeper_merge.load(HERE, 2026)
+if SLEEPER:
+    sleeper_merge.apply_weekly(src["W"][2026], SLEEPER)
 
 # Pre-2015 titles: All-Time sheet totals minus titles found in the NFL.com export (years not recorded).
 PRE2015_TITLES = {"Matt": 1, "Conor": 1, "Jason": 1, "Nick": 1, "Sean": 1}
@@ -122,7 +128,7 @@ for m in sorted(set(seasons_played)):
 weekly = {}
 for y, W in src["W"].items():
     sc, res = W["scores"], W["results"]
-    nweeks_reg = min(len(v) for v in res.values())
+    nweeks_reg = min(len([x for x in v if x is not None]) for v in res.values())
     mgrs = list(sc)
     out = {"year": y, "inProgress": W.get("in_progress", False), "regWeeksPlayed": nweeks_reg,
            "scores": sc, "results": res, "teams": {}}
@@ -186,7 +192,9 @@ data = {
     "managers": managers, "seasons": seasons, "early": early, "weekly": weekly,
     "topWeeks": week_scores[:15], "bottomWeeks": week_scores[-10:][::-1],
     "playoffGames": pg,
-    "h2hReg": {"order": src["H2H_ORDER"], "grid": src["H2H_REG"]},
+    "h2hReg": {"order": src["H2H_ORDER"], "through": SLEEPER["season"] if SLEEPER else 2025,
+               "grid": sleeper_merge.merge_h2h(src["H2H_ORDER"], src["H2H_REG"], SLEEPER) if SLEEPER else src["H2H_REG"]},
+    "sleeper": sleeper_merge.section(SLEEPER, src["KEEPERS_2026"]) if SLEEPER else None,
     "h2hPlayoff": dict(ph2h),
     "keepers2026": [{"mgr": a, "player": b, "pos": c, "round": d} for a, b, c, d in src["KEEPERS_2026"]],
     "notes": [

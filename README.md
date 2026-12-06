@@ -8,16 +8,18 @@ No build step and no dependencies. GitHub Pages serves the `docs/` folder as-is.
 
 | Page | What's there |
 |---|---|
+| 2026 Season | Live scoreboard straight from Sleeper, standings with recent form, weekly results, lineup efficiency (points left on the bench), close games and blowouts, trades, transactions, rosters |
 | Home | Reigning champion, current-season table with all-play record, luck and playoff odds, and a champions timeline |
 | Seasons | Every season 2010–present: standings, playoff bracket, consolation games, PF-vs-PA scatter, first round of the draft |
 | Managers | Career cards and a profile per manager: finish by season, rivalries (nemesis / favorite opponent), weekly-score stats, team names |
 | Head-to-Head | Regular-season and playoff win/loss heatmap, plus a lookup for any two managers |
 | Records | Sortable all-time leaderboard, single-season and single-week records, title games, playoff blowouts and nail-biters |
 | Analytics | Luck index, scoring vs. consistency, all-play standings, weekly heatmap, playoff odds and power-rank lines, career luck, draft slot vs. finish |
-| Draft & Keepers | Current keepers, every first round since 2015, and RB vs. WR trends in round 1 |
+| Draft & Keepers | Full 2026 Sleeper draft board, draft grades, best values and busts by position, keepers, every first round since 2015, and round-1 position trends |
 
 ## Data sources
 
+- **Sleeper (2026 onward)**: league `1389635907899912192`. `scripts/fetch_sleeper.py` pulls standings, every matchup, the full draft, transactions, rosters and player season stats from Sleeper's public API (no login). Player points use the league's own scoring settings. The 2026 page also loads the current week's scores live in the browser.
 - **NFL.com league-history export** (`league-3329214-raw-2026-08-01.zip` in Drive): owners, regular-season standings, final standings, playoff and consolation brackets, and round-1 draft results for 2015–2025. `scripts/parse_nfl.py` turns it into `scripts/nfl.json`.
 - **Stats Corner sheets (2023–2026)**: weekly scores and W/L, used for all-play, luck, consistency and heatmaps, plus 2026 playoff odds and power rankings.
 - **WMFFB – Head-to-Head Matchups** sheet: regular-season head-to-head matrix.
@@ -26,9 +28,10 @@ No build step and no dependencies. GitHub Pages serves the `docs/` folder as-is.
 
 ## Updating each week
 
-1. In `scripts/weekly_src.py`, add the new week's scores and results to the current season. Copy them from the Stats Corner "DATA INPUT" tab.
-2. Run `python scripts/build_data.py`. It rewrites `docs/data/league.js`.
-3. Commit and push. GitHub Pages redeploys on its own.
+1. Run `python scripts/fetch_sleeper.py`. It pulls the latest from Sleeper into `scripts/sleeper_2026.json`.
+2. Optional: paste the newest playoff odds and power ranks from Stats Corner into `scripts/weekly_src.py`.
+3. Run `python scripts/build_data.py`. It rewrites `docs/data/league.js`.
+4. Commit and push. GitHub Pages redeploys on its own.
 
 At season's end, re-download the NFL.com history pages, re-run `parse_nfl.py <export-folder> scripts/nfl.json`, then run `build_data.py`.
 
@@ -45,4 +48,5 @@ Then open http://localhost:8765.
 - 2010–2014: only members and title counts survive. The All-Time sheet credits one pre-2015 title each to Matt, Conor, Jason, Nick and Sean, but not the years.
 - 2022: NFL.com lists Jason as champion. League records split that title with Nick, and the site follows the league.
 - Chris: NFL.com shows four titles (2016, 2019, 2020, 2023). The All-Time sheet says three.
+- 2026 keepers: the Keeper Eligibility sheet marks Brian Thomas Jr. as kept by Stephen, but Sleeper shows Dan drafting him at pick 96. The site follows Sleeper.
 - Weekly analytics only cover 2023 onward, because earlier seasons don't have weekly scores in the sheets.

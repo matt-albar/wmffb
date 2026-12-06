@@ -248,7 +248,7 @@
     </div>
 
     ${w ? `<div class="card section">
-      <div class="card-head"><h2>${CUR} season so far</h2><p>Through week ${w.regWeeksPlayed} · playoff odds as of week ${w.playoff_odds ? w.playoff_odds.Matt.length : "—"} (Stats Corner) · <a href="#/analytics/${CUR}">full analytics →</a></p></div>
+      <div class="card-head"><h2>${CUR} season so far</h2><p>Through week ${w.regWeeksPlayed} · playoff odds as of week ${w.playoff_odds ? w.playoff_odds.Matt.length : "—"} (Stats Corner) · <a href="#/season">live scores &amp; more →</a></p></div>
       ${table([
         { key: "rk", label: "#", fmt: (x, i) => i + 1, noSort: true },
         { key: "mgr", label: "Manager", fmt: x => mlink(x.mgr) },
@@ -287,7 +287,7 @@
         { key: "rk", label: "#", fmt: (x, i) => i + 1, noSort: true }, { key: "mgr", label: "Manager", fmt: x => mlink(x.mgr) },
         { key: "w", label: "W-L", fmt: x => rec(x.w, x.l), align: "r", num: true }, { key: "pf", label: "PF", fmt: x => f2(x.pf), align: "r", num: true },
         { key: "high", label: "High", fmt: x => f2(x.high), align: "r", num: true }, { key: "low", label: "Low", fmt: x => f2(x.low), align: "r", num: true },
-      ], cs, { rowClass: (x, i) => i === 5 ? "playoff-line" : "" })}<p class="note"><a href="#/analytics/${y}">See ${y} analytics →</a></p></div>`;
+      ], cs, { rowClass: (x, i) => i === 5 ? "playoff-line" : "" })}<p class="note"><a href="#/season">Full ${y} season page (Sleeper) →</a> · <a href="#/analytics/${y}">${y} analytics →</a></p></div>`;
     }
     const s = seasonOf(y);
     const champGames = s.games.filter(g => g.kind === "champ");
@@ -387,7 +387,7 @@
         ${lines([{ key: k, values: rows.map(r => r.t.final) }, { key: "Seed", values: rows.map(r => r.t.rank) }].map((s, i) => ({ ...s, key: i ? "Reg-season seed" : "Final place" })), rows.map(r => String(r.y)), { invert: true, yMin: 1, yMax: 12, highlight: "Final place", yFmt: v => ord(v) })}
         <div class="legend"><span><i style="background:var(--series-1)"></i>Final place</span><span><i style="background:var(--muted-mark)"></i>Regular-season seed</span></div>
       </div>
-      <div class="card"><div class="card-head"><h2>Rivalries</h2><p>Regular season 2015–${LAST}</p></div>
+      <div class="card"><div class="card-head"><h2>Rivalries</h2><p>Regular season 2015–${L.h2hReg.through}</p></div>
         ${nemesis ? `<div class="callouts"><div class="callout">Nemesis: <b>${mlink(nemesis.o)}</b>, ${rec(nemesis.w, nemesis.l, nemesis.t)} (${pct(nemesis.pct)})</div><div class="callout">Favorite opponent: <b>${mlink(victim.o)}</b>, ${rec(victim.w, victim.l, victim.t)} (${pct(victim.pct)})</div></div>` : ""}
         ${hbars(opp.sort((a, b) => b.pct - a.pct).map(o => ({ label: o.o, value: +(o.pct * 100 - 50).toFixed(1), tip: `<b>vs ${esc(o.o)}</b><br>Regular season ${rec(o.w, o.l, o.t)}<br>Playoffs ${o.pw}-${o.pl}` })), { diverging: true })}
         <p class="note">Bars show win % minus 50. Right of the line = winning record against them.</p>
@@ -454,7 +454,7 @@
       [a, b].forEach(s => s.addEventListener("change", upd)); upd();
     });
     const sel = (id, v) => `<select id="${id}">${order.map(o => `<option ${o === v ? "selected" : ""}>${o}</option>`).join("")}</select>`;
-    return `<div class="page-head"><div><h1>Head-to-Head</h1><p>Read across a row: that manager's record against each column. ${mode === "reg" ? "Regular season, 2015–" + LAST + "." : "Championship-bracket games, 2015–" + LAST + "."}</p></div>
+    return `<div class="page-head"><div><h1>Head-to-Head</h1><p>Read across a row: that manager's record against each column. ${mode === "reg" ? "Regular season, 2015–" + L.h2hReg.through + "." : "Championship-bracket games, 2015–" + LAST + "."}</p></div>
       <div class="seg" role="group"><button data-mode="reg" class="${mode === "reg" ? "on" : ""}">Regular season</button><button data-mode="playoff" class="${mode === "playoff" ? "on" : ""}">Playoffs</button></div></div>
     <div class="card"><div class="table-wrap"><table class="heat"><thead><tr><th class="rowh">vs →</th>${order.map(o => `<th class="c">${esc(o)}</th>`).join("")}<th class="r">Overall</th></tr></thead><tbody>
       ${order.map((r, i) => {
@@ -598,32 +598,167 @@
     </div>`;
   }
 
+  // ---------- current season (Sleeper) ----------
+  const S = L.sleeper;
+  const POS = ["QB", "RB", "WR", "TE", "K", "DEF"];
+  const posVar = p => `var(--pos-${(POS.includes(p) ? p : "DEF").toLowerCase()})`;
+  const posLegend = () => `<div class="legend">${POS.map(p => `<span><i style="background:${posVar(p)}"></i>${p}</span>`).join("")}</div>`;
+  const teamName = m => S && S.teamNames[m] ? S.teamNames[m] : "";
+
+  async function loadLive() {
+    const box = document.getElementById("liveBox"); if (!box || !S) return;
+    box.innerHTML = `<p class="sub">Loading live scores from Sleeper…</p>`;
+    try {
+      const st = await (await fetch("https://api.sleeper.app/v1/state/nfl")).json();
+      const wk = st.season_type === "regular" || st.season_type === "post" ? st.week : S.currentWeek;
+      const ms = await (await fetch(`https://api.sleeper.app/v1/league/${S.leagueId}/matchups/${wk}`)).json();
+      const by = {};
+      ms.forEach(m => { if (m.matchup_id != null) (by[m.matchup_id] = by[m.matchup_id] || []).push(m); });
+      const name = rid => S.rosterIds[String(rid)] || "Team " + rid;
+      const cards = Object.values(by).filter(p => p.length === 2).map(([a, b]) => {
+        const aw = a.points > b.points, bw = b.points > a.points;
+        const side = (m, w) => `<div class="side ${w ? "win" : ""}"><span>${mlink(name(m.roster_id))} <span class="sub">${esc(teamName(name(m.roster_id)))}</span></span><span class="num">${f2(m.points)}</span></div>`;
+        return `<div class="match"><div class="label">Matchup ${a.matchup_id}</div>${side(a, aw)}${side(b, bw)}</div>`;
+      }).join("");
+      box.innerHTML = `<div class="card-head"><h2>Week ${wk} scoreboard <span class="badge live">LIVE</span></h2><p>Straight from Sleeper · updated ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })} · <a href="#" id="liveRefresh">refresh</a> · <a href="https://sleeper.com/leagues/${S.leagueId}/matchup" target="_blank" rel="noopener">open in Sleeper ↗</a></p></div><div class="scoreboard">${cards || '<p class="empty">No matchups this week.</p>'}</div>`;
+      document.getElementById("liveRefresh").addEventListener("click", e => { e.preventDefault(); loadLive(); });
+    } catch (e) {
+      box.innerHTML = `<p class="empty">Couldn't reach Sleeper for live scores. <a href="https://sleeper.com/leagues/${S.leagueId}/matchup" target="_blank" rel="noopener">Open the matchup in Sleeper ↗</a></p>`;
+    }
+  }
+
+  function pageSeason(arg) {
+    if (!S) return `<p class="empty">No Sleeper data loaded.</p>`;
+    const fin = S.games.filter(g => g.final);
+    const weeks = [...new Set(fin.map(g => g.week))].sort((a, b) => a - b);
+    const wkSel = +arg || weeks[weeks.length - 1];
+    const form = m => fin.filter(g => g.a === m || g.b === m).sort((x, y) => y.week - x.week).slice(0, 5)
+      .map(g => { const me = g.a === m ? g.ap : g.bp, op = g.a === m ? g.bp : g.ap; return me > op ? "W" : me < op ? "L" : "T"; }).reverse();
+    const stand = S.standings.slice().sort((a, b) => b.w - a.w || b.pf - a.pf);
+    const margins = fin.map(g => ({ ...g, margin: Math.abs(g.ap - g.bp), win: g.ap > g.bp ? g.a : g.b, lose: g.ap > g.bp ? g.b : g.a, wp: Math.max(g.ap, g.bp), lp: Math.min(g.ap, g.bp) }));
+    const close = margins.slice().sort((a, b) => a.margin - b.margin).slice(0, 5), blow = margins.slice().sort((a, b) => b.margin - a.margin).slice(0, 5);
+    const eff = Object.entries(S.efficiency).map(([m, e]) => ({ mgr: m, ...e })).sort((a, b) => b.eff - a.eff);
+    const tx = Object.entries(S.txnCounts).map(([m, c]) => ({ mgr: m, waiver: c.waiver || 0, fa: c.free_agent || 0, trade: c.trade || 0, total: (c.waiver || 0) + (c.free_agent || 0) }));
+    const hiWeek = margins.flatMap(g => [{ m: g.a, p: g.ap, w: g.week }, { m: g.b, p: g.bp, w: g.week }]).sort((a, b) => b.p - a.p)[0];
+    const busiest = tx.slice().sort((a, b) => b.total - a.total)[0];
+    const rm = sessionStorage.getItem("rosterMgr") || "Matt";
+    setTimeout(() => {
+      loadLive();
+      const ws = document.getElementById("wkSel"); ws && ws.addEventListener("change", () => location.hash = "#/season/" + ws.value);
+      const rs = document.getElementById("rosterSel"); rs && rs.addEventListener("change", () => { sessionStorage.setItem("rosterMgr", rs.value); const y = scrollY; route(); scrollTo(0, y); });
+    });
+    const match = g => { const aw = g.ap > g.bp; return `<div class="match"><div class="label">Margin ${f2(Math.abs(g.ap - g.bp))}</div>
+      <div class="side ${aw ? "win" : ""}"><span>${mlink(g.a)} <span class="sub">${esc(teamName(g.a))}</span></span><span class="num">${f2(g.ap)}</span></div>
+      <div class="side ${!aw ? "win" : ""}"><span>${mlink(g.b)} <span class="sub">${esc(teamName(g.b))}</span></span><span class="num">${f2(g.bp)}</span></div></div>`; };
+    return `<div class="page-head"><div><h1>${S.season} season</h1><p>Live from our <a href="https://sleeper.com/leagues/${S.leagueId}/matchup" target="_blank" rel="noopener">Sleeper league</a>. Stats through week ${S.lastFinalWeek} (data pulled ${esc(S.fetched)}). The scoreboard below is live.</p></div></div>
+    <div class="grid g4">
+      <div class="card tile"><div class="label">Leader</div><div class="value">${esc(stand[0].mgr)}</div><div class="detail">${rec(stand[0].w, stand[0].l, stand[0].t)} · ${esc(stand[0].team)}</div></div>
+      <div class="card tile"><div class="label">Most points</div><div class="value">${esc(stand.slice().sort((a, b) => b.pf - a.pf)[0].mgr)}</div><div class="detail">${f2(stand.slice().sort((a, b) => b.pf - a.pf)[0].pf)} PF</div></div>
+      <div class="card tile"><div class="label">Best week</div><div class="value num">${f2(hiWeek.p)}</div><div class="detail">${esc(hiWeek.m)} · week ${hiWeek.w}</div></div>
+      <div class="card tile"><div class="label">Busiest on waivers</div><div class="value">${esc(busiest.mgr)}</div><div class="detail">${busiest.total} adds (waiver + free agent)</div></div>
+    </div>
+    <div class="card section" id="liveBox"></div>
+    <div class="grid g32 section">
+      <div class="card"><div class="card-head"><h2>Standings</h2><p>Top 6 make the playoffs (weeks ${S.playoffWeekStart}–17)</p></div>
+        ${table([
+          { key: "rk", label: "#", fmt: (x, i) => i + 1, noSort: true },
+          { key: "mgr", label: "Manager", fmt: x => `${mlink(x.mgr)}<br><span class="sub">${esc(x.team)}</span>` },
+          { key: "w", label: "W-L", fmt: x => rec(x.w, x.l, x.t), align: "r", num: true },
+          { key: "pf", label: "PF", fmt: x => f2(x.pf), align: "r", num: true },
+          { key: "pa", label: "PA", fmt: x => f2(x.pa), align: "r", num: true },
+          { key: "form", label: "Last 5", fmt: x => form(x.mgr).map(r => `<span class="form ${r}">${r}</span>`).join(""), noSort: true },
+        ], stand, { rowClass: (x, i) => i === 5 ? "playoff-line" : "" })}</div>
+      <div class="card"><div class="card-head"><h2>Results</h2><div class="controls"><label class="sub" for="wkSel">Week</label><select id="wkSel">${weeks.slice().reverse().map(w => `<option ${w === wkSel ? "selected" : ""}>${w}</option>`).join("")}</select></div></div>
+        <div class="scoreboard">${fin.filter(g => g.week === wkSel).map(match).join("")}</div></div>
+    </div>
+    <div class="grid g2 section">
+      <div class="card"><div class="card-head"><h2>Lineup efficiency</h2><p>Points scored ÷ best possible lineup</p></div>
+        ${hbars(eff.map(e => ({ label: e.mgr, value: +(e.eff * 100).toFixed(1), tip: `<b>${esc(e.mgr)}</b><br>${f1(e.pts)} of a possible ${f1(e.opt)} (${pct(e.eff)})<br>${f1(e.benchLoss)} pts left on the bench<br>${e.costWins} loss${e.costWins === 1 ? "" : "es"} the best lineup would have won` })), { fmt: v => v.toFixed(1) + "%", min: 80 })}
+        <p class="note">Best possible lineup = the highest-scoring legal lineup from that week's roster, computed after the fact. Bars start at 80%.</p></div>
+      <div class="card"><div class="card-head"><h2>Points left on the bench</h2></div>
+        ${table([
+          { key: "mgr", label: "Manager", fmt: e => mlink(e.mgr) },
+          { key: "benchLoss", label: "Bench pts lost", fmt: e => f1(e.benchLoss), align: "r", num: true },
+          { key: "eff", label: "Efficiency", fmt: e => pct(e.eff), align: "r", num: true },
+          { key: "perfect", label: "Perfect wks", align: "r", num: true },
+          { key: "costWins", label: "Avoidable losses", align: "r", num: true, title: "Losses where the best possible lineup would have won" },
+        ], eff, { sort: "benchLoss" })}</div>
+    </div>
+    <div class="grid g2 section">
+      <div class="card"><h2>Closest games</h2>${close.map(g => `<div class="callout"><b>${esc(g.win)}</b> ${f2(g.wp)}–${f2(g.lp)} ${esc(g.lose)} <span class="sub">· wk ${g.week} · by ${f2(g.margin)}</span></div>`).join("")}</div>
+      <div class="card"><h2>Biggest blowouts</h2>${blow.map(g => `<div class="callout"><b>${esc(g.win)}</b> ${f2(g.wp)}–${f2(g.lp)} ${esc(g.lose)} <span class="sub">· wk ${g.week} · by ${f2(g.margin)}</span></div>`).join("")}</div>
+    </div>
+    <div class="grid g2 section">
+      <div class="card"><div class="card-head"><h2>Trades</h2><p>${S.trades.length} completed</p></div>
+        ${S.trades.length ? S.trades.map(t => `<div class="trade"><div class="sub">Week ${t.week}</div><div class="trade-sides">${t.sides.map(s => `<div><b>${mlink(s.mgr)}</b> received<ul>${s.got.map(p => `<li>${esc(p)}</li>`).join("")}</ul><span class="sub">${f1(s.gotPts)} season pts from these players</span></div>`).join("")}</div></div>`).join("") : '<p class="empty">No trades yet.</p>'}
+        <p class="note">Season points include weeks before the trade.</p></div>
+      <div class="card"><div class="card-head"><h2>Transactions</h2><p>Completed waiver claims, free-agent adds and trades</p></div>
+        ${table([
+          { key: "mgr", label: "Manager", fmt: x => mlink(x.mgr) },
+          { key: "waiver", label: "Waivers", align: "r", num: true }, { key: "fa", label: "Free agent", align: "r", num: true },
+          { key: "trade", label: "Trades", align: "r", num: true }, { key: "total", label: "Total adds", align: "r", num: true },
+        ], tx, { sort: "total" })}
+        <h3 style="margin-top:1rem">Most-added players</h3>
+        ${table([{ key: "player", label: "Player" }, { key: "pos", label: "Pos", fmt: x => `<span class="badge">${esc(x.pos)}</span>` }, { key: "n", label: "Times added", align: "r", num: true }, { key: "pts", label: "Season pts", fmt: x => f1(x.pts), align: "r", num: true }], S.topAdds.slice(0, 8), { sort: "n" })}</div>
+    </div>
+    <div class="card section"><div class="card-head"><h2>Rosters</h2><div class="controls"><select id="rosterSel">${Object.keys(S.rosters).sort().map(m => `<option ${m === rm ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
+      <p class="sub">${esc(teamName(rm))} · sorted by season points (league scoring)</p>
+      ${hbars((S.rosters[rm] || []).map(([n, p, pts]) => ({ label: n.length > 18 ? n.slice(0, 17) + "…" : n, value: pts, color: posVar(p), tip: `<b>${esc(n)}</b> (${esc(p)})<br>${f1(pts)} season pts` })), { width: fullW(), fmt: f1 })}
+      ${posLegend()}</div>`;
+  }
+
   function pageDraft() {
     const posCount = {};
     YEARS.forEach(y => seasonOf(y).draftR1.forEach(p => { posCount[y] = posCount[y] || {}; posCount[y][p.pos] = (posCount[y][p.pos] || 0) + 1; }));
-    const k = L.keepers2026;
-    const byMgr = {}; k.forEach(x => (byMgr[x.mgr] = byMgr[x.mgr] || []).push(x));
     const draftedChamp = YEARS.map(y => { const s = seasonOf(y); const p = s.draftR1.find(d => d.mgr === s.champion); return { y, champ: s.champion, pick: p ? p.pick : null, player: p ? p.player : "—" }; });
-    return `<div class="page-head"><div><h1>Draft &amp; keepers</h1><p>First-round history from NFL.com and the ${CUR} keeper list. The draft runs on ClickyDraft. Each team keeps 2 players at the round they were taken.</p></div></div>
-    <div class="grid g2">
-      <div class="card"><div class="card-head"><h2>${CUR} keepers</h2><p>${k.length} players kept</p></div>
-        ${table([{ key: "mgr", label: "Manager", fmt: x => mlink(x.mgr) }, { key: "player", label: "Player" }, { key: "pos", label: "Pos", fmt: x => `<span class="badge">${esc(x.pos)}</span>` }, { key: "round", label: "Round cost", align: "r", num: true }], k, { sort: "round", asc: true })}</div>
-      <div class="card"><div class="card-head"><h2>RB vs. WR in round 1</h2><p>First-round picks by position</p></div>
+    const D = S ? S.draft : [];
+    const keepers = D.filter(d => d.keeper);
+    const rounds = S ? S.draftRounds : 0;
+    const slotMgr = {}; D.filter(d => d.round === 1).forEach(d => slotMgr[d.slot] = d.mgr);
+    const played = D.filter(d => d.gp > 0 && !d.keeper);
+    const steals = played.filter(d => d.round > 2).sort((a, b) => b.value - a.value).slice(0, 8);
+    const busts = D.filter(d => d.round <= 4 && !d.keeper).sort((a, b) => a.value - b.value).slice(0, 8);
+    const posByRound = POS.map(p => ({ key: p, values: Array.from({ length: rounds }, (_, r) => D.filter(d => d.round === r + 1 && d.pos === p).length) }));
+    const cell = d => `<td class="dcell ${d.keeper ? "keeper" : ""}" style="border-left-color:${posVar(d.pos)}" data-tip="<b>${esc(d.player)}</b> · ${esc(d.pos)} ${esc(d.nfl)}<br>Pick ${d.round}.${String(d.slot).padStart(2, "0")} (#${d.pick}) · ${esc(d.mgr)}${d.keeper ? " · KEEPER" : ""}<br>Drafted ${esc(d.pos)}${d.posDraft} · scoring ${esc(d.pos)}${d.posRank} · ${f1(d.pts)} pts"><span class="dn">${esc(d.player)}</span><span class="sub">${esc(d.pos)} · ${f0(d.pts)}${d.keeper ? " · K" : ""}</span></td>`;
+    return `<div class="page-head"><div><h1>Draft &amp; keepers</h1><p>The ${CUR} draft from Sleeper (${rounds}-round snake, 2 keepers per team), graded by points scored so far with league scoring. First-round history from NFL.com goes back to 2015.</p></div></div>
+    ${S ? `<div class="card"><div class="card-head"><h2>${CUR} draft board</h2><p>Hover any pick · <b>K</b> = keeper · left edge color = position · number = season points</p></div>
+      <div class="table-wrap board"><table><thead><tr><th>Rd</th>${Array.from({ length: 12 }, (_, i) => `<th>${esc(slotMgr[i + 1] || "Slot " + (i + 1))}</th>`).join("")}</tr></thead><tbody>
+      ${Array.from({ length: rounds }, (_, r) => `<tr><td class="c num"><b>${r + 1}</b></td>${Array.from({ length: 12 }, (_, s) => { const d = D.find(x => x.round === r + 1 && x.slot === s + 1); return d ? cell(d) : "<td></td>"; }).join("")}</tr>`).join("")}
+      </tbody></table></div>${posLegend()}</div>
+    <div class="grid g2 section">
+      <div class="card"><div class="card-head"><h2>Draft grades</h2><p>Season points from each manager's drafted players</p></div>
+        ${hbars(S.draftGrades.slice().sort((a, b) => b.draftPts - a.draftPts).map(g => ({ label: g.mgr, value: g.draftPts, tip: `<b>${esc(g.mgr)}</b><br>${f1(g.draftPts)} pts from all draftees<br>Top-5 draftees: ${f1(g.top5)}<br>Best pick: ${esc(g.best)} · steal: ${esc(g.steal)}<br>${g.stillRostered} draftees still rostered` })), { fmt: f0 })}
+        <p class="note">Counts every drafted player's points, whoever rosters them now. It measures how well each manager drafted, not who's starting.</p></div>
+      <div class="card"><div class="card-head"><h2>Positions by round</h2><p>Picks per round · highlight RB</p></div>
+        ${lines(posByRound, Array.from({ length: rounds }, (_, i) => "R" + (i + 1)), { highlight: "RB", yMin: 0, yFmt: v => v })}
+        <div class="legend"><span><i style="background:var(--series-1)"></i>RB</span><span><i style="background:var(--muted-mark)"></i>Other positions (hover)</span></div></div>
+    </div>
+    <div class="grid g2 section">
+      <div class="card"><div class="card-head"><h2>Best values</h2><p>Round 3+: drafted at a position vs. finishing at it</p></div>
+        ${table([{ key: "pick", label: "Pick", fmt: d => `${d.round}.${String(d.slot).padStart(2, "0")}`, align: "c" }, { key: "player", label: "Player" }, { key: "mgr", label: "Manager", fmt: d => mlink(d.mgr) }, { key: "pts", label: "Pts", fmt: d => f1(d.pts), align: "r", num: true }, { key: "posDraft", label: "Drafted", fmt: d => d.pos + d.posDraft, align: "r", num: true }, { key: "posRank", label: "Scoring", fmt: d => d.pos + d.posRank, align: "r", num: true }, { key: "value", label: "Value", fmt: d => "+" + d.value, align: "r", num: true, title: "Positional draft rank minus positional points rank" }], steals, { sort: "value" })}</div>
+      <div class="card"><div class="card-head"><h2>Biggest early busts</h2><p>Rounds 1–4, non-keepers</p></div>
+        ${table([{ key: "pick", label: "Pick", fmt: d => `${d.round}.${String(d.slot).padStart(2, "0")}`, align: "c" }, { key: "player", label: "Player" }, { key: "mgr", label: "Manager", fmt: d => mlink(d.mgr) }, { key: "pts", label: "Pts", fmt: d => f1(d.pts), align: "r", num: true }, { key: "gp", label: "GP", align: "r", num: true }, { key: "posDraft", label: "Drafted", fmt: d => d.pos + d.posDraft, align: "r", num: true }, { key: "posRank", label: "Scoring", fmt: d => d.pos + d.posRank, align: "r", num: true }, { key: "value", label: "Value", fmt: d => String(d.value), align: "r", num: true, ascFirst: true }], busts, { sort: "value", asc: true })}
+        <p class="note">Ranks are among the 180 drafted players only, so waiver pickups don't count. Injuries count against value: GP is games played.</p></div>
+    </div>
+    <div class="card section"><div class="card-head"><h2>${CUR} keepers</h2><p>${keepers.length} players kept, matched from the keeper sheet to Sleeper draft slots</p></div>
+      ${table([{ key: "mgr", label: "Manager", fmt: x => mlink(x.mgr) }, { key: "player", label: "Player" }, { key: "pos", label: "Pos", fmt: x => `<span class="badge">${esc(x.pos)}</span>` }, { key: "round", label: "Round cost", align: "r", num: true }, { key: "pts", label: "Season pts", fmt: x => f1(x.pts), align: "r", num: true }, { key: "value", label: "Value", fmt: x => (x.value > 0 ? "+" : "") + x.value, align: "r", num: true }], keepers, { sort: "pts" })}</div>` : ""}
+    <div class="grid g2 section">
+      <div class="card"><div class="card-head"><h2>RB vs. WR in round 1</h2><p>First-round picks by position, 2015–${LAST}</p></div>
         ${lines(["RB", "WR", "QB", "TE"].map(p => ({ key: p, values: YEARS.map(y => (posCount[y] || {})[p] || 0) })), YEARS.map(String), { highlight: "RB", yMin: 0, yFmt: v => v })}
         <div class="legend"><span><i style="background:var(--series-1)"></i>RB</span><span><i style="background:var(--muted-mark)"></i>WR / QB / TE (hover for counts)</span></div></div>
+      <div class="card"><div class="card-head"><h2>Champions' first-round picks</h2></div>
+        ${table([{ key: "y", label: "Year", fmt: x => `<a href="#/seasons/${x.y}">${x.y}</a>` }, { key: "champ", label: "Champion", fmt: x => mlink(x.champ) }, { key: "pick", label: "Pick", align: "r", num: true }, { key: "player", label: "Round-1 player" }], draftedChamp.reverse())}</div>
     </div>
-    <div class="card section"><div class="card-head"><h2>Champions' first-round picks</h2></div>
-      ${table([{ key: "y", label: "Year", fmt: x => `<a href="#/seasons/${x.y}">${x.y}</a>` }, { key: "champ", label: "Champion", fmt: x => mlink(x.champ) }, { key: "pick", label: "Pick", align: "r", num: true }, { key: "player", label: "Round-1 player" }], draftedChamp.reverse())}</div>
     <div class="card section"><div class="card-head"><h2>Every first round</h2><p>Hover a cell for the manager</p></div>
-      <div class="table-wrap"><table><thead><tr><th>Pick</th>${YEARS.slice().reverse().map(y => `<th>${y}</th>`).join("")}</tr></thead><tbody>
-      ${Array.from({ length: 12 }, (_, i) => `<tr><td class="c num"><b>${i + 1}</b></td>${YEARS.slice().reverse().map(y => { const p = seasonOf(y).draftR1[i]; return p ? `<td data-tip="<b>${esc(p.player)}</b> (${esc(p.pos)})<br>${esc(p.mgr)} · finished ${ord((seasonTeam(y, p.mgr) || {}).final || 0)}">${esc(p.player)}<br><span class="sub">${esc(p.mgr)}</span></td>` : "<td></td>"; }).join("")}</tr>`).join("")}
+      <div class="table-wrap"><table><thead><tr><th>Pick</th>${S ? `<th>${CUR}</th>` : ""}${YEARS.slice().reverse().map(y => `<th>${y}</th>`).join("")}</tr></thead><tbody>
+      ${Array.from({ length: 12 }, (_, i) => `<tr><td class="c num"><b>${i + 1}</b></td>${S ? (() => { const d = D.find(x => x.pick === i + 1); return d ? `<td data-tip="<b>${esc(d.player)}</b> (${esc(d.pos)})<br>${esc(d.mgr)} · ${f1(d.pts)} pts so far">${esc(d.player)}<br><span class="sub">${esc(d.mgr)}</span></td>` : "<td></td>"; })() : ""}${YEARS.slice().reverse().map(y => { const p = seasonOf(y).draftR1[i]; return p ? `<td data-tip="<b>${esc(p.player)}</b> (${esc(p.pos)})<br>${esc(p.mgr)} · finished ${ord((seasonTeam(y, p.mgr) || {}).final || 0)}">${esc(p.player)}<br><span class="sub">${esc(p.mgr)}</span></td>` : "<td></td>"; }).join("")}</tr>`).join("")}
       </tbody></table></div></div>`;
   }
 
   // ---------- router ----------
   function route() {
     const [, page = "", arg = ""] = (location.hash || "#/").split("/");
-    const map = { "": pageHome, seasons: pageSeasons, managers: arg ? pageManager : pageManagers, h2h: pageH2H, records: pageRecords, analytics: pageAnalytics, draft: pageDraft };
+    const map = { "": pageHome, season: pageSeason, seasons: pageSeasons, managers: arg ? pageManager : pageManagers, h2h: pageH2H, records: pageRecords, analytics: pageAnalytics, draft: pageDraft };
     const fn = map[page] || pageHome;
     app.innerHTML = fn(decodeURIComponent(arg));
     document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#/" + page));
