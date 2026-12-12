@@ -21,7 +21,7 @@
   const titlesTotal = m => (m.titles || 0) + (m.pre2015Titles || 0);
   const rings = n => "🏆".repeat(Math.floor(n)) + (n % 1 ? "½" : "");
   const mlink = k => MGR[k] && MGR[k].seasons15 ? `<a class="mgr-link" href="#/managers/${encodeURIComponent(k)}">${esc(k)}</a>` : esc(k);
-  const signed = (n, d = 2) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(d);
+  const signed = (n, d = 2) => { const r = +Number(n).toFixed(d); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(d); };
   const finishBadge = p => p === 1 ? `<span class="badge gold">Champion</span>` : p === 2 ? `<span class="badge silver">Runner-up</span>` : p === 3 ? `<span class="badge bronze">3rd</span>` : `<span class="badge">${ord(p)}</span>`;
   const seasonOf = y => L.seasons[y];
 
@@ -728,6 +728,74 @@
     </div>`;
   }
 
+  function pageRetro(arg) {
+    const R = S && S.retro;
+    if (!R) return `<div class="page-head"><div><h1>Draft retrospective</h1><p>No ADP data yet.</p></div></div>`;
+    const P = R.picks, mine = P.filter(p => !p.keeper);
+    const pk = d => `${d.round}.${String(d.slot).padStart(2, "0")}`;
+    const sg = (v, d = 0) => v == null ? "—" : signed(v, d);
+    const ptip = d => `<b>${esc(d.player)}</b> (${esc(d.pos)}) · ${esc(d.mgr)}<br>Pick ${d.pick} · ADP ${f1(d.adp)}<br>${f1(d.pts)} pts vs ${f1(d.expPts)} expected for ${esc(d.pos)}${d.adpPos} by ADP`;
+    const top = mine.slice().sort((a, b) => b.pov - a.pov);
+    const fell = mine.filter(d => d.ddv != null).sort((a, b) => b.ddv - a.ddv);
+    const M = R.managers, best = M[0];
+    const sel = M.some(m => m.mgr === arg) ? arg : (sessionStorage.getItem("retroMgr") || "Matt");
+    setTimeout(() => { const el = document.getElementById("retroSel"); el && el.addEventListener("change", () => { sessionStorage.setItem("retroMgr", el.value); location.hash = "#/retro/" + encodeURIComponent(el.value); }); });
+    const gradeCls = g => `grade g${g}`;
+    const pickCols = extra => [
+      { key: "pick", label: "Pick", fmt: pk, align: "c", num: true, ascFirst: true, sortVal: d => d.pick },
+      { key: "player", label: "Player", fmt: d => `${esc(d.player)} <span class="badge">${esc(d.pos)}</span>${d.keeper ? ' <span class="badge">K</span>' : ""}` },
+      ...(extra ? [{ key: "mgr", label: "Manager", fmt: d => mlink(d.mgr) }] : []),
+      { key: "adp", label: "ADP", fmt: d => f1(d.adp), align: "r", num: true, ascFirst: true },
+      { key: "ddv", label: "Draft-day", fmt: d => sg(d.ddv), align: "r", num: true, title: "Pick minus ADP: + means he fell to you, − means a reach" },
+      { key: "pts", label: "Pts", fmt: d => f1(d.pts), align: "r", num: true },
+      { key: "expPts", label: "Expected", fmt: d => f1(d.expPts), align: "r", num: true, title: "What players drafted at his position with a similar ADP scored" },
+      { key: "pov", label: "vs ADP", fmt: d => sg(d.pov), align: "r", num: true, title: "Points minus expected points" },
+    ];
+    return `<div class="page-head"><div><h1>${S.season} draft retrospective</h1><p>How every pick turned out against where the market expected each player to go. ADP is Sleeper's preseason half-PPR average draft position, the same scoring we play. Points are through week ${S.lastFinalWeek}.</p></div></div>
+    <div class="grid g4">
+      <div class="card tile"><div class="label">Best draft</div><div class="value">${esc(best.mgr)}</div><div class="detail">${sg(best.pov)} pts over ADP · grade ${best.grade}</div></div>
+      <div class="card tile"><div class="label">Best pick vs ADP</div><div class="value">${esc(top[0].player)}</div><div class="detail">${esc(top[0].mgr)} · pick ${top[0].pick}, ADP ${f1(top[0].adp)} · ${sg(top[0].pov)}</div></div>
+      <div class="card tile"><div class="label">Worst pick vs ADP</div><div class="value">${esc(top[top.length - 1].player)}</div><div class="detail">${esc(top[top.length - 1].mgr)} · pick ${top[top.length - 1].pick} · ${sg(top[top.length - 1].pov)}</div></div>
+      <div class="card tile"><div class="label">Biggest reach</div><div class="value">${esc(fell[fell.length - 1].player)}</div><div class="detail">${esc(fell[fell.length - 1].mgr)} · pick ${fell[fell.length - 1].pick}, ADP ${f1(fell[fell.length - 1].adp)}</div></div>
+    </div>
+    <div class="card section"><div class="card-head"><h2>Report card</h2><p>Drafted picks only (keepers are below) · sortable</p></div>
+      ${table([
+        { key: "grade", label: "Grade", fmt: m => `<span class="${gradeCls(m.grade)}">${m.grade}</span>`, align: "c", sortVal: m => m.z },
+        { key: "mgr", label: "Manager", fmt: m => `<a href="#/retro/${encodeURIComponent(m.mgr)}">${esc(m.mgr)}</a>` },
+        { key: "pov", label: "Pts over ADP", fmt: m => sg(m.pov), align: "r", num: true },
+        { key: "hits", label: "Beat ADP", fmt: m => `${m.hits} of ${m.picks}`, align: "r", num: true },
+        { key: "ddv", label: "Avg draft-day value", fmt: m => sg(m.ddv, 1), align: "r", num: true, title: "Average pick minus ADP (capped at ±" + R.ddvCap + "): + means players fell to you" },
+        { key: "reaches", label: "Reaches", align: "r", num: true, title: "Picks taken a round or more before ADP" },
+        { key: "falls", label: "Steals", align: "r", num: true, title: "Picks taken a round or more after ADP" },
+        { key: "best", label: "Best pick" }, { key: "worst", label: "Worst pick" },
+      ], M, { sort: "pov" })}
+      <p class="note">Grades are on a curve: A is a standard deviation or more above the league average for points over ADP, B a third of one above, C within a third, D below, F a full standard deviation below. Injuries count: a hurt early pick scores well under his ADP expectation.</p></div>
+    <div class="grid g2 section">
+      <div class="card"><div class="card-head"><h2>Points over ADP expectation</h2><p>Sum across each manager's drafted picks</p></div>
+        ${hbars(M.map(m => ({ label: m.mgr, value: m.pov, tip: `<b>${esc(m.mgr)}</b> · grade ${m.grade}<br>${sg(m.pov)} pts vs ADP expectation<br>${m.hits} of ${m.picks} picks beat their ADP<br>Best: ${esc(m.best)} · worst: ${esc(m.worst)}` })), { diverging: true, sdec: 0 })}
+        <div class="legend"><span><i style="background:var(--pos)"></i>Beat ADP</span><span><i style="background:var(--neg)"></i>Fell short</span></div></div>
+      <div class="card"><div class="card-head"><h2>Drafting the room vs. what you got</h2><p>Draft-day value (x) vs. points over ADP (y)</p></div>
+        ${scatter(M.map(m => ({ x: m.ddv, y: m.pov, label: m.mgr, tip: `<b>${esc(m.mgr)}</b><br>Avg draft-day value ${sg(m.ddv, 1)} picks<br>${sg(m.pov)} pts over ADP` })), { xLabel: "Avg picks after ADP (− = reached)", yLabel: "Pts over ADP", refX: 0, refY: 0, xFmt: v => v.toFixed(0) })}
+        <p class="note">Right means players tended to fall to you; up means your picks outscored their ADP. Reaching isn't bad if the players deliver.</p></div>
+    </div>
+    <div class="grid g2 section">
+      <div class="card"><div class="card-head"><h2>Best picks vs. ADP</h2></div>${table(pickCols(true), top.slice(0, 10), { sort: "pov" })}</div>
+      <div class="card"><div class="card-head"><h2>Worst picks vs. ADP</h2></div>${table(pickCols(true), top.slice(-10).reverse(), { sort: "pov", asc: true })}</div>
+    </div>
+    <div class="grid g2 section">
+      <div class="card"><div class="card-head"><h2>Biggest reaches</h2><p>Taken furthest ahead of ADP. Did it pay off?</p></div>${table(pickCols(true), fell.slice(-8).reverse(), { sort: "ddv", asc: true })}</div>
+      <div class="card"><div class="card-head"><h2>Biggest steals on draft day</h2><p>Fell furthest past ADP</p></div>${table(pickCols(true), fell.slice(0, 8), { sort: "ddv" })}
+        <p class="note">Players who fell a long way were often hurt or in a contract dispute at draft time, which is why the market let them slide.</p></div>
+    </div>
+    <div class="card section"><div class="card-head"><h2>Keepers vs. ADP</h2><p>Keeper slot vs. where the player would have gone</p></div>
+      ${table(pickCols(true), P.filter(p => p.keeper), { sort: "ddv" })}
+      <p class="note">For keepers, draft-day value is the discount: a keeper in the pick-69 slot with a 9.2 ADP saved about 60 picks.</p></div>
+    <div class="card section"><div class="card-head"><h2>Every pick, by manager</h2><div class="controls"><select id="retroSel">${M.map(m => m.mgr).sort().map(m => `<option ${m === sel ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
+      ${hbars(P.filter(p => p.mgr === sel).map(d => ({ label: d.player.length > 16 ? d.player.slice(0, 15) + "…" : d.player, value: d.pov, tip: ptip(d) + (d.keeper ? "<br>KEEPER" : "") })), { width: fullW(), diverging: true, sdec: 0 })}
+      ${table(pickCols(false), P.filter(p => p.mgr === sel), { sort: "pick", asc: true })}
+      <p class="note">Expected points = the average of drafted players at the same position within ${R.window} spots in ADP order. ADP source: ${esc(R.source)}.</p></div>`;
+  }
+
   function pageDraft() {
     const posCount = {};
     YEARS.forEach(y => seasonOf(y).draftR1.forEach(p => { posCount[y] = posCount[y] || {}; posCount[y][p.pos] = (posCount[y][p.pos] || 0) + 1; }));
@@ -779,7 +847,7 @@
   // ---------- router ----------
   function route() {
     const [, page = "", arg = ""] = (location.hash || "#/").split("/");
-    const map = { "": pageHome, season: pageSeason, seasons: pageSeasons, managers: arg ? pageManager : pageManagers, h2h: pageH2H, records: pageRecords, analytics: pageAnalytics, draft: pageDraft };
+    const map = { "": pageHome, season: pageSeason, seasons: pageSeasons, managers: arg ? pageManager : pageManagers, h2h: pageH2H, records: pageRecords, analytics: pageAnalytics, draft: pageDraft, retro: pageRetro };
     const fn = map[page] || pageHome;
     app.innerHTML = fn(decodeURIComponent(arg));
     document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#/" + page));

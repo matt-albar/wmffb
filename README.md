@@ -16,10 +16,12 @@ No build step and no dependencies. GitHub Pages serves the `docs/` folder as-is.
 | Records | Sortable all-time leaderboard, single-season and single-week records, title games, playoff blowouts and nail-biters |
 | Analytics | Luck index, scoring vs. consistency, all-play standings, weekly heatmap, playoff odds and power-rank lines, career luck, draft slot vs. finish |
 | Draft & Keepers | Full 2026 Sleeper draft board, draft grades, best values and busts by position, keepers, every first round since 2015, and round-1 position trends |
+| Draft Retro | How each manager's picks worked out vs. ADP (Sleeper's preseason half-PPR ADP): report card with curved grades, points over ADP expectation, reaches vs. steals, best and worst picks, keepers vs. ADP, and every pick by manager |
 
 ## Data sources
 
 - **Sleeper (2026 onward)**: league `1389635907899912192`. `scripts/fetch_sleeper.py` pulls standings, every matchup, the full draft, transactions, rosters and player season stats from Sleeper's public API (no login). Player points use the league's own scoring settings. The 2026 page also loads the current week's scores live in the browser.
+- **ADP**: Sleeper's preseason half-PPR average draft position, pulled by `fetch_sleeper.py`. Fantasy Football Calculator's free ADP was checked as a cross-source (0.92 correlation) but it skips some players, including Drake London and Joe Burrow. FantasyPros needs a sign-in.
 - **NFL.com league-history export** (`league-3329214-raw-2026-08-01.zip` in Drive): owners, regular-season standings, final standings, playoff and consolation brackets, and round-1 draft results for 2015–2025. `scripts/parse_nfl.py` turns it into `scripts/nfl.json`.
 - **Stats Corner sheets (2023–2026)**: weekly scores and W/L, used for all-play, luck, consistency and heatmaps, plus 2026 playoff odds and power rankings.
 - **WMFFB – Head-to-Head Matchups** sheet: regular-season head-to-head matrix.

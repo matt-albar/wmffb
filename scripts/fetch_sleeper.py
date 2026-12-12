@@ -106,6 +106,16 @@ def main():
                 avail[pid].append([w, 1 if (x.get("stats") or {}).get("gp") else 0,
                                    (x.get("player") or {}).get("injury_status")])
 
+    # ---- preseason half-PPR ADP from Sleeper (frozen once the season starts)
+    q = "&".join(f"position[]={x}" for x in ["QB", "RB", "WR", "TE", "K", "DEF"])
+    req = urllib.request.Request(f"https://api.sleeper.com/projections/nfl/{season}?season_type=regular&{q}",
+                                 headers={"User-Agent": "wmffb-site"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        adp = {x["player_id"]: (x.get("stats") or {}).get("adp_half_ppr") for x in json.load(r)}
+    for d in draft_out:
+        v = adp.get(d["pid"])
+        d["adp"] = v if v and v < 999 else None
+
     # ---- transactions
     counts = defaultdict(Counter)
     adds = Counter()

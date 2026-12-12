@@ -104,6 +104,56 @@ def injury_luck(S, picks, draft):
             "roundValue": rv, "replacementPpg": round(repl, 1), "keeperRoundsEarlier": KEEPER_ROUNDS_EARLIER, "throughWeek": last, "avgLost": round(avg, 1)}
 
 
+# ---- draft retrospective vs. ADP ------------------------------------------
+# ADP = Sleeper's preseason half-PPR average draft position (matches league scoring).
+#  * Draft-day value = pick - ADP: positive means the player fell to you, negative means a reach.
+#  * Expected points = what drafted players at the same position with a similar ADP rank
+#    (+/- EXPECT_WINDOW spots in the position's ADP order, the player himself excluded) scored.
+#  * Points over ADP = season points - expected points: did the pick beat where the market had him?
+# Keepers are scored separately: their slot is a keeper cost, not a draft-day choice.
+EXPECT_WINDOW = 2
+DDV_CAP = 36
+
+
+def draft_retro(picks, draft):
+    rows = [dict(d, adp=p.get("adp")) for p, d in zip(picks, draft)]
+    by_pos = defaultdict(list)
+    for r in rows:
+        by_pos[r["pos"]].append(r)
+    for pos, lst in by_pos.items():
+        lst.sort(key=lambda r: (r["adp"] is None, r["adp"] or 0, r["pick"]))
+        for i, r in enumerate(lst):
+            r["adpPos"] = i + 1
+        for i, r in enumerate(lst):
+            near = [x["pts"] for j, x in enumerate(lst) if j != i and abs(j - i) <= EXPECT_WINDOW]
+            r["expPts"] = round(sum(near) / len(near), 1) if near else r["pts"]
+            r["pov"] = round(r["pts"] - r["expPts"], 1)
+            r["ddv"] = round(r["pick"] - r["adp"], 1) if r["adp"] is not None else None
+    out = [{k: r[k] for k in ("pick", "round", "slot", "mgr", "player", "pos", "nfl", "keeper", "pts", "gp",
+                              "adp", "adpPos", "posRank", "expPts", "pov", "ddv")} for r in rows]
+    mgrs = defaultdict(list)
+    for r in out:
+        if not r["keeper"]:
+            mgrs[r["mgr"]].append(r)
+    summ = []
+    for m, lst in mgrs.items():
+        # capped at 3 rounds either way so a single deep-sleeper pick doesn't swamp the average
+        dd = [max(-DDV_CAP, min(DDV_CAP, r["ddv"])) for r in lst if r["ddv"] is not None]
+        summ.append({"mgr": m, "picks": len(lst), "pov": round(sum(r["pov"] for r in lst), 1),
+                     "ddv": round(sum(dd) / len(dd), 1) if dd else 0,
+                     "reaches": sum(1 for x in dd if x <= -12), "falls": sum(1 for x in dd if x >= 12),
+                     "hits": sum(1 for r in lst if r["pov"] > 0),
+                     "best": max(lst, key=lambda r: r["pov"])["player"], "worst": min(lst, key=lambda r: r["pov"])["player"]})
+    vals = [x["pov"] for x in summ]
+    mu = sum(vals) / len(vals); sd = (sum((v - mu) ** 2 for v in vals) / len(vals)) ** 0.5 or 1
+    for x in summ:
+        z = (x["pov"] - mu) / sd
+        x["z"] = round(z, 2)
+        x["grade"] = "A" if z >= 1 else "B" if z >= 0.33 else "C" if z >= -0.33 else "D" if z >= -1 else "F"
+    return {"picks": out, "managers": sorted(summ, key=lambda x: -x["pov"]), "window": EXPECT_WINDOW, "ddvCap": DDV_CAP,
+            "source": "Sleeper preseason half-PPR ADP"}
+
+
 def section(S, keepers):
     P = S["players"]
     keep = [(m, _norm(n)) for m, n, *_ in keepers]
@@ -167,6 +217,6 @@ def section(S, keepers):
             "teamNames": S["teamNames"], "rosterIds": S.get("rosterIds", {}), "games": S["games"],
             "standings": [{k: v for k, v in x.items() if k != "roster"} for x in S["standings"]],
             "draft": draft, "draftRounds": S["draft"]["rounds"], "draftGrades": grades,
-            "efficiency": eff, "injuries": injury_luck(S, picks, draft), "trades": trades, "txnCounts": S["txnCounts"],
+            "efficiency": eff, "injuries": injury_luck(S, picks, draft), "retro": draft_retro(picks, draft) if any(p.get("adp") for p in picks) else None, "trades": trades, "txnCounts": S["txnCounts"],
             "topAdds": [{"player": P[a["pid"]]["n"], "pos": P[a["pid"]]["pos"], "n": a["n"], "pts": P[a["pid"]]["pts"]} for a in S["topAdds"]],
             "rosters": {m: sorted(([P[p]["n"], P[p]["pos"], P[p]["pts"]] for p in r), key=lambda x: -x[2]) for m, r in roster_of.items()}}
