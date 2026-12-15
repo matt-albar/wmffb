@@ -810,6 +810,15 @@
       <div class="card tile"><div class="label">Playoff rate, most vs. fewest moves</div><div class="value num">${pct(tr.High.playoff).replace(".0", "")} vs ${pct(tr.Low.playoff).replace(".0", "")}</div><div class="detail">Top vs. bottom third of each season, 2015–${LAST}</div></div>
       <div class="card tile"><div class="label">Trades vs. win %</div><div class="value num">r = ${P.tradesWins.r.toFixed(2)}</div><div class="detail">${P.tradesWins.ci[0] < 0 ? "Not distinguishable from zero" : "Positive"} · p ${P.tradesWins.p.toFixed(2).replace(/^0/, "")}</div></div>
     </div>
+    ${(() => { const M = X.research && X.research.moves; if (!M) return ""; const pv = p => p < .001 ? "p < .001" : "p = " + p.toFixed(3).replace(/^0/, "");
+      return `<div class="card section"><div class="card-head"><h2>Do playoff teams make more moves?</h2><p>${M.years[0]}–${M.years[1]}, NFL.com season totals</p></div>
+        <div class="grid g4">
+          <div class="tile"><div class="label">Playoff teams</div><div class="value num">${f1(M.po.avg)}</div><div class="detail">moves per season · ${M.po.n} team-seasons</div></div>
+          <div class="tile"><div class="label">Everyone else</div><div class="value num">${f1(M.no.avg)}</div><div class="detail">moves per season · ${M.no.n} team-seasons</div></div>
+          <div class="tile"><div class="label">Effect size</div><div class="value num">d = ${f2(M.within.d)}</div><div class="detail">${M.within.d >= .8 ? "Large" : M.within.d >= .5 ? "Medium" : "Small"} (Cohen) · ${pv(M.within.p)}, within-season</div></div>
+          <div class="tile"><div class="label">Champions</div><div class="value num">${M.champ.aboveAvg}/${M.champ.n}</div><div class="detail">made more moves than that season's average (avg ${f1(M.champ.avg)})</div></div>
+        </div>
+        <p class="note">Welch's t-test on season move totals: t = ${f2(M.raw.t)}, ${pv(M.raw.p)}, d = ${f2(M.raw.d)}. Standardizing moves within each season (so busier years don't dominate) gives t = ${f2(M.within.t)}, d = ${f2(M.within.d)}. Same finding as the adds-vs-playoffs test in the Research folder (d ≈ 0.5), now over every season. It's a correlation: teams that are winning may also simply stay engaged.</p></div>`; })()}
     <div class="grid g32 section">
       <div class="card"><div class="card-head"><h2>Every team-season</h2><div class="controls"><label class="sub" for="txnSel">Highlight</label><select id="txnSel"><option value="">Nobody</option>${mgrs.map(m => `<option ${m === hl ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
         ${scatter(pts, { width: (document.documentElement.clientWidth <= 900 ? fullW() : (mainW() - 16) * 0.6 - 38), xLabel: "Moves vs. that season's average (std. devs)", yLabel: "Win % vs. average (std. devs)", xFmt: v => (v > 0 ? "+" : "") + v.toFixed(0), yFmt: v => (v > 0 ? "+" : "") + v.toFixed(0), refX: 0, refY: 0, trend: true,
@@ -961,6 +970,10 @@
       <div class="card"><div class="card-head"><h2>Champions' first-round picks</h2></div>
         ${table([{ key: "y", label: "Year", fmt: x => `<a href="#/seasons/${x.y}">${x.y}</a>` }, { key: "champ", label: "Champion", fmt: x => mlink(x.champ) }, { key: "pick", label: "Pick", align: "r", num: true }, { key: "player", label: "Round-1 player" }], draftedChamp.reverse())}</div>
     </div>
+    <div class="page-head section"><div><h2 class="h1ish">Draft research</h2><p>Questions from the league's Research folder, answered with every draft since 2017.</p></div></div>
+    ${researchRbWrSection()}
+    ${researchTrendsSection()}
+    ${researchDstSection()}
     <div class="card section"><div class="card-head"><h2>Every first round</h2><p>Hover a cell for the manager · 2016 is listed in team order because its pick order wasn't saved</p></div>
       <div class="table-wrap"><table><thead><tr><th>Pick</th>${S ? `<th>${CUR}</th>` : ""}${YEARS.slice().reverse().map(y => `<th>${y}</th>`).join("")}</tr></thead><tbody>
       ${Array.from({ length: 12 }, (_, i) => `<tr><td class="c num"><b>${i + 1}</b></td>${S ? (() => { const d = D.find(x => x.pick === i + 1); return d ? `<td data-tip="<b>${esc(d.player)}</b> (${esc(d.pos)})<br>${esc(d.mgr)} · ${f1(d.pts)} pts so far">${esc(d.player)}<br><span class="sub">${esc(d.mgr)}</span></td>` : "<td></td>"; })() : ""}${YEARS.slice().reverse().map(y => { const p = seasonOf(y).draftR1[i]; return p ? `<td data-tip="<b>${esc(p.player)}</b> (${esc(p.pos)})<br>${esc(p.mgr)} · finished ${ord((seasonTeam(y, p.mgr) || {}).final || 0)}">${esc(p.player)}<br><span class="sub">${esc(p.mgr)}</span></td>` : "<td></td>"; }).join("")}</tr>`).join("")}
@@ -1183,6 +1196,66 @@
       <div class="card"><div class="card-head"><h2>Biggest busts, rounds 1–4</h2><p>${y0}–${y1}</p></div>${table(pcols, D.busts, { sort: "pov", asc: true })}</div>
     </div>
     <div class="page-head section"><div><h2 class="h1ish">First rounds, 2015–${CUR}</h2></div></div>`;
+  }
+
+
+  // ---------- draft research (ideas from the league's Research folder) ----------
+  const ordN = n => n + (["th", "st", "nd", "rd"][(n % 100 - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
+  function researchDstSection() {
+    const R = X.research && X.research.dst; if (!R) return "";
+    const card = (pos, name) => {
+      const d = R[pos];
+      return `<div class="card"><div class="card-head"><h2>${name}: does drafting early pay off?</h2><p>Average final rank by draft order, ${d.rows[0] ? Math.min(...d.rows.map(r => r.year)) : ""}–${Math.max(...d.rows.map(r => r.year))}</p></div>
+        ${hbars(d.byOrder.map(o => ({ label: `${ordN(o.order)}${o.order === 10 ? "+" : ""} taken`, value: o.avgFinish, tip: `<b>${ordN(o.order)}${o.order === 10 ? " or later" : ""} ${name === "Defenses" ? "defense" : "kicker"} drafted</b><br>Avg finish: ${pos}${f1(o.avgFinish)} · ${o.n} seasons<br>Finished top 12: ${pct(o.top12)} · top 5: ${pct(o.top5)}` })), { fmt: v => "#" + f1(v) })}
+        <p class="note">Shorter bar = better finish. Draft order vs. finish: r = ${f2(d.r)}${Math.abs(d.r) < .15 ? ", so where a defense goes in the draft says almost nothing about how it finishes" : ", so the market does pick out the better ones"}. The first three taken averaged ${pos}${f1(d.early.avgFinish)} (${f0(d.early.avgPts)} pts); the 7th and later averaged ${pos}${f1(d.late.avgFinish)} (${f0(d.late.avgPts)} pts). Last year's top 5 stayed top 5 only ${d.repeat.top5} of ${d.repeat.n} times (top 12: ${d.repeat.top12}).</p></div>`;
+    };
+    const sk = R.skipped.slice().sort((a, b) => (b.DEF + b.K) - (a.DEF + a.K));
+    return `<div class="grid g2 section">${card("DEF", "Defenses")}${card("K", "Kickers")}</div>
+      <div class="card section"><div class="card-head"><h2>Who skips them on draft day</h2><p>Drafts without a defense or kicker, 2017–2025 · they pick one up after the draft instead</p></div>
+        <div class="pill-row">${sk.map(s => `<span class="badge">${mlink(s.mgr)}: no D/ST ${s.DEF}/${s.drafts} · no K ${s.K}/${s.drafts}</span>`).join("")}</div>
+        <p class="note">Finishes are season ranks among all 32 defenses or all kickers, league scoring. From the D/ST analysis in the league's Research folder, extended to every ClickyDraft board.</p></div>`;
+  }
+
+  function researchTrendsSection() {
+    const T = X.research && X.research.trends; if (!T) return "";
+    const P = ["QB", "RB", "WR", "TE", "K", "DEF"];
+    const max = Math.max(...P.flatMap(p => T.heat[p]));
+    const ys = T.years.map(y => y.year);
+    return `<div class="card section"><div class="card-head"><h2>Positions by round, ${ys[0]}–${ys[ys.length - 1]}</h2><p>Average picks per draft at each position · darker = more</p></div>
+      <div class="table-wrap"><table class="heat"><thead><tr><th class="rowh">Pos</th>${Array.from({ length: 15 }, (_, i) => `<th class="c">R${i + 1}</th>`).join("")}</tr></thead><tbody>
+      ${P.map(p => `<tr><td class="rowh"><span class="badge" style="border-left:4px solid ${posVar(p)}">${p}</span></td>${T.heat[p].map((v, i) => `<td class="c num" style="background:color-mix(in srgb, var(--series-1) ${Math.round(v / max * 70)}%, var(--surface-1));${v / max > .55 ? "color:#fff" : ""}" data-tip="<b>${p}, round ${i + 1}</b><br>${f1(v)} per draft">${v ? f1(v) : ""}</td>`).join("")}</tr>`).join("")}
+      </tbody></table></div>
+      <p class="note">ClickyDraft boards ${ys[0]}–2025 plus the ${CUR} Sleeper draft (10 teams through 2020, 12 since). Keepers count in the round they cost.</p></div>
+    <div class="grid g2 section">
+      <div class="card"><div class="card-head"><h2>RBs vs. WRs in rounds 1–2</h2><p>Picks per draft</p></div>
+        ${lines([{ key: "RB", values: T.years.map(y => y.rbEarly) }, { key: "WR", values: T.years.map(y => y.wrEarly) }, { key: "QB (rds 1–5)", values: T.years.map(y => y.qbEarly) }, { key: "TE (rds 1–5)", values: T.years.map(y => y.teEarly) }], ys.map(String), { highlight: "RB", yMin: 0, yFmt: v => v })}
+        <div class="legend"><span><i style="background:var(--series-1)"></i>RB</span><span><i style="background:var(--muted-mark)"></i>WR, and QB / TE in rounds 1–5 (hover)</span></div></div>
+      <div class="card"><div class="card-head"><h2>When each position goes first</h2><p>Overall pick of the first player taken</p></div>
+        ${table([{ key: "year", label: "Year", align: "c" }, ...P.map(p => ({ key: p, label: "First " + p, fmt: y => y.first[p] ? "#" + y.first[p] : "—", sortVal: y => y.first[p] || 999, align: "r", num: true, ascFirst: true }))], T.years.slice().reverse(), { sort: "year" })}</div>
+    </div>`;
+  }
+
+  function researchRbWrSection() {
+    const R = X.research && X.research.rbwr; if (!R) return "";
+    const f = sessionStorage.getItem("rbwrFmt") || "half";
+    const names = { std: "Standard", half: "Half-PPR", ppr: "Full PPR" };
+    const D = R.formats[f];
+    setTimeout(() => document.querySelectorAll("#rbwrSeg button").forEach(b => b.addEventListener("click", () => { sessionStorage.setItem("rbwrFmt", b.dataset.f); const y = scrollY; route(); scrollTo(0, y); })));
+    const half = R.formats.half.tiers;
+    const flip = half.findIndex(x => x.gap < 0);
+    return `<div class="card section"><div class="card-head"><h2>RB vs. WR by scoring format</h2><p>Average points per game by positional rank, ${R.years[0]}–${R.years[1]}</p>
+        <div class="seg" role="group" id="rbwrSeg">${Object.keys(names).map(k => `<button data-f="${k}" class="${k === f ? "on" : ""}">${names[k]}${k === "half" ? " (ours)" : ""}</button>`).join("")}</div></div>
+      <div class="grid g2">
+        <div>${lines([{ key: "RB", values: D.curves.RB }, { key: "WR", values: D.curves.WR }], D.curves.RB.map((_, i) => "#" + (i + 1)), { width: halfW(), highlight: "RB", yMin: 0, yFmt: v => v })}
+          <div class="legend"><span><i style="background:var(--series-1)"></i>RB</span><span><i style="background:var(--muted-mark)"></i>WR</span><span>x = rank at the position (1–72)</span></div></div>
+        <div>${table([
+          { key: "tier", label: "Tier", fmt: x => `${["RB", "WR"].join("/")}${x.tier} <span class="sub">(${(x.tier - 1) * 12 + 1}–${x.tier * 12})</span>`, align: "l", noSort: true },
+          { key: "RB", label: "RB ppg", fmt: x => f2(x.RB), align: "r", num: true, noSort: true },
+          { key: "WR", label: "WR ppg", fmt: x => f2(x.WR), align: "r", num: true, noSort: true },
+          { key: "gap", label: "RB edge", fmt: x => sgn(x.gap, 2), align: "r", num: true, noSort: true },
+        ], D.tiers)}</div>
+      </div>
+      <p class="note">In our half-PPR scoring, a top-12 RB outscores a top-12 WR by ${f1(half[0].gap)} points a game, the two are even in the second tier, and ${flip >= 0 ? `from the ${["first", "second", "third", "fourth", "fifth", "sixth"][flip]} tier down WRs score more` : "RBs keep the edge"}. So the RB premium is real but only at the very top: an elite back is worth a first-round pick, while depth is cheaper at WR. Full PPR erases even the top-tier edge; standard scoring widens it. Players ranked by season points in each format, then averaged per game played. Source: Sleeper season stats. From the RB vs. WR study in the league's Research folder, extended to ${R.years[0]}–${R.years[1]}.</p></div>`;
   }
 
   function r1Section() {

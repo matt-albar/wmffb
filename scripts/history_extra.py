@@ -18,7 +18,7 @@ build(...) returns a dict stored as LEAGUE.extra:
   trades     2026 trades: started points each side got afterwards
   legacy     composite legacy score (total and per season)
 """
-import math, re, statistics as st
+import json, math, os, re, statistics as st
 from collections import defaultdict
 
 REPL = {"QB": 12, "RB": 30, "WR": 36, "TE": 12, "K": 12, "DEF": 12}
@@ -579,6 +579,7 @@ def build(seasons, weekly, src, S, hist, managers, h2h_reg, h2h_po, pre2015_titl
 
     # ---------------- legacy score ----------------
     out["allPlay"] = allplay(seasons, weekly, S)
+    out["research"] = research(seasons, flat if clicky else [], S, hist)
     out["legacy"] = legacy(seasons, S, managers, pre2015_titles, {(r["year"], r["mgr"]): r["expW"] for r in out["allPlay"]["rows"]})
     return out
 
@@ -692,3 +693,114 @@ def legacy(seasons, S, managers, pre2015, ap=None):
     for i, r in enumerate(sorted(out, key=lambda r: -(r["avg"] or -99))): r["avgRank"] = i + 1
     for i, r in enumerate(out): r["totalRank"] = i + 1
     return {"rows": out, "weights": W_LEG}
+
+
+# ---------------- research ideas from the Drive "Research" folder ----------------
+def _welch(a, b):
+    """Welch's t, a two-sided p-value (normal approximation, fine at these sample sizes) and Cohen's d."""
+    ma, mb, va, vb = st.mean(a), st.mean(b), st.variance(a), st.variance(b)
+    t = (ma - mb) / math.sqrt(va / len(a) + vb / len(b))
+    p = math.erfc(abs(t) / math.sqrt(2))
+    sp = math.sqrt(((len(a) - 1) * va + (len(b) - 1) * vb) / (len(a) + len(b) - 2))
+    return round(t, 2), round(p, 4), round((ma - mb) / sp, 2)
+
+
+def research(seasons, drafts_flat, S, hist):
+    out = {}
+
+    # 1. D/ST and kickers: does taking one early pay off?
+    names = hist["names"]
+    rank = {}
+    for ys, pts in hist["stats"].items():
+        y = int(ys)
+        for pos in ("DEF", "K"):
+            ids = [pid for pid in pts if (pid.isalpha() if pos == "DEF" else names.get(pid, {}).get("pos") == "K")]
+            for i, pid in enumerate(sorted(ids, key=lambda q: -pts[q][0])): rank[(y, pid)] = i + 1
+    st_rows = {"DEF": [], "K": []}
+    skipped = defaultdict(lambda: {"DEF": 0, "K": 0, "drafts": 0})
+    for y in sorted({r["year"] for r in drafts_flat}):
+        yr = [r for r in drafts_flat if r["year"] == y]
+        for m in {r["mgr"] for r in yr}:
+            skipped[m]["drafts"] += 1
+            for pos in ("DEF", "K"):
+                if not any(r["mgr"] == m and r["pos"] == pos for r in yr): skipped[m][pos] += 1
+        for pos in ("DEF", "K"):
+            ps = sorted((r for r in yr if r["pos"] == pos), key=lambda r: r["pick"])
+            for i, r in enumerate(ps):
+                st_rows[pos].append({"year": y, "mgr": r["mgr"], "player": r["player"], "round": r["round"], "pick": r["pick"],
+                                     "order": i + 1, "finish": r["posRank"], "pts": r["pts"]})
+    dst = {}
+    for pos, rows in st_rows.items():
+        rows = [r for r in rows if r["finish"]]
+        by = defaultdict(list)
+        for r in rows: by[min(r["order"], 10)].append(r)
+        order = [{"order": k, "n": len(v), "avgFinish": round(st.mean(r["finish"] for r in v), 1),
+                  "top12": round(sum(r["finish"] <= 12 for r in v) / len(v), 3), "top5": round(sum(r["finish"] <= 5 for r in v) / len(v), 3)}
+                 for k, v in sorted(by.items())]
+        early = [r for r in rows if r["order"] <= 3]; late = [r for r in rows if r["order"] >= 7]
+        # does last season's top 5 stay top 5?
+        rep = []
+        for (y, pid), rk in rank.items():
+            is_pos = pid.isalpha() if pos == "DEF" else names.get(pid, {}).get("pos") == "K"
+            if is_pos and rk <= 5 and (y + 1, pid) in rank: rep.append(rank[(y + 1, pid)])
+        dst[pos] = {"rows": rows, "byOrder": order, "r": round(_r([r["order"] for r in rows], [r["finish"] for r in rows]), 3),
+                    "early": {"n": len(early), "avgFinish": round(st.mean(r["finish"] for r in early), 1), "avgPts": round(st.mean(r["pts"] for r in early), 1)},
+                    "late": {"n": len(late), "avgFinish": round(st.mean(r["finish"] for r in late), 1), "avgPts": round(st.mean(r["pts"] for r in late), 1)},
+                    "repeat": {"n": len(rep), "top5": sum(x <= 5 for x in rep), "top12": sum(x <= 12 for x in rep), "avgNext": round(st.mean(rep), 1)}}
+    dst["skipped"] = [{"mgr": m, **v} for m, v in sorted(skipped.items()) if v["DEF"] or v["K"]]
+    out["dst"] = dst
+
+    # 2. Transactions: do playoff teams make more moves?
+    rows = []
+    for y, s in sorted(seasons.items()):
+        mv = [t["moves"] for t in s["teams"]]; mu, sd = st.mean(mv), st.pstdev(mv) or 1
+        for t in s["teams"]:
+            rows.append({"year": y, "mgr": t["mgr"], "moves": t["moves"], "z": (t["moves"] - mu) / sd,
+                         "po": t["rank"] <= s["playoffTeams"], "champ": t["final"] == 1})
+    po = [r for r in rows if r["po"]]; no = [r for r in rows if not r["po"]]
+    t1, p1, d1 = _welch([r["moves"] for r in po], [r["moves"] for r in no])
+    t2, p2, d2 = _welch([r["z"] for r in po], [r["z"] for r in no])
+    ch = [r for r in rows if r["champ"]]
+    out["moves"] = {"po": {"n": len(po), "avg": round(st.mean(r["moves"] for r in po), 1)},
+                    "no": {"n": len(no), "avg": round(st.mean(r["moves"] for r in no), 1)},
+                    "raw": {"t": t1, "p": p1, "d": d1}, "within": {"t": t2, "p": p2, "d": d2},
+                    "champ": {"n": len(ch), "avg": round(st.mean(r["moves"] for r in ch), 1),
+                              "aboveAvg": sum(r["z"] > 0 for r in ch)},
+                    "years": [min(seasons), max(seasons)]}
+
+    # 3. Draft trends: positions by round, and how the room has changed
+    picks = [(r["year"], r["round"], r["pick"], r["pos"]) for r in drafts_flat]
+    if S:
+        picks += [(2026, p["round"], p["pick"], S["players"][p["pid"]]["pos"]) for p in S["draft"]["picks"]]
+    yrs = sorted({p[0] for p in picks})
+    POS = ["QB", "RB", "WR", "TE", "K", "DEF"]
+    heat = {pos: [round(sum(1 for p in picks if p[1] == r and p[3] == pos) / len(yrs), 2) for r in range(1, 16)] for pos in POS}
+    per_year = []
+    for y in yrs:
+        py = [p for p in picks if p[0] == y]
+        first = {pos: min((p[2] for p in py if p[3] == pos), default=None) for pos in POS}
+        per_year.append({"year": y, "rbEarly": sum(p[3] == "RB" and p[1] <= 2 for p in py), "wrEarly": sum(p[3] == "WR" and p[1] <= 2 for p in py),
+                         "qbEarly": sum(p[3] == "QB" and p[1] <= 5 for p in py), "teEarly": sum(p[3] == "TE" and p[1] <= 5 for p in py),
+                         "size": len([p for p in py if p[1] == 1]), "first": first})
+    out["trends"] = {"heat": heat, "years": per_year}
+
+    # 4. RB vs. WR under each scoring format
+    fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "formats_src.json")
+    if os.path.exists(fp):
+        F = json.load(open(fp))
+        fmts = {"std": 0, "half": 1, "ppr": 2}
+        res = {}
+        for f, i in fmts.items():
+            curves = {}
+            for pos in ("RB", "WR"):
+                acc = defaultdict(list)
+                for ys, d in F.items():
+                    rs = sorted(d[pos], key=lambda r: -r[i])[:72]
+                    for k, r in enumerate(rs): acc[k + 1].append(r[i] / r[3])
+                curves[pos] = [round(st.mean(acc[k]), 2) for k in range(1, 73)]
+            tiers = [{"tier": t + 1, "RB": round(st.mean(curves["RB"][t * 12:(t + 1) * 12]), 2),
+                      "WR": round(st.mean(curves["WR"][t * 12:(t + 1) * 12]), 2)} for t in range(6)]
+            for t in tiers: t["gap"] = round(t["RB"] - t["WR"], 2)
+            res[f] = {"curves": curves, "tiers": tiers}
+        out["rbwr"] = {"formats": res, "years": [int(min(F)), int(max(F))]}
+    return out
