@@ -2,7 +2,8 @@
 
 Inputs (in scripts/):
   nfl.json        - parsed NFL.com league-history pages (2015-2025): owners, standings, playoffs, round-1 draft
-  weekly_src.py   - weekly scores / results 2023-2026, head-to-head matrix, early members, keepers
+  weekly_src.py   - weekly scores / results 2020-2026, head-to-head matrix, early members, keepers 2024-2026
+  history_src.json - Sleeper season stats + FFC ADP 2015-2025 (fetch_history.py), for draft and keeper grades
   sleeper_2026.json - current season from Sleeper (fetch_sleeper.py); overrides 2026 weekly data
 
 Run:  python scripts/build_data.py
@@ -124,7 +125,7 @@ for m in sorted(set(seasons_played)):
         "teamNames": {y: n for y, n in names.items() if n},
     })
 
-# ---------- weekly analytics (2023-2026) ----------
+# ---------- weekly analytics (2020-2026) ----------
 weekly = {}
 for y, W in src["W"].items():
     sc, res = W["scores"], W["results"]
@@ -256,9 +257,16 @@ transactions = {"rows": txn_rows, "perSeason": per_season, "tiers": tiers, "care
                 "careerR": _stat("zMoves", "zWp", career_rows)}
 print("txn pooled", transactions["pooled"], "career", transactions["careerR"], "tiers", tiers)
 
+# ---------- history extras (draft report card, keepers, legacy score, ...) ----------
+import history_extra
+HIST = json.load(open(os.path.join(HERE, "history_src.json"), encoding="utf-8"))
+_h2h_reg = {"order": src["H2H_ORDER"],
+            "grid": sleeper_merge.merge_h2h(src["H2H_ORDER"], src["H2H_REG"], SLEEPER) if SLEEPER else src["H2H_REG"]}
+extra = history_extra.build(seasons, weekly, src, SLEEPER, HIST, managers, _h2h_reg, dict(ph2h), PRE2015_TITLES)
+
 data = {
     "league": {"name": "West Milford Fantasy Football (WMFFB)", "founded": 2010, "platform": "NFL.com",
-               "updated": "2026-12-06", "currentSeason": 2026,
+               "updated": "2026-12-14", "currentSeason": 2026,
                "format": "12 teams · 0.5 PPR · 2 keepers · 6-team playoffs (weeks 15–17)"},
     "managers": managers, "seasons": seasons, "early": early, "weekly": weekly,
     "topWeeks": week_scores[:15], "bottomWeeks": week_scores[-10:][::-1],
@@ -268,12 +276,13 @@ data = {
     "sleeper": sleeper_merge.section(SLEEPER, src["KEEPERS_2026"]) if SLEEPER else None,
     "h2hPlayoff": dict(ph2h),
     "transactions": transactions,
+    "extra": extra,
     "keepers2026": [{"mgr": a, "player": b, "pos": c, "round": d} for a, b, c, d in src["KEEPERS_2026"]],
     "notes": [
         "Seasons 2015–2025 come from the NFL.com league-history export; 2010–2014 records were not preserved, only members and title counts.",
         "Pre-2015 titles (Matt, Conor, Jason, Nick, Sean: one each) are inferred from the All-Time sheet; exact years are unknown.",
         "2022 title shared by Jason and Nick per league records (NFL.com lists Jason).",
-        "Advanced weekly analytics (all-play, luck, consistency) use 2023–2026, the seasons with weekly scores in the Stats Corner sheets.",
+        "Advanced weekly analytics (all-play, luck, consistency) use 2020–2026, the seasons with weekly scores in the Stats Corner sheets.",
     ],
 }
 os.makedirs(os.path.join(ROOT, "docs", "data"), exist_ok=True)

@@ -119,6 +119,7 @@ def main():
     # ---- transactions
     counts = defaultdict(Counter)
     adds = Counter()
+    add_log = []
     trades = []
     for t in txns:
         if t["status"] != "complete":
@@ -128,6 +129,8 @@ def main():
         for pid in (t.get("adds") or {}):
             if t["type"] in ("waiver", "free_agent"):
                 adds[pid] += 1; ref.add(pid)
+                add_log.append({"week": t["leg"], "mgr": rid2mgr.get(t["adds"][pid]), "pid": pid, "type": t["type"],
+                                "bid": (t.get("settings") or {}).get("waiver_bid")})
         if t["type"] == "trade":
             sides = defaultdict(lambda: {"got": [], "gave": []})
             for pid, rid in (t.get("adds") or {}).items():
@@ -158,7 +161,7 @@ def main():
            "teamNames": team_names, "rosterIds": {str(k): v for k, v in rid2mgr.items()}, "standings": standings, "games": games, "lineups": lineup,
            "draft": {"rounds": draft["settings"].get("rounds"), "type": draft.get("type"), "startTime": draft.get("start_time"), "picks": draft_out},
            "txnCounts": {m: dict(c) for m, c in counts.items()},
-           "topAdds": [{"pid": p, "n": n} for p, n in adds.most_common(15)],
+           "topAdds": [{"pid": p, "n": n} for p, n in adds.most_common(15)], "adds": add_log,
            "trades": trades, "players": players, "availability": avail}
     path = os.path.join(HERE, f"sleeper_{season}.json")
     json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

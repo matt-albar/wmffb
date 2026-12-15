@@ -23,6 +23,8 @@
   --neg: #e76f51;             /* diverging: bad / below */
   --mid: #eef1f5;
   --pos-qb: #257de0; --pos-rb: #f47230; --pos-wr: #00b894; --pos-te: #f2a600; --pos-k: #ee7fac; --pos-def: #008a17;
+  /* legacy-score parts: one teal hue, darker = bigger accomplishment */
+  --leg-1: #0c4640; --leg-2: #176860; --leg-3: #238b7f; --leg-4: #45a99d; --leg-5: #79c3ba; --leg-6: #addcd6;
   --nav-bg: rgba(255,255,255,.9);
   --shadow: 0 1px 2px rgba(10,30,60,.04), 0 4px 14px rgba(10,30,60,.04);
   --radius: 14px;
@@ -38,7 +40,7 @@
     --brand: #e8ecf1; --accent: #5cc4b6; --accent-soft: #12302c;
     --gold: #f2c95c; --gold-ink: #f2c95c; --gold-soft: #2e2811; --gold-line: #4a3c17;
     --grid: #222931; --muted-mark: #47505c; --mid: #2a323c;
-    --pos-qb: #338ced; --pos-rb: #e76624; --pos-wr: #00a888; --pos-te: #d28e05; --pos-k: #e24d8b; --pos-def: #0aac23;
+    --pos-qb: #338ced; --pos-rb: #e76624; --pos-wr: #00a888; --pos-te: #d28e05; --pos-k: #e24d8b; --pos-def: #0aac23; --leg-1: #c7ece5; --leg-2: #93d6ca; --leg-3: #5fbfb1; --leg-4: #3a9d90; --leg-5: #287a70; --leg-6: #1d5a53;
     --nav-bg: rgba(15,19,24,.85);
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
   }
@@ -50,7 +52,7 @@
   --brand: #e8ecf1; --accent: #5cc4b6; --accent-soft: #12302c;
   --gold: #f2c95c; --gold-ink: #f2c95c; --gold-soft: #2e2811; --gold-line: #4a3c17;
   --grid: #222931; --muted-mark: #47505c; --mid: #2a323c;
-  --pos-qb: #338ced; --pos-rb: #e76624; --pos-wr: #00a888; --pos-te: #d28e05; --pos-k: #e24d8b; --pos-def: #0aac23;
+  --pos-qb: #338ced; --pos-rb: #e76624; --pos-wr: #00a888; --pos-te: #d28e05; --pos-k: #e24d8b; --pos-def: #0aac23; --leg-1: #c7ece5; --leg-2: #93d6ca; --leg-3: #5fbfb1; --leg-4: #3a9d90; --leg-5: #287a70; --leg-6: #1d5a53;
   --nav-bg: rgba(15,19,24,.85);
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
 }
@@ -238,3 +240,10 @@ select { font: inherit; font-size: .9rem; padding: .4rem .6rem; border-radius: 8
 .grade.gA, .grade.gB { color: var(--pos); background: color-mix(in srgb, var(--pos) 14%, transparent); border-color: color-mix(in srgb, var(--pos) 40%, transparent); }
 .grade.gC { color: var(--text-secondary); background: var(--surface-2); }
 .grade.gD, .grade.gF { color: var(--neg); background: color-mix(in srgb, var(--neg) 14%, transparent); border-color: color-mix(in srgb, var(--neg) 40%, transparent); }
+
+/* rivalry cards */
+.rivals { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .6rem; }
+.rival { border: 1px solid var(--border); border-radius: 10px; padding: .6rem .75rem; background: var(--surface-2); }
+.rival .names { font-weight: 600; }
+.rival .score { font-family: var(--serif, inherit); font-size: 1.15rem; margin: .15rem 0; }
+.h1ish { font-family: var(--serif, inherit); font-size: 1.6rem; margin: 0; }

@@ -307,6 +307,7 @@
       ], cs, { rowClass: (x, i) => i === 5 ? "playoff-line" : "" })}
     </div>` : ""}
 
+    ${legacySection(false)}
     <div class="card section">
       <div class="card-head"><h2>Champions</h2><p>Click a season for standings, bracket and draft</p></div>
       <div class="timeline">
@@ -402,6 +403,8 @@
           <dt>Avg finish</dt><dd class="num">${m.avgFinish}</dd>
         </dl>
       </a>`).join("")}</div>
+    ${legacySection()}
+    ${streakSection()}
     <div class="card section"><h2>Early-era members (2010–2014)</h2><div class="pill-row">${alumni.map(m => `<span class="badge">${esc(m.key)} · ${m.years[0]}–${m.years[m.years.length - 1]}</span>`).join("")}</div></div>`;
   }
 
@@ -429,6 +432,7 @@
       <div class="card tile"><div class="label">Titles</div><div class="value num">${titlesTotal(m)}</div><div class="detail">${m.regSeasonTitles} regular-season #1 seeds · ${m.lastPlace} last-place finishes</div></div>
       <div class="card tile"><div class="label">Points vs. record</div><div class="value num">${signed(luckCareer, 0)}</div><div class="detail">Spots gained vs. points-for rank, all seasons</div></div>
     </div>
+    ${mgrExtras(k)}
     <div class="grid g2 section">
       <div class="card"><div class="card-head"><h2>Finish by season</h2><p>Final place (1 = champion)</p></div>
         ${lines([{ key: k, values: rows.map(r => r.t.final) }, { key: "Seed", values: rows.map(r => r.t.rank) }].map((s, i) => ({ ...s, key: i ? "Reg-season seed" : "Final place" })), rows.map(r => String(r.y)), { invert: true, yMin: 1, yMax: 12, highlight: "Final place", yFmt: v => ord(v) })}
@@ -519,7 +523,8 @@
     </tbody></table></div>
     <div class="legend"><span><i style="background:var(--neg)"></i>Losing record</span><span><i style="background:var(--mid);border:1px solid var(--border)"></i>Even</span><span><i style="background:var(--pos)"></i>Winning record</span></div>
     <p class="note">Steve has played only since 2023 (the seat Will held in 2021–22), so his sample sizes are small.</p></div>
-    <div class="card section"><div class="card-head"><h2>Rivalry lookup</h2><div class="controls">${sel("pa", "Matt")} <span class="sub">vs</span> ${sel("pb", "Chris")}</div></div><div id="pairOut"></div></div>`;
+    <div class="card section"><div class="card-head"><h2>Rivalry lookup</h2><div class="controls">${sel("pa", "Matt")} <span class="sub">vs</span> ${sel("pb", "Chris")}</div></div><div id="pairOut"></div></div>
+    ${rivalrySection()}`;
   }
 
   function pageRecords() {
@@ -564,6 +569,7 @@
         ${table([{ key: "mgr", label: "Manager", fmt: w => mlink(w.mgr) }, { key: "year", label: "Year" }, { key: "week", label: "Week", align: "r" }, { key: "pts", label: "Points", fmt: w => f2(w.pts), align: "r", num: true }], L.bottomWeeks, { sort: "pts", asc: true })}</div>
     </div>
 
+    ${weeklyBoardSection()}
     <div class="grid g2 section">
       <div class="card"><h2>Championship games</h2>
         ${table([
@@ -642,8 +648,12 @@
         <p class="note">Each season: points-for rank minus standings rank. Positive = finished higher than scoring alone predicted.</p></div>
       <div class="card"><div class="card-head"><h2>Does draft slot matter?</h2><p>Average final place by first-round pick, 2015–${LAST}</p></div>
         ${hbars(slotAvg.map(s => ({ label: "Pick " + s.p, value: +s.avg.toFixed(2), tip: `<b>Pick ${s.p}</b><br>Avg finish ${f2(s.avg)} over ${s.n} seasons<br>${s.titles} title${s.titles === 1 ? "" : "s"}` })), { fmt: f1 })}
-        <p class="note">Shorter bar = better average finish. Picks 11–12 exist only since 2021, so they have fewer seasons.</p></div>
+        <p class="note">Shorter bar = better average finish. Picks 11–12 exist only since 2021, so they have fewer seasons.${X.slot ? ` Correlation between slot and final place: r = ${f2(X.slot.r)} over ${X.slot.n} team-seasons, i.e. no real edge from any slot.` : ""}</p></div>
     </div>
+    ${titlesSection()}
+    ${regressionSection()}
+    ${clutchSection()}
+    ${closeSection()}
     ${txnSection()}`;
   }
 
@@ -734,6 +744,8 @@
         ], eff, { sort: "benchLoss" })}</div>
     </div>
     ${S.injuries ? injurySection(S.injuries) : ""}
+    ${schedSwapSection()}
+    ${movesSection()}
     <div class="grid g2 section">
       <div class="card"><h2>Closest games</h2>${close.map(g => `<div class="callout"><b>${esc(g.win)}</b> ${f2(g.wp)}–${f2(g.lp)} ${esc(g.lose)} <span class="sub">· wk ${g.week} · by ${f2(g.margin)}</span></div>`).join("")}</div>
       <div class="card"><h2>Biggest blowouts</h2>${blow.map(g => `<div class="callout"><b>${esc(g.win)}</b> ${f2(g.wp)}–${f2(g.lp)} ${esc(g.lose)} <span class="sub">· wk ${g.week} · by ${f2(g.margin)}</span></div>`).join("")}</div>
@@ -846,7 +858,10 @@
       { key: "expPts", label: "Expected", fmt: d => f1(d.expPts), align: "r", num: true, title: "What players drafted at his position with a similar ADP scored" },
       { key: "pov", label: "vs ADP", fmt: d => sg(d.pov), align: "r", num: true, title: "Points minus expected points" },
     ];
-    return `<div class="page-head"><div><h1>${S.season} draft retrospective</h1><p>How every pick turned out against where the market expected each player to go. ADP is Sleeper's preseason half-PPR average draft position, the same scoring we play. Points are through week ${S.lastFinalWeek}.</p></div></div>
+    return `<div class="page-head"><div><h1>Draft retrospective</h1><p>Every first-round pick since 2015, every keeper since 2024, and every pick of the ${S.season} draft, graded against where the market expected each player to go.</p></div></div>
+    ${r1Section()}
+    ${keeperHistSection()}
+    <div class="page-head section"><div><h2 class="h1ish">${S.season}: every pick</h2><p>ADP is Sleeper's preseason half-PPR average draft position, the same scoring we play. Points are through week ${S.lastFinalWeek}.</p></div></div>
     <div class="grid g4">
       <div class="card tile"><div class="label">Best draft</div><div class="value">${esc(best.mgr)}</div><div class="detail">${sg(best.pov)} pts over ADP · grade ${best.grade}</div></div>
       <div class="card tile"><div class="label">Best pick vs ADP</div><div class="value">${esc(top[0].player)}</div><div class="detail">${esc(top[0].mgr)} · pick ${top[0].pick}, ADP ${f1(top[0].adp)} · ${sg(top[0].pov)}</div></div>
@@ -938,6 +953,351 @@
       <div class="table-wrap"><table><thead><tr><th>Pick</th>${S ? `<th>${CUR}</th>` : ""}${YEARS.slice().reverse().map(y => `<th>${y}</th>`).join("")}</tr></thead><tbody>
       ${Array.from({ length: 12 }, (_, i) => `<tr><td class="c num"><b>${i + 1}</b></td>${S ? (() => { const d = D.find(x => x.pick === i + 1); return d ? `<td data-tip="<b>${esc(d.player)}</b> (${esc(d.pos)})<br>${esc(d.mgr)} · ${f1(d.pts)} pts so far">${esc(d.player)}<br><span class="sub">${esc(d.mgr)}</span></td>` : "<td></td>"; })() : ""}${YEARS.slice().reverse().map(y => { const p = seasonOf(y).draftR1[i]; return p ? `<td data-tip="<b>${esc(p.player)}</b> (${esc(p.pos)})<br>${esc(p.mgr)} · finished ${ord((seasonTeam(y, p.mgr) || {}).final || 0)}">${esc(p.player)}<br><span class="sub">${esc(p.mgr)}</span></td>` : "<td></td>"; }).join("")}</tr>`).join("")}
       </tbody></table></div></div>`;
+  }
+
+  // ---------- league-history extras (LEAGUE.extra) ----------
+  const X = L.extra || {};
+  const gradePill = g => g ? `<span class="grade g${g}">${g}</span>` : "—";
+  const sgn = (v, d = 0) => v == null ? "—" : signed(v, d);
+  const posRk = p => p.posRank ? `${esc(p.pos)}${p.posRank}` : "—";
+  const LEG_KEYS = [["title", "Titles"], ["final", "Title games"], ["playoff", "Playoff berths"], ["seed1", "#1 seeds"], ["wins", "Wins"], ["pf", "Points"]];
+  const legVar = i => `var(--leg-${i + 1})`;
+  /** Horizontal stacked bars (ordered parts, one hue light→dark by importance). */
+  function stackbars(items, keys, { width = halfW(), fmt = f0 } = {}) {
+    const rowH = 26, barH = 14, labelW = 78, valW = 50, top = 6, gap = 2;
+    const H = top + items.length * rowH + 18;
+    const hi = Math.max(...items.map(d => keys.reduce((a, [k]) => a + Math.max(0, d.parts[k] || 0), 0)));
+    const x = v => labelW + v / (hi || 1) * (width - labelW - valW);
+    const ticks = niceTicks(0, hi, 4);
+    let s = `<svg viewBox="0 0 ${width} ${H}" role="img">`;
+    ticks.forEach(t => { s += `<line class="gridline" x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${H - 18}"/><text x="${x(t)}" y="${H - 4}" text-anchor="middle">${t}</text>`; });
+    items.forEach((d, i) => {
+      const y = top + i * rowH + (rowH - barH) / 2;
+      s += `<text class="lbl" x="${labelW - 8}" y="${y + barH - 3}" text-anchor="end">${esc(d.label)}</text>`;
+      let acc = 0;
+      const segs = keys.map(([k], j) => ({ k, j, v: Math.max(0, d.parts[k] || 0) })).filter(g => g.v > 0);
+      segs.forEach((g, n) => {
+        const x0 = x(acc), x1 = x(acc + g.v) - (n < segs.length - 1 ? gap : 0);
+        if (x1 > x0) s += n === segs.length - 1 ? `<path d="${barPath(x0, x1, y, barH)}" fill="${legVar(g.j)}"/>` : `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${barH}" fill="${legVar(g.j)}"/>`;
+        acc += g.v;
+      });
+      s += `<text x="${x(acc) + 6}" y="${y + barH - 3}" class="num">${fmt(d.value)}</text>`;
+      s += `<rect class="hit" x="0" y="${top + i * rowH}" width="${width}" height="${rowH}" data-tip="${esc(d.tip || d.label)}"/>`;
+    });
+    return `<div class="chart">${s}</svg></div>`;
+  }
+  const legLegend = () => `<div class="legend">${LEG_KEYS.map(([, n], i) => `<span><i style="background:${legVar(i)}"></i>${n}</span>`).join("")}</div>`;
+  const legTip = r => `<b>${esc(r.mgr)}</b> · ${f1(r.total)} total · ${f1(r.avg)} per season (${r.n})<br>${LEG_KEYS.map(([k, n]) => `${n}: ${f1(r.parts[k] || 0)}`).join("<br>")}${r.parts.last ? `<br>Last place: ${f1(r.parts.last)}` : ""}${r.pre2015 ? `<br>Pre-2015 titles: +${f0(r.pre2015)}` : ""}`;
+
+  function legacySection(full = true) {
+    const G = X.legacy; if (!G) return "";
+    const W = G.weights;
+    const rows = G.rows.filter(r => full || (MGR[r.mgr] && MGR[r.mgr].active));
+    const withPre = rows.map(r => ({ ...r, parts: { ...r.parts, title: (r.parts.title || 0) + (r.pre2015 || 0) } }));
+    const byAvg = rows.filter(r => r.n >= 3).slice().sort((a, b) => b.avg - a.avg);
+    if (!full) return `<div class="card section"><div class="card-head"><h2>Legacy score</h2><p>Career accomplishments added up · <a href="#/managers">full breakdown →</a></p></div>
+      ${stackbars(withPre.slice(0, 6).map(r => ({ label: r.mgr, value: r.total, parts: r.parts, tip: legTip(r) })), LEG_KEYS, { width: fullW() })}${legLegend()}</div>`;
+    return `<div class="card section"><div class="card-head"><h2>Legacy score</h2><p>Every accomplishment added up, 2015–${CUR} plus pre-2015 titles</p></div>
+      <div class="grid g2">
+        <div><h3>Career total</h3>${stackbars(withPre.map(r => ({ label: r.mgr, value: r.total, parts: r.parts, tip: legTip(r) })), LEG_KEYS)}${legLegend()}</div>
+        <div><h3>Per season</h3>${hbars(byAvg.map(r => ({ label: r.mgr, value: r.avg, tip: legTip(r) })), { fmt: f1 })}
+          <p class="note">Average per season played since 2015 (3+ seasons). Pre-2015 titles count only toward the total, because those seasons have no other records.</p></div>
+      </div>
+      ${table([
+        { key: "totalRank", label: "#", align: "c", num: true, ascFirst: true },
+        { key: "mgr", label: "Manager", fmt: r => mlink(r.mgr) },
+        { key: "total", label: "Total", fmt: r => f1(r.total), align: "r", num: true },
+        { key: "avg", label: "Per season", fmt: r => f1(r.avg), align: "r", num: true },
+        { key: "n", label: "Seasons", align: "r", num: true },
+        { key: "t", label: "Titles", fmt: r => f0((r.parts.title || 0) + r.pre2015), sortVal: r => (r.parts.title || 0) + r.pre2015, align: "r", num: true },
+        { key: "f", label: "Title games", fmt: r => f0(r.parts.final), sortVal: r => r.parts.final, align: "r", num: true },
+        { key: "p", label: "Playoffs", fmt: r => f0(r.parts.playoff), sortVal: r => r.parts.playoff, align: "r", num: true },
+        { key: "w", label: "Wins", fmt: r => f1(r.parts.wins), sortVal: r => r.parts.wins, align: "r", num: true },
+        { key: "pf", label: "Points", fmt: r => f1(r.parts.pf), sortVal: r => r.parts.pf, align: "r", num: true },
+        { key: "x", label: "Seeds/last", fmt: r => f0((r.parts.seed1 || 0) + (r.parts.last || 0)), sortVal: r => (r.parts.seed1 || 0) + (r.parts.last || 0), align: "r", num: true },
+      ], rows, { sort: "total" })}
+      <p class="note">How it's scored, each season: title ${W.title} (a shared title splits it) · reaching the title game ${W.final} · playoff berth ${W.playoff} · #1 seed ${W.seed1} · ${W.win} per regular-season win · ${W.pf} × your points ÷ the league average (so an average scoring season is worth ${W.pf}) · last place ${W.last}. Each pre-2015 title adds ${W.pre2015Title}. ${CUR} counts wins and points so far, and its playoff credit is added once the season ends. The total rewards longevity, and the per-season average rewards rate.</p></div>`;
+  }
+
+  function streakSection() {
+    const T = X.streaks; if (!T) return "";
+    const rows = T.rows.filter(r => r.active);
+    const yrs = y => y == null ? "never" : `${y} <span class="sub">(${T.through - y ? T.through - y + " yr ago" : "last season"})</span>`;
+    const hot = rows.slice().sort((a, b) => b.poStreakNow - a.poStreakNow)[0], cold = rows.slice().sort((a, b) => b.poDroughtNow - a.poDroughtNow)[0];
+    const waitYrs = r => r.lastTitle != null ? T.through - r.lastTitle : (r.pre2015Titles ? T.through - 2014 : 99);
+    const dry = rows.slice().sort((a, b) => waitYrs(b) - waitYrs(a))[0];
+    return `<div class="card section"><div class="card-head"><h2>Dynasties and droughts</h2><p>Active managers · 2015–${T.through}</p></div>
+      <div class="callouts"><div class="callout">Longest active playoff streak: <b>${mlink(hot.mgr)}</b>, ${hot.poStreakNow} straight seasons</div>
+      <div class="callout">Longest active playoff drought: <b>${mlink(cold.mgr)}</b>, ${cold.poDroughtNow} seasons</div>
+      <div class="callout">Still waiting on a first title: ${rows.filter(r => r.lastTitle == null && !r.pre2015Titles).map(r => mlink(r.mgr)).join(", ") || "nobody"}</div></div>
+      ${table([
+        { key: "mgr", label: "Manager", fmt: r => mlink(r.mgr) },
+        { key: "lastTitle", label: "Last title", fmt: r => r.lastTitle == null ? (r.pre2015Titles ? "pre-2015" : "never") : yrs(r.lastTitle), sortVal: r => r.lastTitle || (r.pre2015Titles ? 2014 : 0) },
+        { key: "lastFinal", label: "Last title game", fmt: r => yrs(r.lastFinal), sortVal: r => r.lastFinal || 0 },
+        { key: "lastPlayoff", label: "Last playoffs", fmt: r => yrs(r.lastPlayoff), sortVal: r => r.lastPlayoff || 0 },
+        { key: "poStreakNow", label: "Playoff streak", align: "r", num: true, title: "Current run of straight playoff seasons" },
+        { key: "poDroughtNow", label: "Drought", align: "r", num: true, title: "Current run of straight seasons missing the playoffs" },
+        { key: "poStreakBest", label: "Best streak", align: "r", num: true },
+        { key: "poDroughtBest", label: "Worst drought", align: "r", num: true },
+      ], rows, { sort: "poStreakNow" })}
+      <p class="note">Streaks count NFL.com seasons 2015–${T.through}. ${CUR} isn't counted until its playoffs are set. Longest title wait among active managers: ${esc(dry.mgr)}.</p></div>`;
+  }
+
+  function r1Section() {
+    const R = X.r1; if (!R) return "";
+    const done = R.picks.filter(p => p.pov != null && !p.inProgress);
+    const C = R.career.filter(c => c.n >= 3);
+    const best = done.slice().sort((a, b) => b.pov - a.pov), hits = done.filter(p => p.hit === "hit").length, busts = done.filter(p => p.hit === "bust").length;
+    const yrs = [...new Set(R.picks.map(p => p.year))].sort((a, b) => b - a);
+    const ySel = +sessionStorage.getItem("r1Year") || yrs[1] || yrs[0];
+    setTimeout(() => { const el = document.getElementById("r1Year"); el && el.addEventListener("change", () => { sessionStorage.setItem("r1Year", el.value); const y = scrollY; route(); scrollTo(0, y); }); });
+    const ptip = p => `<b>${esc(p.player)}</b> (${esc(p.pos)}) · ${esc(p.mgr)} ${p.year}<br>Pick ${p.pick}${p.adp ? ` · ADP ${f1(p.adp)}` : " · no ADP"}<br>${f1(p.pts)} pts · finished ${posRk(p)}<br>Value ${f1(p.value)} vs ${f1(p.exp)} expected → ${sgn(p.pov)}`;
+    const cols = all => [
+      ...(all ? [{ key: "year", label: "Year", align: "c" }] : []),
+      { key: "pick", label: "Pick", align: "c", num: true, ascFirst: true },
+      { key: "player", label: "Player", fmt: p => `${esc(p.player)} <span class="badge">${esc(p.pos)}</span>` },
+      { key: "mgr", label: "Manager", fmt: p => mlink(p.mgr) },
+      { key: "adp", label: "ADP", fmt: p => f1(p.adp), align: "r", num: true, ascFirst: true },
+      { key: "pts", label: "Pts", fmt: p => f1(p.pts), align: "r", num: true },
+      { key: "posRank", label: "Finish", fmt: posRk, align: "r", ascFirst: true },
+      { key: "pov", label: "vs ADP", fmt: p => sgn(p.pov), align: "r", num: true, title: "Value over replacement minus what players drafted around his ADP produced" },
+      { key: "grade", label: "Grade", fmt: p => gradePill(p.grade), align: "c", sortVal: p => p.pov },
+    ];
+    return `<div class="grid g4">
+      <div class="card tile"><div class="label">Best first-round drafter</div><div class="value">${esc(C[0].mgr)}</div><div class="detail">${sgn(C[0].avg, 1)} per pick over ${C[0].n} seasons · grade ${C[0].grade}</div></div>
+      <div class="card tile"><div class="label">Best round-1 pick</div><div class="value">${esc(best[0].player)}</div><div class="detail">${esc(best[0].mgr)} ${best[0].year} · pick ${best[0].pick} · ${sgn(best[0].pov)}</div></div>
+      <div class="card tile"><div class="label">Worst round-1 pick</div><div class="value">${esc(best[best.length - 1].player)}</div><div class="detail">${esc(best[best.length - 1].mgr)} ${best[best.length - 1].year} · pick ${best[best.length - 1].pick} · ${sgn(best[best.length - 1].pov)}</div></div>
+      <div class="card tile"><div class="label">Hit rate</div><div class="value num">${pct(hits / done.length)}</div><div class="detail">${hits} of ${done.length} first-rounders finished as starters at their position · ${busts} busts</div></div>
+    </div>
+    <div class="grid g2 section">
+      <div class="card"><div class="card-head"><h2>First-round report card</h2><p>2015–${yrs[1] || LAST}, every manager's round-1 pick vs. ADP</p></div>
+        ${table([
+          { key: "grade", label: "Grade", fmt: c => gradePill(c.grade), align: "c", sortVal: c => c.z },
+          { key: "mgr", label: "Manager", fmt: c => mlink(c.mgr) },
+          { key: "n", label: "Picks", align: "r", num: true },
+          { key: "avg", label: "Avg vs ADP", fmt: c => sgn(c.avg, 1), align: "r", num: true },
+          { key: "hits", label: "Hit/bust", fmt: c => `${c.hits}/${c.busts}`, align: "r", num: true },
+          { key: "avgPick", label: "Avg slot", fmt: c => f1(c.avgPick), align: "r", num: true },
+          { key: "best", label: "Best", fmt: c => `${esc(c.best.player)} <span class="sub">'${String(c.best.year).slice(2)}</span>`, sortVal: c => c.best.pov },
+          { key: "worst", label: "Worst", fmt: c => `${esc(c.worst.player)} <span class="sub">'${String(c.worst.year).slice(2)}</span>`, sortVal: c => -c.worst.pov },
+        ], C, { sort: "grade" })}
+        <p class="note">Grades are on a curve, after pulling small samples toward average (as if every manager had 5 extra average picks). Hit = top 12 at RB/WR or top 6 at QB/TE. Bust = outside the top 30 (RB/WR) or top 15 (QB/TE).</p></div>
+      <div class="card"><div class="card-head"><h2>Points over ADP, per first-round pick</h2><p>Career average, shrunk for sample size</p></div>
+        ${hbars(C.map(c => ({ label: c.mgr, value: c.adj, tip: `<b>${esc(c.mgr)}</b> · grade ${c.grade}<br>${sgn(c.avg, 1)} per pick raw, ${sgn(c.adj, 1)} adjusted<br>${c.hits} hits, ${c.busts} busts in ${c.n}<br>Best: ${esc(c.best.player)} ${c.best.year} (${sgn(c.best.pov)})<br>Worst: ${esc(c.worst.player)} ${c.worst.year} (${sgn(c.worst.pov)})` })), { diverging: true, sdec: 0 })}
+        <div class="legend"><span><i style="background:var(--pos)"></i>Beat ADP</span><span><i style="background:var(--neg)"></i>Fell short</span></div></div>
+    </div>
+    <div class="grid g2 section">
+      <div class="card"><div class="card-head"><h2>Best first-round picks ever</h2></div>${table(cols(true), best.slice(0, 10), { sort: "pov" })}</div>
+      <div class="card"><div class="card-head"><h2>Worst first-round picks ever</h2></div>${table(cols(true), best.slice(-10).reverse(), { sort: "pov", asc: true })}</div>
+    </div>
+    <div class="card section"><div class="card-head"><h2>First round by season</h2><div class="controls"><select id="r1Year" aria-label="Season">${yrs.map(y => `<option ${y === ySel ? "selected" : ""}>${y}</option>`).join("")}</select></div></div>
+      ${hbars(R.picks.filter(p => p.year === ySel && p.pov != null).map(p => ({ label: p.player.length > 14 ? p.player.slice(0, 13) + "…" : p.player, value: p.pov, tip: ptip(p) })), { width: fullW(), diverging: true, sdec: 0 })}
+      ${table(cols(false), R.picks.filter(p => p.year === ySel), { sort: "pick", asc: true })}
+      <p class="note">Value = season points minus a replacement-level starter at the position (QB${R.repl.QB}, RB${R.repl.RB}, WR${R.repl.WR}, TE${R.repl.TE}), using league scoring: full PPR in 2015, half-PPR since. Expected = the average value of the players around his ADP (${R.window} spots either side, any position), so a pick is judged against what the market's alternatives produced. ADP: Fantasy Football Calculator 12-team (half-PPR from 2018; PPR and standard averaged for 2015–17); Sleeper for ${CUR}. Season stats: Sleeper. NFL.com only kept round 1 of each draft, so later rounds before ${CUR} can't be graded. ${CUR} is through week ${S ? S.lastFinalWeek : "—"}.</p></div>`;
+  }
+
+  function keeperHistSection() {
+    const K = X.keepers; if (!K || !K.list.length) return "";
+    const yrs = [...new Set(K.list.map(k => k.year))];
+    return `<div class="grid g2 section">
+      <div class="card"><div class="card-head"><h2>Keeper value, ${yrs[0]}–${yrs[yrs.length - 1]}</h2><p>Points over what the round you paid usually produces</p></div>
+        ${hbars(K.byMgr.map(r => ({ label: r.mgr, value: r.pov, tip: `<b>${esc(r.mgr)}</b><br>${r.n} keepers · ${sgn(r.pov)} over their round<br>Avg ${sgn(r.surplus, 1)} rounds of discount vs ADP<br>Best: ${esc(r.best.player)} ${r.best.year}` })), { diverging: true, sdec: 0 })}
+        <p class="note">A keeper's round expectation is the average value of players with an ADP at that slot. Keeping a stud in round 10 can be worth hundreds of points. ${CUR} keepers are through week ${S ? S.lastFinalWeek : "—"}.</p></div>
+      <div class="card"><div class="card-head"><h2>Every keeper</h2><p>From the Keeper Eligibility sheet</p></div>
+        <div class="table-wrap" style="max-height:520px">${table([
+          { key: "year", label: "Year", align: "c" },
+          { key: "mgr", label: "Manager", fmt: k => mlink(k.mgr) },
+          { key: "player", label: "Player", fmt: k => `${esc(k.player)} <span class="badge">${esc(k.pos)}</span>` },
+          { key: "round", label: "Cost", fmt: k => "R" + k.round, align: "r", num: true, ascFirst: true },
+          { key: "adpRound", label: "ADP rd", fmt: k => k.adpRound ? "R" + k.adpRound : "undrafted", align: "r", num: true, ascFirst: true, title: "Round the market drafted him in that year" },
+          { key: "surplus", label: "Rounds saved", fmt: k => sgn(k.surplus), align: "r", num: true },
+          { key: "pts", label: "Pts", fmt: k => f1(k.pts), align: "r", num: true },
+          { key: "pov", label: "vs round", fmt: k => sgn(k.pov), align: "r", num: true },
+        ], K.list, { sort: "pov" })}</div>
+        <p class="note">2023 and earlier keeper picks weren't recorded in the sheet.</p></div>
+    </div>`;
+  }
+
+  function titlesSection() {
+    const T = X.titles; if (!T) return "";
+    const s = T.summary;
+    return `<div class="card section"><div class="card-head"><h2>Where titles come from</h2><p>How each 2015–${LAST} champion was built</p></div>
+      <div class="grid g4">
+        <div class="tile"><div class="label">Top-3 in points</div><div class="value num">${s.top3pf}/${s.n}</div><div class="detail">${s.pf1} champion${s.pf1 === 1 ? "" : "s"} also led the league in scoring</div></div>
+        <div class="tile"><div class="label">Had a bye</div><div class="value num">${s.top2seed}/${s.n}</div><div class="detail">The other ${s.seed3to6} won from seeds 3–6 · avg seed ${f1(s.avgSeed)}</div></div>
+        <div class="tile"><div class="label">Round-1 pick beat ADP</div><div class="value num">${s.r1Good}/${s.r1Known}</div><div class="detail">A good first pick helps, but isn't required</div></div>
+        <div class="tile"><div class="label">Lucky schedule</div><div class="value num">${s.luckPos}/${s.luckKnown}</div><div class="detail">Champions with more wins than all-play expected (${WEEKLY_YEARS[0]}+)</div></div>
+      </div>
+      ${table([
+        { key: "year", label: "Year", fmt: t => `<a href="#/seasons/${t.year}">${t.year}</a>` },
+        { key: "mgr", label: "Champion", fmt: t => mlink(t.mgr) + (t.shared ? ' <span class="sub">(shared)</span>' : "") },
+        { key: "seed", label: "Seed", align: "r", num: true, ascFirst: true },
+        { key: "w", label: "Record", fmt: t => rec(t.w, t.l), align: "r", num: true },
+        { key: "pfRank", label: "PF rank", fmt: t => ord(t.pfRank), align: "r", ascFirst: true },
+        { key: "movesRank", label: "Moves rank", fmt: t => ord(t.movesRank), align: "r", ascFirst: true, title: "1st = most adds/drops that season" },
+        { key: "r1", label: "Round-1 pick", fmt: t => t.r1 ? `${esc(t.r1.player)} ${gradePill(t.r1.grade)}` : "—", sortVal: t => t.r1 && t.r1.pov },
+        { key: "luck", label: "Luck", fmt: t => t.luck == null ? "—" : signed(t.luck, 1), align: "r", num: true, title: "Wins minus all-play expected wins" },
+      ], T.list, { sort: "year" })}
+      <p class="note">Before ${CUR} only the first round of each draft and season totals survive, so there's no record of which waiver adds or trades won a title. Scoring is the most common thread: ${s.top3pf} of ${s.n} champions were a top-3 offense. An average moves rank of ${f1(s.avgMovesRank)} (out of 10–12 teams) suggests champions are about as active as everyone else.</p></div>`;
+  }
+
+  function closeSection() {
+    const C = X.close; if (!C) return "";
+    const rows = Object.entries(C.byMgr).map(([m, v]) => ({ mgr: m, ...v, cp: v.cw + v.cl ? v.cw / (v.cw + v.cl) : null })).filter(r => r.cw + r.cl > 0);
+    return `<div class="grid g2 section">
+      <div class="card"><div class="card-head"><h2>Close-game record</h2><p>Games decided by under ${C.threshold} points</p></div>
+        ${hbars(rows.slice().sort((a, b) => b.cp - a.cp).map(r => ({ label: r.mgr, value: +((r.cp - .5) * 100).toFixed(1), tip: `<b>${esc(r.mgr)}</b><br>Close games ${r.cw}-${r.cl}<br>Blowouts (${C.blowout}+) ${r.bw}-${r.bl}` })), { diverging: true, sdec: 0 })}
+        ${table([
+          { key: "mgr", label: "Manager", fmt: r => mlink(r.mgr) },
+          { key: "cp", label: "Close W-L", fmt: r => `${r.cw}-${r.cl}`, align: "r", num: true },
+          { key: "bw", label: "Blowout W-L", fmt: r => `${r.bw}-${r.bl}`, align: "r", num: true, sortVal: r => r.bw - r.bl },
+          { key: "n", label: "Games", align: "r", num: true },
+        ], rows, { sort: "cp" })}
+        <p class="note">Covers ${CUR} regular-season games (Sleeper) and every championship-bracket game since 2015, the games with opponent scores on record. Bars show close-game win % minus 50. Close games are mostly coin flips, so expect these to even out.</p></div>
+      <div class="card"><div class="card-head"><h2>Nail-biters</h2><p>Closest results on record</p></div>
+        ${table([
+          { key: "year", label: "Year", fmt: g => `${g.year}${g.po ? ` <span class="sub">${esc(g.round || "")}</span>` : ` <span class="sub">wk ${g.week}</span>`}` },
+          { key: "g", label: "Game", fmt: g => { const aw = g.ap > g.bp; return `<b>${esc(aw ? g.a : g.b)}</b> ${f2(Math.max(g.ap, g.bp))}–${f2(Math.min(g.ap, g.bp))} ${esc(aw ? g.b : g.a)}`; }, noSort: true },
+          { key: "m", label: "Margin", fmt: g => f2(Math.abs(g.ap - g.bp)), sortVal: g => Math.abs(g.ap - g.bp), align: "r", num: true, ascFirst: true },
+        ], C.closest, { sort: "m", asc: true })}</div>
+    </div>`;
+  }
+
+  function regressionSection() {
+    const R = X.regression; if (!R) return "";
+    const pts = R.pairs.map(p => ({ x: p.luck * 100, y: p.dWp * 100, label: Math.abs(p.luck) >= .15 || Math.abs(p.dWp) >= .35 ? `${p.mgr} '${String(p.y).slice(2)}` : "", tip: `<b>${esc(p.mgr)} ${p.y} → ${p.y + 1}</b><br>Win % ${pct(p.wp)} → ${pct(p.wpNext)}<br>Luck ${signed(p.luck * 100, 1)} pts of win % vs. points-based expectation` }));
+    return `<div class="card section"><div class="card-head"><h2>Regression to the mean</h2><p>What carries over from one season to the next? ${R.n} manager-seasons, 2015–${LAST}</p></div>
+      <div class="grid g2">
+        <div>
+          <div class="grid g3">
+            <div class="tile"><div class="label">Win % → next year</div><div class="value num">r = ${f2(R.rWp)}</div><div class="detail">Barely sticks</div></div>
+            <div class="tile"><div class="label">Points → next year</div><div class="value num">r = ${f2(R.rPf)}</div><div class="detail">Rosters reset every year</div></div>
+            <div class="tile"><div class="label">Luck → change</div><div class="value num">r = ${f2(R.rLuck)}</div><div class="detail">Lucky teams fall back</div></div>
+          </div>
+          <p>Teams that won 10+ points of win % more than their points deserved (${R.nLucky} of them) changed by <b>${signed(R.luckyNext * 100, 1)}</b> points of win % the next season. The ${R.nUnlucky} unluckiest changed by <b>${signed(R.unluckyNext * 100, 1)}</b>.</p>
+          <p class="note">Luck here = actual win % minus the win % expected from points for and against (a Pythagorean formula with exponent ${R.k}, fitted to league history). r is the correlation (−1 to 1). With 10–12 teams and a yearly redraft, very little of one season predicts the next, so a big season is mostly worth enjoying while it lasts.</p>
+        </div>
+        <div>${scatter(pts, { xLabel: "Luck this season (win % pts)", yLabel: "Change in win % next season", xFmt: v => v.toFixed(0), yFmt: v => v.toFixed(0), refX: 0, refY: 0, trend: true,
+          quads: ["Unlucky, then improved", "Lucky, kept rising", "Unlucky, got worse", "Lucky, then fell back"] })}</div>
+      </div></div>`;
+  }
+
+  function clutchSection() {
+    const C = X.clutch; if (!C || !C.length) return "";
+    return `<div class="card section"><div class="card-head"><h2>Playoff clutch</h2><p>Playoff scoring vs. your own regular-season average, 2015–${LAST}</p></div>
+      <div class="grid g2">
+        <div>${hbars(C.map(c => ({ label: c.mgr, value: c.index, tip: `<b>${esc(c.mgr)}</b><br>${c.n} playoff games · ${c.w}-${c.l}<br>${signed(c.index, 1)}% vs. own regular-season average (${signed(c.avgDiff, 1)} pts/game)<br>Best: ${c.best.year} ${esc(c.best.round)} ${f2(c.best.pts)}<br>Worst: ${c.worst.year} ${esc(c.worst.round)} ${f2(c.worst.pts)}` })), { diverging: true, sdec: 1 })}</div>
+        <div>${table([
+          { key: "mgr", label: "Manager", fmt: c => mlink(c.mgr) },
+          { key: "index", label: "Clutch %", fmt: c => signed(c.index, 1) + "%", align: "r", num: true },
+          { key: "avgDiff", label: "Pts/game vs avg", fmt: c => signed(c.avgDiff, 1), align: "r", num: true },
+          { key: "w", label: "Playoff W-L", fmt: c => `${c.w}-${c.l}`, align: "r", num: true },
+          { key: "n", label: "Games", align: "r", num: true },
+        ], C, { sort: "index" })}</div>
+      </div>
+      <p class="note">Each championship-bracket game (including 3rd and 5th place games) is compared with that manager's regular-season points per game that year. Samples are small, so treat a few points either way as noise.</p></div>`;
+  }
+
+  function schedSwapSection() {
+    const SW = X.schedSwap; if (!SW) return "";
+    const o = SW.order;
+    const best = o.map(a => { const r = o.map(b => ({ b, rec: SW.grid[`${a}|${b}`] })); const act = SW.grid[`${a}|${a}`]; return { a, act, best: r.reduce((x, y) => y.rec[0] > x.rec[0] ? y : x), worst: r.reduce((x, y) => y.rec[0] < x.rec[0] ? y : x) }; });
+    return `<div class="card section"><div class="card-head"><h2>Schedule swap</h2><p>Each row's record if they had played the column manager's schedule · weeks 1–${SW.weeks}</p></div>
+      <div class="table-wrap"><table class="heat"><thead><tr><th class="rowh">Team ↓ / schedule →</th>${o.map(b => `<th class="c">${esc(b)}</th>`).join("")}</tr></thead><tbody>
+      ${o.map(a => { const act = SW.grid[`${a}|${a}`]; return `<tr><th class="rowh">${mlink(a)}</th>${o.map(b => { const [w, l, t] = SW.grid[`${a}|${b}`]; const d = w - act[0]; const c = divColor(.5 + d / 10); return `<td class="cell ${a === b ? "self" : ""}" style="${a === b ? "" : `background:${c.bg};color:${c.fg}`}" data-tip="<b>${esc(a)}</b> with ${esc(b)}'s schedule<br>${rec(w, l, t)} (actual ${rec(act[0], act[1], act[2])})">${rec(w, l, t)}</td>`; }).join("")}</tr>`; }).join("")}
+      </tbody></table></div>
+      <div class="legend"><span><i style="background:var(--neg)"></i>Worse than actual</span><span><i style="background:var(--mid);border:1px solid var(--border)"></i>Same</span><span><i style="background:var(--pos)"></i>Better than actual</span></div>
+      <div class="callouts">${best.slice().sort((x, y) => (y.best.rec[0] - y.act[0]) - (x.best.rec[0] - x.act[0])).slice(0, 3).map(r => `<div class="callout"><b>${mlink(r.a)}</b> (${rec(r.act[0], r.act[1])}) would be ${rec(r.best.rec[0], r.best.rec[1])} with ${esc(r.best.b)}'s schedule</div>`).join("")}</div>
+      <p class="note">The diagonal is each team's actual record. When the swapped schedule had you playing yourself, that week is skipped (it was really a game against the schedule's owner), so a few records cover one fewer game.</p></div>`;
+  }
+
+  function movesSection() {
+    const WV = X.waivers, TR = X.trades; if (!WV) return "";
+    const bm = Object.entries(WV.byMgr).map(([m, v]) => ({ mgr: m, ...v })).sort((a, b) => b.pts - a.pts);
+    return `<div class="grid g2 section">
+      <div class="card"><div class="card-head"><h2>Waiver-wire hits</h2><p>Points the pickup scored in your starting lineup after you added him</p></div>
+        ${table([
+          { key: "player", label: "Player", fmt: a => `${esc(a.player)} <span class="badge">${esc(a.pos || "")}</span>` },
+          { key: "mgr", label: "Added by", fmt: a => mlink(a.mgr) },
+          { key: "week", label: "Wk", align: "r", num: true, ascFirst: true },
+          { key: "starts", label: "Starts", align: "r", num: true },
+          { key: "started", label: "Pts started", fmt: a => f1(a.started), align: "r", num: true },
+        ], WV.top, { sort: "started" })}</div>
+      <div class="card"><div class="card-head"><h2>Waiver points by manager</h2><p>Started points from all pickups · through week ${WV.through}</p></div>
+        ${hbars(bm.map(r => ({ label: r.mgr, value: r.pts, tip: `<b>${esc(r.mgr)}</b><br>${r.adds} pickups · ${f1(r.pts)} pts started<br>${r.hits} pickup${r.hits === 1 ? "" : "s"} with ${WV.hit}+ started pts` })), { fmt: f0 })}
+        ${TR && TR.length ? `<h3 style="margin-top:1rem">Trade winners</h3>${TR.map(t => { const s = t.sides.slice().sort((a, b) => b.pts - a.pts); return `<div class="callout"><b>Week ${t.week}:</b> ${s.map(x => `${mlink(x.mgr)} got ${x.got.map(g => `${esc(g.player)} (${f0(g.pts)})`).join(", ")} = <b>${f1(x.pts)}</b> started pts`).join(" · ")}${s[0].pts > s[1].pts ? ` → <b>${esc(s[0].mgr)}</b> leads by ${f1(s[0].pts - s[1].pts)}` : ""}</div>`; }).join("")}
+          <p class="note">Trade value = points the incoming players scored in the receiving team's starting lineup from the trade week on. It ignores what a player did for depth or on bye weeks.</p>` : ""}</div>
+    </div>`;
+  }
+
+  function weeklyBoardSection() {
+    const WB = X.weekly; if (!WB) return "";
+    const rows = Object.entries(WB.byMgr).map(([m, v]) => ({ mgr: m, ...v, ab: v.above / v.weeks })).filter(r => r.weeks >= 14);
+    return `<div class="grid g2 section">
+      <div class="card"><div class="card-head"><h2>Weekly high and low scores</h2><p>${WB.years[0]}–${WB.years[WB.years.length - 1]}, regular season</p></div>
+        ${table([
+          { key: "mgr", label: "Manager", fmt: r => mlink(r.mgr) },
+          { key: "high", label: "Top score", align: "r", num: true, title: "Weeks with the league's highest score" },
+          { key: "low", label: "Low score", align: "r", num: true, title: "Weeks with the league's lowest score" },
+          { key: "ab", label: "Above median", fmt: r => pct(r.ab), align: "r", num: true },
+          { key: "weeks", label: "Weeks", align: "r", num: true },
+        ], rows, { sort: "high" })}</div>
+      <div class="card"><div class="card-head"><h2>Wrong-side results</h2><p>Same span</p></div>
+        <h3>Most points in a loss</h3>${table([{ key: "mgr", label: "Manager", fmt: w => mlink(w.mgr) }, { key: "year", label: "Year" }, { key: "week", label: "Wk", align: "r" }, { key: "pts", label: "Pts", fmt: w => f2(w.pts), align: "r", num: true }], WB.highLoss.slice(0, 5), { sort: "pts" })}
+        <h3 style="margin-top:1rem">Fewest points in a win</h3>${table([{ key: "mgr", label: "Manager", fmt: w => mlink(w.mgr) }, { key: "year", label: "Year" }, { key: "week", label: "Wk", align: "r" }, { key: "pts", label: "Pts", fmt: w => f2(w.pts), align: "r", num: true }], WB.lowWin.slice(0, 5), { sort: "pts", asc: true })}</div>
+    </div>`;
+  }
+
+  function rivalrySection() {
+    const RV = X.rivalries; if (!RV) return "";
+    const card = p => { const lead = p.w > p.l ? p.a : p.w < p.l ? p.b : null; const hi = Math.max(p.w, p.l), lo = Math.min(p.w, p.l);
+      return `<div class="rival"><div class="names">${mlink(p.a)} <span class="sub">vs</span> ${mlink(p.b)}</div><div class="score num">${lead ? `${esc(lead)} leads ${hi}-${lo}` : `Tied ${p.w}-${p.l}`}</div><div class="sub">${p.n} regular-season games${p.pw + p.pl ? ` · playoffs ${esc(p.a)} ${p.pw}-${p.pl}` : ""}</div></div>`; };
+    const grp = (t, sub, list) => `<div class="card"><div class="card-head"><h2>${t}</h2><p>${sub}</p></div><div class="rivals">${list.map(card).join("")}</div></div>`;
+    return `<div class="grid g2 section">
+      ${grp("Most-played rivalries", "Most regular-season meetings", RV.mostPlayed)}
+      ${grp("Most lopsided", "8+ meetings, furthest from even", RV.lopsided)}
+      ${grp("Dead even", "8+ meetings, closest to .500", RV.even)}
+      ${grp("Playoff rivalries", "Most championship-bracket meetings", RV.playoff)}
+    </div>`;
+  }
+
+  function mgrExtras(k) {
+    const lg = X.legacy && X.legacy.rows.find(r => r.mgr === k);
+    const c1 = X.r1 && X.r1.career.find(c => c.mgr === k);
+    const cl = X.clutch && X.clutch.find(c => c.mgr === k);
+    const cg = X.close && X.close.byMgr[k];
+    const picks = X.r1 ? X.r1.picks.filter(p => p.mgr === k).sort((a, b) => b.year - a.year) : [];
+    const mix = (X.tendencies && X.tendencies.r1Mix[k]) || {};
+    const lgMix = {}; (X.r1 ? X.r1.picks : []).forEach(p => lgMix[p.pos] = (lgMix[p.pos] || 0) + 1);
+    const nLg = Object.values(lgMix).reduce((a, b) => a + b, 0), nMe = Object.values(mix).reduce((a, b) => a + b, 0);
+    const full = X.tendencies && X.tendencies.full2026[k];
+    const first = X.tendencies && X.tendencies.firstPos2026[k];
+    const kp = X.keepers ? X.keepers.list.filter(x => x.mgr === k) : [];
+    const wb = X.weekly && X.weekly.byMgr[k];
+    const n = X.legacy ? X.legacy.rows.length : 0;
+    return `<div class="grid g4 section">
+      ${lg ? `<div class="card tile"><div class="label">Legacy score</div><div class="value num">${f0(lg.total)}</div><div class="detail">#${lg.totalRank} of ${n} all-time · ${f1(lg.avg)} per season (#${lg.avgRank})</div></div>` : ""}
+      ${c1 ? `<div class="card tile"><div class="label">First-round drafting</div><div class="value">${gradePill(c1.grade)}</div><div class="detail">${sgn(c1.avg, 1)} pts vs ADP per pick · ${c1.hits} hits, ${c1.busts} busts</div></div>` : ""}
+      ${cl ? `<div class="card tile"><div class="label">Playoff clutch</div><div class="value num">${signed(cl.index, 1)}%</div><div class="detail">vs. own regular-season scoring · ${cl.n} games</div></div>` : ""}
+      ${cg ? `<div class="card tile"><div class="label">Close games</div><div class="value num">${cg.cw}-${cg.cl}</div><div class="detail">Decided by &lt;${X.close.threshold} pts${wb ? ` · ${wb.high} weekly high scores, ${wb.low} lows (${X.weekly.years[0]}+)` : ""}</div></div>` : ""}
+    </div>
+    <div class="grid g2 section">
+      ${lg ? `<div class="card"><div class="card-head"><h2>Legacy by season</h2><p>Points earned each year · <a href="#/managers">how it's scored</a></p></div>
+        ${stackbars(lg.seasons.slice().reverse().map(s => ({ label: String(s.year) + (s.inProgress ? "*" : ""), value: s.score, parts: s, tip: `<b>${s.year}${s.inProgress ? " (in progress)" : ""}</b> · ${f1(s.score)}<br>${LEG_KEYS.map(([kk, nn]) => `${nn}: ${f1(s[kk] || 0)}`).join("<br>")}${s.last ? `<br>Last place: ${f1(s.last)}` : ""}` })), LEG_KEYS)}${legLegend()}</div>` : ""}
+      <div class="card"><div class="card-head"><h2>Draft tendencies</h2><p>First-round positions, 2015–${CUR}</p></div>
+        <div class="pill-row">${POS.filter(p => mix[p] || lgMix[p]).map(p => `<span class="badge" style="border-left:4px solid ${posVar(p)}">${p}: ${mix[p] || 0} <span class="sub">(${pct((mix[p] || 0) / (nMe || 1))} vs league ${pct((lgMix[p] || 0) / (nLg || 1))})</span></span>`).join("")}</div>
+        ${first ? `<p><b>${CUR} draft:</b> first ${POS.filter(p => first[p]).sort((a, b) => first[a] - first[b]).map(p => `${p} in round ${first[p]}`).join(", ")}. ${POS.filter(p => full[p]).map(p => `${full[p].length} ${p}`).join(" · ")}.</p>` : ""}
+        ${table([
+          { key: "year", label: "Year", align: "c" },
+          { key: "pick", label: "Pick", align: "c", num: true },
+          { key: "player", label: "Player", fmt: p => `${esc(p.player)} <span class="badge">${esc(p.pos)}</span>` },
+          { key: "posRank", label: "Finish", fmt: posRk, align: "r", ascFirst: true },
+          { key: "pov", label: "vs ADP", fmt: p => sgn(p.pov), align: "r", num: true },
+          { key: "grade", label: "Grade", fmt: p => gradePill(p.grade), align: "c", sortVal: p => p.pov },
+        ], picks, { sort: "year" })}
+        ${kp.length ? `<h3 style="margin-top:1rem">Keepers</h3><div class="pill-row">${kp.map(x => `<span class="badge">${x.year}: ${esc(x.player)} (R${x.round}) ${sgn(x.pov)}</span>`).join("")}</div>` : ""}
+        <p class="note">Grades and "vs ADP" are explained on the <a href="#/retro">Draft Retro</a> page.</p></div>
+    </div>`;
   }
 
   // ---------- router ----------
