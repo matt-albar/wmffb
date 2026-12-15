@@ -321,3 +321,7 @@ for m in sorted(managers, key=lambda x: -(x["titles"] + x["pre2015Titles"])):
     print(f'{m["key"]:8} titles {m["titles"]}+{m["pre2015Titles"]}  {m["w"]}-{m["l"]}-{m["t"]}  pw-pl {m["pw"]}-{m["pl"]}  finals {m["finals"]}')
 for y, w in weekly.items():
     print(y, sorted(((t["luck"], m) for m, t in w["teams"].items()))[:2], sorted(((t["luck"], m) for m, t in w["teams"].items()))[-2:])
+
+# Version the asset links so browsers pick up the new files right away.
+import stamp_assets  # noqa: E402
+stamp_assets.stamp()

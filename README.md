@@ -70,3 +70,7 @@ Then open http://localhost:8766.
 - Close games and schedule swap need weekly opponents, which only exist for 2026 (Sleeper) and playoff games.
 - Keepers before 2024 weren't marked in the Keeper Eligibility sheet.
 - Matt 2022 week 2: the sheet repeats week 1's 131.82. NFL.com confirms week 1, so week 2 is set to 142.12, the value that makes the season total match NFL.com.
+
+## Caching
+
+GitHub Pages lets browsers cache files for 10 minutes. `scripts/stamp_assets.py` adds a content hash to the CSS, data and JS links in `docs/index.html` so a normal reload picks up a new deploy. `build_data.py` runs it automatically; after editing `app.js` or `style.css` by hand, run `python scripts/stamp_assets.py` before committing.
