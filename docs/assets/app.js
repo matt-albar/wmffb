@@ -151,7 +151,7 @@
     return `<div class="chart">${s}</svg></div>`;
   }
   /** Scatter with direct labels on every point (≤ 12 points). */
-  function scatter(points, { width = halfW(), height = 340, xLabel = "", yLabel = "", xFmt = f0, yFmt = f0, invertY = false, refX = null, refY = null } = {}) {
+  function scatter(points, { width = halfW(), height = 340, xLabel = "", yLabel = "", xFmt = f0, yFmt = f0, invertY = false, refX = null, refY = null, trend = false } = {}) {
     const m = { l: 46, r: 20, t: 16, b: 40 };
     const xs = points.map(p => p.x), ys = points.map(p => p.y);
     const pad = (a, b) => [(a - (b - a) * 0.08), (b + (b - a) * 0.08)];
@@ -163,12 +163,28 @@
     niceTicks(x0, x1, 6).forEach(t => { s += `<text x="${X(t)}" y="${height - m.b + 16}" text-anchor="middle">${xFmt(t)}</text>`; });
     if (refX != null) s += `<line class="zero" stroke-dasharray="3 3" x1="${X(refX)}" x2="${X(refX)}" y1="${m.t}" y2="${height - m.b}"/>`;
     if (refY != null) s += `<line class="zero" stroke-dasharray="3 3" x1="${m.l}" x2="${width - m.r}" y1="${Y(refY)}" y2="${Y(refY)}"/>`;
+    if (trend && points.length > 2) {  // least-squares line across the visible x-range
+      const n = points.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
+      const b = points.reduce((a, p) => a + (p.x - mx) * (p.y - my), 0) / (points.reduce((a, p) => a + (p.x - mx) ** 2, 0) || 1);
+      const xa = Math.min(...xs), xb = Math.max(...xs);
+      s += `<line class="trend" x1="${X(xa)}" y1="${Y(my + b * (xa - mx))}" x2="${X(xb)}" y2="${Y(my + b * (xb - mx))}"/>`;
+    }
     s += `<text x="${(m.l + width - m.r) / 2}" y="${height - 4}" text-anchor="middle">${esc(xLabel)}</text>`;
     s += `<text x="12" y="${(m.t + height - m.b) / 2}" text-anchor="middle" transform="rotate(-90 12 ${(m.t + height - m.b) / 2})">${esc(yLabel)}</text>`;
+    const placed = [];  // label boxes already drawn: try right, left, above, below to avoid collisions
+    const fits = b => b.x0 >= 0 && b.x1 <= width && !placed.some(q => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0)
+      && !points.some(o => { const ox = X(o.x), oy = Y(o.y); return ox > b.x0 - 4 && ox < b.x1 + 4 && oy > b.y0 - 4 && oy < b.y1 + 4; });
     points.forEach(p => {
       const cx = X(p.x), cy = Y(p.y);
       s += `<circle cx="${cx}" cy="${cy}" r="5" fill="${p.color || "var(--series-1)"}" stroke="var(--surface-1)" stroke-width="2"/>`;
-      if (p.label) s += `<text class="lbl" x="${cx + 8}" y="${cy + 4}">${esc(p.label)}</text>`;
+      if (p.label) {
+        const w = p.label.length * 6.6 + 2;
+        const opts = [[cx + 8, cy + 4, "start"], [cx - 8, cy + 4, "end"], [cx, cy - 10, "middle"], [cx, cy + 17, "middle"]];
+        const box = ([x, y, a]) => { const x0 = a === "start" ? x : a === "end" ? x - w : x - w / 2; return { x0, x1: x0 + w, y0: y - 10, y1: y + 2 }; };
+        const pick = opts.find(o => fits(box(o))) || opts[0];
+        placed.push(box(pick));
+        s += `<text class="lbl" x="${pick[0]}" y="${pick[1]}" text-anchor="${pick[2]}">${esc(p.label)}</text>`;
+      }
       s += `<circle class="hit" cx="${cx}" cy="${cy}" r="12" data-tip="${esc(p.tip || p.label)}"/>`;
     });
     return `<div class="chart">${s}</svg></div>`;
@@ -176,19 +192,20 @@
   // diverging color for win% (0..1) around .5, gray midpoint
   function divColor(p) {
     const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
-    const mid = dark ? [56, 56, 56] : [239, 239, 239];
-    const pos = dark ? [27, 100, 190] : [37, 125, 224], neg = dark ? [200, 60, 61] : [236, 70, 71];
+    const mid = dark ? [42, 50, 60] : [238, 241, 245];
+    const pos = [42, 157, 143], neg = [231, 111, 81];  // teal / sienna, same as --pos / --neg
     const t = Math.min(1, Math.abs(p - 0.5) * 2.4);
     const end = p >= 0.5 ? pos : neg;
     const c = mid.map((v, i) => Math.round(v + (end[i] - v) * t));
     const lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]);
-    return { bg: `rgb(${c.join(",")})`, fg: lum < 140 ? "#fff" : (dark ? "#efefef" : "#191919") };
+    return { bg: `rgb(${c.join(",")})`, fg: lum < 140 ? "#fff" : (dark ? "#e8ecf1" : "#14181d") };
   }
   function seqColor(v, lo, hi) {
-    const steps = ["#cce3fd", "#b6d5f8", "#9dc8f7", "#84b9f3", "#6aabf1", "#519ced", "#338ced", "#257de0", "#2370cd", "#1b64be", "#1757ac", "#0f4a96", "#0e3d7e"];
+    // single-hue teal ramp, light -> dark (lightness strictly decreasing)
+    const steps = ["#e0f2ef", "#c7e8e3", "#addcd6", "#93d0c8", "#79c3ba", "#5fb6ab", "#45a99d", "#2a9d8f", "#238b7f", "#1d7a70", "#176860", "#115750", "#0c4640"];
     const t = Math.max(0, Math.min(1, (v - lo) / (hi - lo || 1)));
-    const c = steps[Math.round(t * (steps.length - 1))];
-    return { bg: c, fg: t > 0.5 ? "#fff" : "#191919" };
+    const i = Math.round(t * (steps.length - 1));
+    return { bg: steps[i], fg: i >= 8 ? "#fff" : "#14181d" };
   }
 
   // ---------- derived data ----------
@@ -595,7 +612,8 @@
       <div class="card"><div class="card-head"><h2>Does draft slot matter?</h2><p>Average final place by first-round pick, 2015–${LAST}</p></div>
         ${hbars(slotAvg.map(s => ({ label: "Pick " + s.p, value: +s.avg.toFixed(2), tip: `<b>Pick ${s.p}</b><br>Avg finish ${f2(s.avg)} over ${s.n} seasons<br>${s.titles} title${s.titles === 1 ? "" : "s"}` })), { fmt: f1 })}
         <p class="note">Shorter bar = better average finish. Picks 11–12 exist only since 2021, so they have fewer seasons.</p></div>
-    </div>`;
+    </div>
+    ${txnSection()}`;
   }
 
   // ---------- current season (Sleeper) ----------
@@ -725,6 +743,50 @@
           { key: "lost", label: "Value lost", fmt: h => f1(h.lost), align: "r", num: true },
         ], I.hits.filter(h => h.lost > 0).slice(0, 12), { sort: "lost" })}
         <p class="note"><b>K</b> = keeper. Sleeper doesn't separate injuries from other absences, so a rare healthy scratch counts too; suspended players are left out.</p></div>
+    </div>`;
+  }
+
+  function txnSection() {
+    const T = L.transactions; if (!T) return "";
+    const P = T.pooled, tr = T.tiers;
+    const hl = sessionStorage.getItem("txnMgr") || "";
+    setTimeout(() => { const el = document.getElementById("txnSel"); el && el.addEventListener("change", () => { sessionStorage.setItem("txnMgr", el.value); const y = scrollY; route(); scrollTo(0, y); }); });
+    const rTxt = st => `r = ${st.r.toFixed(2)} (95% CI ${st.ci[0].toFixed(2)} to ${st.ci[1].toFixed(2)}) · p ${st.p < 0.001 ? "< .001" : "= " + st.p.toFixed(3).replace(/^0/, "")} · n = ${st.n}`;
+    const pts = T.rows.map(x => ({ x: x.zMoves, y: x.zWp, color: !hl || x.mgr === hl ? "var(--series-1)" : "var(--muted-mark)", label: hl && x.mgr === hl ? String(x.y) : "",
+      tip: `<b>${esc(x.mgr)}</b> · ${x.y}${x.src !== "NFL.com" ? " (in progress)" : ""}<br>${x.moves} moves · ${x.trades} trade${x.trades === 1 ? "" : "s"}<br>${rec(x.w, x.l, x.t)} (${pct(x.wp)}) · ${f1(x.pf)} PF${x.playoff ? "<br>Made playoffs" : ""}` }));
+    pts.sort((a, b) => (a.color === "var(--series-1)") - (b.color === "var(--series-1)"));
+    const mgrs = [...new Set(T.rows.map(x => x.mgr))].sort();
+    const posSeasons = T.perSeason.filter(s => s.rWins > 0).length;
+    return `<div class="section"><div class="page-head" style="margin-bottom:.75rem"><div><h2 style="font-size:1.6rem">Transactions vs. winning</h2><p>Do managers who work the waiver wire win more? Every team-season from 2015 to ${CUR}: NFL.com season move totals through ${LAST}, Sleeper waiver and free-agent adds for ${CUR} (season still in progress).</p></div></div>
+    <div class="grid g4">
+      <div class="card tile"><div class="label">Moves vs. win %</div><div class="value num">r = ${P.wins.r.toFixed(2)}</div><div class="detail">${rTxt(P.wins).split(" · ").slice(0, 2).join(" · ")}</div></div>
+      <div class="card tile"><div class="label">Moves vs. points for</div><div class="value num">r = ${P.pf.r.toFixed(2)}</div><div class="detail">${rTxt(P.pf).split(" · ").slice(0, 2).join(" · ")}</div></div>
+      <div class="card tile"><div class="label">Playoff rate, most vs. fewest moves</div><div class="value num">${pct(tr.High.playoff).replace(".0", "")} vs ${pct(tr.Low.playoff).replace(".0", "")}</div><div class="detail">Top vs. bottom third of each season, 2015–${LAST}</div></div>
+      <div class="card tile"><div class="label">Trades vs. win %</div><div class="value num">r = ${P.tradesWins.r.toFixed(2)}</div><div class="detail">${P.tradesWins.ci[0] < 0 ? "Not distinguishable from zero" : "Positive"} · p ${P.tradesWins.p.toFixed(2).replace(/^0/, "")}</div></div>
+    </div>
+    <div class="grid g32 section">
+      <div class="card"><div class="card-head"><h2>Every team-season</h2><div class="controls"><label class="sub" for="txnSel">Highlight</label><select id="txnSel"><option value="">Nobody</option>${mgrs.map(m => `<option ${m === hl ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
+        ${scatter(pts, { width: (document.documentElement.clientWidth <= 900 ? fullW() : (mainW() - 16) * 0.6 - 38), xLabel: "Moves vs. that season's average (std. devs)", yLabel: "Win % vs. average (std. devs)", xFmt: v => (v > 0 ? "+" : "") + v.toFixed(0), yFmt: v => (v > 0 ? "+" : "") + v.toFixed(0), refX: 0, refY: 0, trend: true })}
+        <p class="note">Each dot is one manager's season, standardized within that season so NFL.com and Sleeper counts compare fairly. The line is the least-squares fit. ${rTxt(P.wins)}.</p></div>
+      <div class="card"><div class="card-head"><h2>By move volume</h2><p>Teams split into thirds within each season</p></div>
+        ${table([
+          { key: "k", label: "Third", fmt: x => `${esc(x.k)}<br><span class="sub">avg ${f1(x.moves)} moves</span>`, noSort: true },
+          { key: "wp", label: "Win %", fmt: x => pct(x.wp), align: "r", num: true, noSort: true },
+          { key: "playoff", label: "Playoffs", fmt: x => pct(x.playoff), align: "r", num: true, noSort: true },
+        ], ["High", "Middle", "Low"].map(k => ({ k: k === "High" ? "Most moves" : k === "Low" ? "Fewest moves" : "Middle", ...tr[k] })))}
+        ${hbars(["High", "Middle", "Low"].map(k => ({ label: k === "High" ? "Most" : k === "Low" ? "Fewest" : "Middle", value: +(tr[k].playoff * 100).toFixed(1), tip: `<b>${k === "High" ? "Most" : k === "Low" ? "Fewest" : "Middle"} moves</b><br>${tr[k].n} team-seasons · avg ${f1(tr[k].moves)} moves<br>${pct(tr[k].playoff)} made the playoffs` })), { width: (document.documentElement.clientWidth <= 900 ? fullW() : (mainW() - 16) * 0.4 - 38), fmt: v => v.toFixed(0) + "%", min: 0 })}
+        <p class="note">Playoff rate by third, 2015–${LAST} (NFL.com seasons only, since ${CUR} isn't finished).</p></div>
+    </div>
+    <div class="grid g2 section">
+      <div class="card"><div class="card-head"><h2>Season by season</h2><p>Correlation of moves with win %, within each season</p></div>
+        ${hbars(T.perSeason.slice().reverse().map(s => ({ label: String(s.y) + (s.src !== "NFL.com" ? "*" : ""), value: s.rWins, tip: `<b>${s.y}</b>${s.src !== "NFL.com" ? " (in progress)" : ""}<br>r = ${s.rWins.toFixed(2)} with win % · ${s.rPf.toFixed(2)} with points for<br>${s.n} teams · avg ${f1(s.avgMoves)} moves` })), { diverging: true, sdec: 2 })}
+        <p class="note">Positive in ${posSeasons} of ${T.perSeason.length} seasons. With 10–12 teams a single season is noisy, which is why the pooled number is the one to trust. *In progress.</p></div>
+      <div class="card"><div class="card-head"><h2>Career: tinkerers vs. set-and-forget</h2><p>Each manager's average across seasons (4+ seasons)</p></div>
+        ${scatter(T.career.map(c => ({ x: c.zMoves, y: c.zWp, label: c.mgr, tip: `<b>${esc(c.mgr)}</b> · ${c.seasons} seasons<br>Moves ${c.zMoves > 0 ? "+" : ""}${c.zMoves.toFixed(2)} SD vs. league<br>Win % ${c.zWp > 0 ? "+" : ""}${c.zWp.toFixed(2)} SD vs. league` })), { xLabel: "Avg moves vs. league (std. devs)", yLabel: "Avg win % vs. league", xFmt: v => v.toFixed(1), yFmt: v => v.toFixed(1), refX: 0, refY: 0, trend: true })}
+        <p class="note">${rTxt(T.careerR)}. With only ${T.careerR.n} managers the range is wide, so this is suggestive, not proof.</p></div>
+    </div>
+    <div class="card section"><h2>How to read this</h2>
+      <p class="note" style="font-size:.9rem">Correlation isn't causation. More moves going with more wins fits "working the wire helps", but also "engaged managers do everything better" and "contenders keep streaming defenses while eliminated teams stop setting lineups". Moves explain about ${Math.round(P.wins.r2 * 100)}% of the spread in win % (${Math.round(P.pf.r2 * 100)}% of points for), so they help, but most of winning is elsewhere. Team-seasons from the same manager aren't fully independent, so treat the p-values as a little optimistic.</p></div>
     </div>`;
   }
 
@@ -860,10 +922,14 @@
 
   // theme toggle (persists); OS preference is the default
   const saved = localStorage.getItem("theme"); if (saved) document.documentElement.dataset.theme = saved;
-  document.getElementById("themeToggle").addEventListener("click", () => {
-    const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
-    document.documentElement.dataset.theme = dark ? "light" : "dark";
-    localStorage.setItem("theme", document.documentElement.dataset.theme); route();
+  // same "theme" key and ☾/☀ button as matt-albar.github.io, so the choice carries between the sites
+  const tbtn = document.getElementById("themeToggle");
+  const isDark = () => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  const tlabel = () => { const d = isDark(); tbtn.textContent = d ? "☀" : "☾"; tbtn.setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode"); };
+  tlabel();
+  tbtn.addEventListener("click", () => {
+    document.documentElement.dataset.theme = isDark() ? "light" : "dark";
+    localStorage.setItem("theme", document.documentElement.dataset.theme); tlabel(); route();
   });
   document.getElementById("footNote").innerHTML = `Data updated ${esc(L.league.updated)} · ${esc(L.league.format)} · ${L.notes.map(esc).join(" ")}`;
   route();

@@ -14,7 +14,7 @@ No build step and no dependencies. GitHub Pages serves the `docs/` folder as-is.
 | Managers | Career cards and a profile per manager: finish by season, rivalries (nemesis / favorite opponent), weekly-score stats, team names |
 | Head-to-Head | Regular-season and playoff win/loss heatmap, plus a lookup for any two managers |
 | Records | Sortable all-time leaderboard, single-season and single-week records, title games, playoff blowouts and nail-biters |
-| Analytics | Luck index, scoring vs. consistency, all-play standings, weekly heatmap, playoff odds and power-rank lines, career luck, draft slot vs. finish |
+| Analytics | Luck index, scoring vs. consistency, all-play standings, weekly heatmap, playoff odds and power-rank lines, career luck, draft slot vs. finish, and transactions vs. winning (season moves vs. win %, standardized within each season, 2015–present) |
 | Draft & Keepers | Full 2026 Sleeper draft board, draft grades, best values and busts by position, keepers, every first round since 2015, and round-1 position trends |
 | Draft Retro | How each manager's picks worked out vs. ADP (Sleeper's preseason half-PPR ADP): report card with curved grades, points over ADP expectation, reaches vs. steals, best and worst picks, keepers vs. ADP, and every pick by manager |
 
@@ -36,6 +36,10 @@ No build step and no dependencies. GitHub Pages serves the `docs/` folder as-is.
 4. Commit and push. GitHub Pages redeploys on its own.
 
 At season's end, re-download the NFL.com history pages, re-run `parse_nfl.py <export-folder> scripts/nfl.json`, then run `build_data.py`.
+
+## Look and feel
+
+The theme matches the personal-projects section of [matt-albar.github.io](https://matt-albar.github.io/): Fraunces headings, Inter body text, and the charcoal / Persian green / saffron / burnt sienna palette. Data colors (teal for good, sienna for bad, gray in the middle) passed the dataviz palette validator in light and dark mode. Both sites store the light/dark choice under the same `theme` key, so the setting carries between them.
 
 ## Preview locally
 

@@ -185,6 +185,77 @@ for g in pg:
     ph2h[f"{wnr}|{lsr}"][0] += 1
     ph2h[f"{lsr}|{wnr}"][1] += 1
 
+# ---------- transactions vs. winning ----------
+# Moves/adds counts differ by platform (NFL.com "moves" vs. Sleeper waiver + free-agent adds),
+# so every season is standardized on its own (z-scores within season) before pooling.
+import math
+def _z(xs):
+    m = sum(xs) / len(xs); sd = (sum((x - m) ** 2 for x in xs) / len(xs)) ** 0.5 or 1
+    return [(x - m) / sd for x in xs]
+def _r(xs, ys):
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+    sx = sum((x - mx) ** 2 for x in xs) ** .5; sy = sum((y - my) ** 2 for y in ys) ** .5
+    return sxy / (sx * sy) if sx and sy else 0.0
+def _ci(r, n):
+    if n < 4: return [None, None]
+    z = math.atanh(max(-.999, min(.999, r))); se = 1 / math.sqrt(n - 3)
+    return [round(math.tanh(z - 1.96 * se), 3), round(math.tanh(z + 1.96 * se), 3)]
+def _p(r, n):  # two-sided t-test of r, df = n - 2 (Student t density integrated with Simpson's rule)
+    df = n - 2; t = abs(r) * math.sqrt(df / max(1e-12, 1 - r * r))
+    c = math.gamma((df + 1) / 2) / (math.sqrt(df * math.pi) * math.gamma(df / 2))
+    f = lambda x: c * (1 + x * x / df) ** (-(df + 1) / 2)
+    k = 2000; h = t / k
+    area = h / 3 * (f(0) + f(t) + sum((4 if i % 2 else 2) * f(i * h) for i in range(1, k)))
+    return round(max(0.0, 1 - 2 * area), 4)
+txn_rows = []
+for y, s_ in sorted(seasons.items()):
+    for t in s_["teams"]:
+        g = t["w"] + t["l"] + t["t"]
+        txn_rows.append({"y": y, "mgr": t["mgr"], "moves": t["moves"], "trades": t["trades"],
+                         "w": t["w"], "l": t["l"], "t": t["t"], "wp": round((t["w"] + .5 * t["t"]) / g, 4),
+                         "pf": t["pf"], "playoff": t["rank"] <= 6, "src": "NFL.com"})
+if SLEEPER:
+    tc = SLEEPER["txnCounts"]
+    for st in SLEEPER["standings"]:
+        m = st["mgr"]; c = tc.get(m, {}); g = st["w"] + st["l"] + st["t"]
+        rank = sorted(SLEEPER["standings"], key=lambda x: (-x["w"], -x["pf"])).index(st) + 1
+        txn_rows.append({"y": SLEEPER["season"], "mgr": m, "moves": c.get("waiver", 0) + c.get("free_agent", 0),
+                         "trades": c.get("trade", 0), "w": st["w"], "l": st["l"], "t": st["t"],
+                         "wp": round((st["w"] + .5 * st["t"]) / g, 4) if g else 0, "pf": round(st["pf"], 2),
+                         "playoff": rank <= 6, "src": "Sleeper (in progress)"})
+by_y = defaultdict(list)
+for r_ in txn_rows: by_y[r_["y"]].append(r_)
+for y, rows in by_y.items():
+    for k, zk in (("moves", "zMoves"), ("wp", "zWp"), ("pf", "zPf"), ("trades", "zTrades")):
+        for r_, z in zip(rows, _z([x[k] for x in rows])): r_[zk] = round(z, 3)
+    srt = sorted(rows, key=lambda x: x["moves"]); n3 = len(rows) / 3
+    for i, r_ in enumerate(srt): r_["tier"] = "Low" if i < n3 else "High" if i >= len(rows) - n3 else "Middle"
+def _stat(xk, yk, rows):
+    r = _r([x[xk] for x in rows], [x[yk] for x in rows]); n = len(rows)
+    return {"r": round(r, 3), "n": n, "ci": _ci(r, n), "p": _p(r, n), "r2": round(r * r, 3)}
+per_season = [{"y": y, "n": len(rows), "src": rows[0]["src"], "rWins": round(_r([x["moves"] for x in rows], [x["wp"] for x in rows]), 3),
+               "rPf": round(_r([x["moves"] for x in rows], [x["pf"] for x in rows]), 3),
+               "avgMoves": round(sum(x["moves"] for x in rows) / len(rows), 1)} for y, rows in sorted(by_y.items())]
+tiers = {}
+for tname in ("Low", "Middle", "High"):
+    rows = [x for x in txn_rows if x["tier"] == tname and x["src"] == "NFL.com"]
+    tiers[tname] = {"n": len(rows), "wp": round(sum(x["wp"] for x in rows) / len(rows), 4),
+                    "playoff": round(sum(x["playoff"] for x in rows) / len(rows), 4),
+                    "moves": round(sum(x["moves"] for x in rows) / len(rows), 1)}
+career = defaultdict(lambda: {"z": [], "wp": [], "moves": [], "seasons": 0})
+for x in txn_rows:
+    c = career[x["mgr"]]; c["z"].append(x["zMoves"]); c["wp"].append(x["zWp"]); c["moves"].append(x["moves"]); c["seasons"] += 1
+career_rows = [{"mgr": m, "seasons": c["seasons"], "zMoves": round(sum(c["z"]) / len(c["z"]), 3),
+                "zWp": round(sum(c["wp"]) / len(c["wp"]), 3)} for m, c in career.items() if c["seasons"] >= 4]
+complete = [x for x in txn_rows if x["src"] == "NFL.com"]
+transactions = {"rows": txn_rows, "perSeason": per_season, "tiers": tiers, "career": career_rows,
+                "pooled": {"wins": _stat("zMoves", "zWp", txn_rows), "pf": _stat("zMoves", "zPf", txn_rows),
+                           "tradesWins": _stat("zTrades", "zWp", txn_rows),
+                           "winsComplete": _stat("zMoves", "zWp", complete)},
+                "careerR": _stat("zMoves", "zWp", career_rows)}
+print("txn pooled", transactions["pooled"], "career", transactions["careerR"], "tiers", tiers)
+
 data = {
     "league": {"name": "West Milford Fantasy Football (WMFFB)", "founded": 2010, "platform": "NFL.com",
                "updated": "2026-12-06", "currentSeason": 2026,
@@ -196,6 +267,7 @@ data = {
                "grid": sleeper_merge.merge_h2h(src["H2H_ORDER"], src["H2H_REG"], SLEEPER) if SLEEPER else src["H2H_REG"]},
     "sleeper": sleeper_merge.section(SLEEPER, src["KEEPERS_2026"]) if SLEEPER else None,
     "h2hPlayoff": dict(ph2h),
+    "transactions": transactions,
     "keepers2026": [{"mgr": a, "player": b, "pos": c, "round": d} for a, b, c, d in src["KEEPERS_2026"]],
     "notes": [
         "Seasons 2015–2025 come from the NFL.com league-history export; 2010–2014 records were not preserved, only members and title counts.",
