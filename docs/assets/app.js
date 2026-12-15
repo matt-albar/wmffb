@@ -151,11 +151,17 @@
     return `<div class="chart">${s}</svg></div>`;
   }
   /** Scatter with direct labels on every point (≤ 12 points). */
-  function scatter(points, { width = halfW(), height = 340, xLabel = "", yLabel = "", xFmt = f0, yFmt = f0, invertY = false, refX = null, refY = null, trend = false } = {}) {
+  function scatter(points, { width = halfW(), height = 340, xLabel = "", yLabel = "", xFmt = f0, yFmt = f0, invertY = false, refX = null, refY = null, trend = false, quads = null } = {}) {
     const m = { l: 46, r: 20, t: 16, b: 40 };
     const xs = points.map(p => p.x), ys = points.map(p => p.y);
     const pad = (a, b) => [(a - (b - a) * 0.08), (b + (b - a) * 0.08)];
-    const [x0, x1] = pad(Math.min(...xs), Math.max(...xs)), [y0, y1] = pad(Math.min(...ys), Math.max(...ys));
+    const padY = (a, b, f) => [(a - (b - a) * f), (b + (b - a) * f)];
+    let [x0, x1] = pad(Math.min(...xs), Math.max(...xs)), [y0, y1] = padY(Math.min(...ys), Math.max(...ys), quads ? 0.17 : 0.08);
+    if (quads) {  // keep every quadrant at least a quarter of the plot, even when the data sits on one side
+      const room = (lo, hi, ref) => { const sp = hi - lo, need = sp * 0.25; return [Math.min(lo, ref - need), Math.max(hi, ref + need)]; };
+      if (refX != null) [x0, x1] = room(x0, x1, refX);
+      if (refY != null) [y0, y1] = room(y0, y1, refY);
+    }
     const X = v => m.l + (v - x0) / (x1 - x0 || 1) * (width - m.l - m.r);
     const Y = v => invertY ? m.t + (v - y0) / (y1 - y0 || 1) * (height - m.t - m.b) : height - m.b - (v - y0) / (y1 - y0 || 1) * (height - m.t - m.b);
     let s = `<svg viewBox="0 0 ${width} ${height}" role="img">`;
@@ -172,6 +178,29 @@
     s += `<text x="${(m.l + width - m.r) / 2}" y="${height - 4}" text-anchor="middle">${esc(xLabel)}</text>`;
     s += `<text x="12" y="${(m.t + height - m.b) / 2}" text-anchor="middle" transform="rotate(-90 12 ${(m.t + height - m.b) / 2})">${esc(yLabel)}</text>`;
     const placed = [];  // label boxes already drawn: try right, left, above, below to avoid collisions
+    // quadrant labels: quads = [top-left, top-right, bottom-left, bottom-right] as seen on screen.
+    // Each sits in its quadrant's outer corner, wraps at the comma when the quadrant is narrow,
+    // and slides inward if a dot is underneath. Point labels then avoid these boxes.
+    // Quadrant labels: quads = [top-left, top-right, bottom-left, bottom-right] as seen on screen.
+    // Charts with quads get extra vertical padding, so each label sits in the empty band above or
+    // below the data, in its quadrant's outer corner (wrapping at the comma when the quadrant is narrow).
+    // Point labels avoid these boxes; the text itself is drawn last, with a surface-colored halo.
+    let quadSvg = "";
+    if (quads && refX != null && refY != null) {
+      const cw = 6.3, lh = 13, pad = 6, rx = X(refX);
+      quads.forEach((q, i) => {
+        if (!q) return;
+        const left = i % 2 === 0, top = i < 2;
+        const qw = (left ? rx - m.l : width - m.r - rx) - 2 * pad;
+        const lines = q.length * cw > qw && q.includes(", ") ? q.split(", ").map((t, k, a) => k < a.length - 1 ? t + "," : t) : [q];
+        const w = Math.max(...lines.map(t => t.length * cw)), h = lines.length * lh;
+        const x0 = left ? m.l + pad : width - m.r - pad - w;
+        const y = top ? m.t + 2 : height - m.b - 4 - h;
+        placed.push({ x0, x1: x0 + w, y0: y, y1: y + h });
+        const tx = left ? x0 : x0 + w;
+        quadSvg += `<text class="quad" x="${tx}" y="${y + lh - 3}" text-anchor="${left ? "start" : "end"}">${lines.map((t, k) => `<tspan x="${tx}" dy="${k ? lh : 0}">${esc(t)}</tspan>`).join("")}</text>`;
+      });
+    }
     const fits = b => b.x0 >= 0 && b.x1 <= width && !placed.some(q => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0)
       && !points.some(o => { const ox = X(o.x), oy = Y(o.y); return ox > b.x0 - 4 && ox < b.x1 + 4 && oy > b.y0 - 4 && oy < b.y1 + 4; });
     points.forEach(p => {
@@ -187,7 +216,7 @@
       }
       s += `<circle class="hit" cx="${cx}" cy="${cy}" r="12" data-tip="${esc(p.tip || p.label)}"/>`;
     });
-    return `<div class="chart">${s}</svg></div>`;
+    return `<div class="chart">${s}${quadSvg}</svg></div>`;
   }
   // diverging color for win% (0..1) around .5, gray midpoint
   function divColor(p) {
@@ -341,7 +370,8 @@
         <div class="card">
           <div class="card-head"><h2>Points for vs. against</h2><p>Up and right = scored a lot and got lucky with opponents</p></div>
           ${scatter(s.teams.map(t => ({ x: t.pf, y: t.pa, label: t.mgr, tip: `<b>${esc(t.mgr)}</b><br>PF ${f2(t.pf)} · PA ${f2(t.pa)}<br>${rec(t.w, t.l, t.t)} · finished ${ord(t.final)}` })),
-            { xLabel: "Points for", yLabel: "Points against", invertY: true, refX: s.teams.reduce((a, t) => a + t.pf, 0) / s.size, refY: s.teams.reduce((a, t) => a + t.pa, 0) / s.size })}
+            { xLabel: "Points for", yLabel: "Points against", invertY: true, refX: s.teams.reduce((a, t) => a + t.pf, 0) / s.size, refY: s.teams.reduce((a, t) => a + t.pa, 0) / s.size,
+              quads: ["Low scorer, easy schedule", "High scorer, easy schedule", "Low scorer, tough schedule", "High scorer, tough schedule"] })}
           <p class="note">Y axis flipped: lower points against is better. Dashed lines = league average.</p>
         </div>
         <div class="card">
@@ -581,7 +611,8 @@
         <p class="note">Expected wins = your all-play win % × games played: how often your score would have beaten a random opponent that week. Positive = schedule helped you.</p></div>
       <div class="card"><div class="card-head"><h2>Scoring vs. consistency, ${y}</h2><p>Up = scores more · left = steadier</p></div>
         ${scatter(T.map(t => ({ x: t.sd, y: t.avg, label: t.mgr, tip: `<b>${esc(t.mgr)}</b><br>Avg ${f2(t.avg)} · std dev ${f2(t.sd)}<br>High ${f2(t.high)} · low ${f2(t.low)}` })),
-          { xLabel: "Week-to-week std dev (volatility)", yLabel: "Avg points / week", xFmt: v => v.toFixed(0), yFmt: v => v.toFixed(0), refY: T.reduce((a, t) => a + t.avg, 0) / T.length })}</div>
+          { xLabel: "Week-to-week std dev (volatility)", yLabel: "Avg points / week", xFmt: v => v.toFixed(0), yFmt: v => v.toFixed(0), refX: T.reduce((a, t) => a + t.sd, 0) / T.length, refY: T.reduce((a, t) => a + t.avg, 0) / T.length,
+          quads: ["High-scoring, steady", "High-scoring, streaky", "Low-scoring, steady", "Low-scoring, streaky"] })}</div>
     </div>
     <div class="card section"><div class="card-head"><h2>All-play standings, ${y}</h2><p>Your record if you played all ${mgrs.length - 1} other teams every week</p></div>
       ${table([
@@ -766,7 +797,8 @@
     </div>
     <div class="grid g32 section">
       <div class="card"><div class="card-head"><h2>Every team-season</h2><div class="controls"><label class="sub" for="txnSel">Highlight</label><select id="txnSel"><option value="">Nobody</option>${mgrs.map(m => `<option ${m === hl ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
-        ${scatter(pts, { width: (document.documentElement.clientWidth <= 900 ? fullW() : (mainW() - 16) * 0.6 - 38), xLabel: "Moves vs. that season's average (std. devs)", yLabel: "Win % vs. average (std. devs)", xFmt: v => (v > 0 ? "+" : "") + v.toFixed(0), yFmt: v => (v > 0 ? "+" : "") + v.toFixed(0), refX: 0, refY: 0, trend: true })}
+        ${scatter(pts, { width: (document.documentElement.clientWidth <= 900 ? fullW() : (mainW() - 16) * 0.6 - 38), xLabel: "Moves vs. that season's average (std. devs)", yLabel: "Win % vs. average (std. devs)", xFmt: v => (v > 0 ? "+" : "") + v.toFixed(0), yFmt: v => (v > 0 ? "+" : "") + v.toFixed(0), refX: 0, refY: 0, trend: true,
+          quads: ["Few moves, winning", "Active, winning", "Few moves, losing", "Active, losing"] })}
         <p class="note">Each dot is one manager's season, standardized within that season so NFL.com and Sleeper counts compare fairly. The line is the least-squares fit. ${rTxt(P.wins)}.</p></div>
       <div class="card"><div class="card-head"><h2>By move volume</h2><p>Teams split into thirds within each season</p></div>
         ${table([
@@ -782,7 +814,8 @@
         ${hbars(T.perSeason.slice().reverse().map(s => ({ label: String(s.y) + (s.src !== "NFL.com" ? "*" : ""), value: s.rWins, tip: `<b>${s.y}</b>${s.src !== "NFL.com" ? " (in progress)" : ""}<br>r = ${s.rWins.toFixed(2)} with win % · ${s.rPf.toFixed(2)} with points for<br>${s.n} teams · avg ${f1(s.avgMoves)} moves` })), { diverging: true, sdec: 2 })}
         <p class="note">Positive in ${posSeasons} of ${T.perSeason.length} seasons. With 10–12 teams a single season is noisy, which is why the pooled number is the one to trust. *In progress.</p></div>
       <div class="card"><div class="card-head"><h2>Career: tinkerers vs. set-and-forget</h2><p>Each manager's average across seasons (4+ seasons)</p></div>
-        ${scatter(T.career.map(c => ({ x: c.zMoves, y: c.zWp, label: c.mgr, tip: `<b>${esc(c.mgr)}</b> · ${c.seasons} seasons<br>Moves ${c.zMoves > 0 ? "+" : ""}${c.zMoves.toFixed(2)} SD vs. league<br>Win % ${c.zWp > 0 ? "+" : ""}${c.zWp.toFixed(2)} SD vs. league` })), { xLabel: "Avg moves vs. league (std. devs)", yLabel: "Avg win % vs. league", xFmt: v => v.toFixed(1), yFmt: v => v.toFixed(1), refX: 0, refY: 0, trend: true })}
+        ${scatter(T.career.map(c => ({ x: c.zMoves, y: c.zWp, label: c.mgr, tip: `<b>${esc(c.mgr)}</b> · ${c.seasons} seasons<br>Moves ${c.zMoves > 0 ? "+" : ""}${c.zMoves.toFixed(2)} SD vs. league<br>Win % ${c.zWp > 0 ? "+" : ""}${c.zWp.toFixed(2)} SD vs. league` })), { xLabel: "Avg moves vs. league (std. devs)", yLabel: "Avg win % vs. league", xFmt: v => v.toFixed(1), yFmt: v => v.toFixed(1), refX: 0, refY: 0, trend: true,
+          quads: ["Set-and-forget, winning", "Tinkerer, winning", "Set-and-forget, losing", "Tinkerer, losing"] })}
         <p class="note">${rTxt(T.careerR)}. With only ${T.careerR.n} managers the range is wide, so this is suggestive, not proof.</p></div>
     </div>
     <div class="card section"><h2>How to read this</h2>
@@ -837,7 +870,8 @@
         ${hbars(M.map(m => ({ label: m.mgr, value: m.pov, tip: `<b>${esc(m.mgr)}</b> · grade ${m.grade}<br>${sg(m.pov)} pts vs ADP expectation<br>${m.hits} of ${m.picks} picks beat their ADP<br>Best: ${esc(m.best)} · worst: ${esc(m.worst)}` })), { diverging: true, sdec: 0 })}
         <div class="legend"><span><i style="background:var(--pos)"></i>Beat ADP</span><span><i style="background:var(--neg)"></i>Fell short</span></div></div>
       <div class="card"><div class="card-head"><h2>Drafting the room vs. what you got</h2><p>Draft-day value (x) vs. points over ADP (y)</p></div>
-        ${scatter(M.map(m => ({ x: m.ddv, y: m.pov, label: m.mgr, tip: `<b>${esc(m.mgr)}</b><br>Avg draft-day value ${sg(m.ddv, 1)} picks<br>${sg(m.pov)} pts over ADP` })), { xLabel: "Avg picks after ADP (− = reached)", yLabel: "Pts over ADP", refX: 0, refY: 0, xFmt: v => v.toFixed(0) })}
+        ${scatter(M.map(m => ({ x: m.ddv, y: m.pov, label: m.mgr, tip: `<b>${esc(m.mgr)}</b><br>Avg draft-day value ${sg(m.ddv, 1)} picks<br>${sg(m.pov)} pts over ADP` })), { xLabel: "Avg picks after ADP (− = reached)", yLabel: "Pts over ADP", refX: 0, refY: 0, xFmt: v => v.toFixed(0),
+          quads: ["Reached, paid off", "Got value, paid off", "Reached, didn't pay off", "Got value, still missed"] })}
         <p class="note">Right means players tended to fall to you; up means your picks outscored their ADP. Reaching isn't bad if the players deliver.</p></div>
     </div>
     <div class="grid g2 section">
