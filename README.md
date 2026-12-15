@@ -61,7 +61,8 @@ Then open http://localhost:8766.
 - Chris: NFL.com shows four titles (2016, 2019, 2020, 2023). The All-Time sheet says three.
 - 2026 keepers: the Keeper Eligibility sheet marks Brian Thomas Jr. as kept by Stephen, but Sleeper shows Dan drafting him at pick 96. The site follows Sleeper.
 - Injury luck: Sleeper doesn't say why a player sat, so any game a drafted player missed while his team played counts (suspensions excluded). Tuning knobs (`KEEPER_ROUNDS_EARLIER`, the known-out statuses) are at the top of the injury section in `scripts/sleeper_merge.py`.
-- Weekly analytics cover 2020 onward (Stats Corner sheets). Three sheet totals differ from NFL.com's season points: Dan 2020 (−33), Matt 2022 (−10; weeks 1 and 2 are both 131.82 in the sheet) and Conor 2022 (−3.5). Season tables use NFL.com, and weekly charts use the sheets.
+- Weekly analytics cover 2020 onward (Stats Corner sheets). Two sheet totals differ from NFL.com's season points: Dan 2020 (−33), and Conor 2022 (−3.5). Season tables use NFL.com, and weekly charts use the sheets.
 - Drafts before 2026: NFL.com's history export only saved round 1, and NFL.com Fantasy has since shut down, so later rounds can't be recovered or graded.
 - Close games and schedule swap need weekly opponents, which only exist for 2026 (Sleeper) and playoff games.
 - Keepers before 2024 weren't marked in the Keeper Eligibility sheet.
+- Matt 2022 week 2: the sheet repeats week 1's 131.82. NFL.com confirms week 1, so week 2 is set to 142.12, the value that makes the season total match NFL.com.
