@@ -35,6 +35,27 @@ def mgr_key(o):
 
 
 seasons = {}
+# ---------- full drafts from ClickyDraft (2017-2025) ----------
+# fetch_clicky.py saves the boards; team names vary year to year, so map by ClickyDraft account.
+CLICKY_USER = {"ALYSSARICCIO": "Alyssa", "ALYSSARICCIO1": "Alyssa", "STEEV": "Stephen", "STEVEEEEEEEEEE": "Stephen",
+               "CHRISALBAR": "Chris", "TITOSBURRITOS15": "Conor", "ROLLOTAKESAWALK": "Conor", "DANTOWNSEND9": "Dan",
+               "SEANTHESHEEP": "Sean", "TOMWIS728": "Thomas", "TRW7281": "Thomas", "NICKOLACOLA": "Nick",
+               "GEKTHEGECKO": "Matt", "JVERBS94": "Jason", "JVERBLAAUW": "Jason", "JAYCEWINANT": "Jayce",
+               "DANEWGUY": "Will", "STEVEMARIANI": "Steve"}
+NFL_ORDER_UNKNOWN = {2016}   # NFL.com round 1 in team order, and no ClickyDraft board that year
+CLICKY = {}
+_cp = os.path.join(HERE, "clicky_drafts.json")
+if os.path.exists(_cp):
+    for ys, d in json.load(open(_cp, encoding="utf-8")).items():
+        names = {"Alyssa", "Chris", "Conor", "Dan", "Jason", "Jayce", "Matt", "Nick", "Sean", "Stephen", "Steve", "Thomas", "Will"}
+        # a team named after a manager wins over the account (2018: Jason's account drafted for Stephen)
+        slot_mgr = {t["slot"]: t["team"] if t["team"] in names else CLICKY_USER[t["user"]] for t in d["teams"]}
+        n = len(d["teams"])
+        # each pick: [round, overall pick, team's draft slot, keeper, player, pos, NFL team, manager]
+        CLICKY[int(ys)] = {"size": n, "slots": slot_mgr,
+                           "picks": [[r, (r - 1) * n + s, sl, k, name, {"PK": "K"}.get(pos, pos), nfl, slot_mgr[sl]]
+                                     for r, s, sl, k, name, pos, nfl in d["picks"]]}
+
 for ys, r in nfl.items():
     y = int(ys)
     t2m = {t: mgr_key(o) for t, o in r["owners"].items()}
@@ -65,8 +86,15 @@ for ys, r in nfl.items():
     draft = [{"pick": p["pick"], "player": p["player"], "pos": p["pos"].split(" - ")[0],
               "nfl": (p["pos"].split(" - ") + [""])[1], "mgr": t2m.get(p["team"], p["team"])}
              for p in r["draft_r1"]]
+    order_known = True
+    if y in CLICKY:
+        # ClickyDraft has the real draft order. NFL.com's export lists 2016-2020 round 1 in team order.
+        draft = [{"pick": p[1], "player": p[4], "pos": p[5], "nfl": p[6], "mgr": p[7]} for p in CLICKY[y]["picks"] if p[0] == 1]
+    elif y in NFL_ORDER_UNKNOWN:
+        order_known = False
+        for p in draft: p["pick"] = None
     seasons[y] = {"year": y, "teams": teams, "games": games, "champion": champ, "runnerUp": runner,
-                  "sharedTitle": SHARED_TITLES.get(y), "draftR1": draft, "size": nteams,
+                  "sharedTitle": SHARED_TITLES.get(y), "draftR1": draft, "draftOrderKnown": order_known, "size": nteams,
                   "playoffTeams": 6, "regWeeks": 13 if nteams == 10 else 14}
 
 # ---------- all-time aggregates (2015-2025) ----------
@@ -262,7 +290,7 @@ import history_extra
 HIST = json.load(open(os.path.join(HERE, "history_src.json"), encoding="utf-8"))
 _h2h_reg = {"order": src["H2H_ORDER"],
             "grid": sleeper_merge.merge_h2h(src["H2H_ORDER"], src["H2H_REG"], SLEEPER) if SLEEPER else src["H2H_REG"]}
-extra = history_extra.build(seasons, weekly, src, SLEEPER, HIST, managers, _h2h_reg, dict(ph2h), PRE2015_TITLES)
+extra = history_extra.build(seasons, weekly, src, SLEEPER, HIST, managers, _h2h_reg, dict(ph2h), PRE2015_TITLES, CLICKY)
 
 data = {
     "league": {"name": "West Milford Fantasy Football (WMFFB)", "founded": 2010, "platform": "NFL.com",

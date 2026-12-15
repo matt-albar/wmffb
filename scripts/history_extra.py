@@ -2,6 +2,7 @@
 
 build(...) returns a dict stored as LEAGUE.extra:
   r1         round-1 report card 2015-2026 (every first-round pick vs. ADP and outcome)
+  drafts     every pick 2017-2025 (ClickyDraft boards) graded vs. ADP, career and per-season draft grades
   keepers    keeper value 2024-2026 (round paid vs. ADP-implied round, and what the player scored)
   slot       draft slot (first-round pick number) vs. finish, 2015-2025
   tendencies first-round position mix per manager, 2026 full-draft position-by-round
@@ -93,26 +94,33 @@ class Year:
     def grade_pick(self, pid, pos, pick):
         i = self.adp_idx.get(pid)
         adp = self.adp[i]["adp"] if i is not None else None
-        exp = self.expected(i if i is not None else min(len(self.adp_vals) - 1, pick - 1))
+        exp = self.expected(i if i is not None else min(len(self.adp_vals) - 1, (pick or 6) - 1))
         val = self.value(pid, pos)
         return {"adp": adp, "pts": round(self.pts.get(pid, 0), 1), "value": val, "exp": round(exp, 1),
                 "pov": round(val - exp, 1), "posRank": self.rank.get(pid)}
 
 
+OLD_TEAM = {"STL": "LAR", "WSH": "WAS", "SD": "LAC", "JAC": "JAX"}
+
+
 def _find(hist, name, pos):
     if pos == "DEF":
         for t in norm(name).split():
+            if t.upper() in OLD_TEAM: return OLD_TEAM[t.upper()]
             if t in NICK: return NICK[t]
             if t.upper() in NICK.values(): return t.upper()
         return None
     c = hist["index"].get(f"{norm(name)}|{pos}") or []
+    if not c:   # listed at another position (e.g. Ty Montgomery as WR, Jordan Matthews later a TE)
+        c = next((v for k, v in hist["index"].items() if k.split("|")[0] == norm(name) and k.split("|")[1] not in ("K", "DEF")), [])
     return c[0] if c else None
 
 
-def build(seasons, weekly, src, S, hist, managers, h2h_reg, h2h_po, pre2015_titles):
+def build(seasons, weekly, src, S, hist, managers, h2h_reg, h2h_po, pre2015_titles, clicky=None):
     out = {}
     names = hist["names"]
-    pos_of = lambda pid: names.get(pid, {}).get("pos") or ("DEF" if pid.isalpha() else None)
+    # team defenses are keyed by team code; anything else tagged DEF is an individual defender, not a fantasy position here
+    pos_of = lambda pid: "DEF" if pid.isalpha() else (None if names.get(pid, {}).get("pos") == "DEF" else names.get(pid, {}).get("pos"))
     years = {}
     for ys, pts in hist["stats"].items():
         y = int(ys)
@@ -143,7 +151,7 @@ def build(seasons, weekly, src, S, hist, managers, h2h_reg, h2h_po, pre2015_titl
         if p["posRank"] is None: p["hit"] = None; continue
         top, bust = (6, 15) if p["pos"] in ("QB", "TE") else (12, 30)
         p["hit"] = "hit" if p["posRank"] <= top else "bust" if p["posRank"] > bust else "ok"
-        p["reach"] = round(p["pick"] - p["adp"], 1) if p["adp"] else None
+        p["reach"] = round(p["pick"] - p["adp"], 1) if p["adp"] and p["pick"] else None
     povs = [p["pov"] for p in r1 if p["pov"] is not None and not p.get("inProgress")]
     mu, sd = st.mean(povs), st.pstdev(povs)
     for p in r1:
@@ -157,7 +165,7 @@ def build(seasons, weekly, src, S, hist, managers, h2h_reg, h2h_po, pre2015_titl
         career.append({"mgr": m, "n": len(ps), "pov": round(sum(v), 1), "avg": round(st.mean(v), 1),
                        "hits": sum(p["hit"] == "hit" for p in ps), "busts": sum(p["hit"] == "bust" for p in ps),
                        "best": max(ps, key=lambda p: p["pov"]), "worst": min(ps, key=lambda p: p["pov"]),
-                       "avgPick": round(st.mean(p["pick"] for p in ps), 1)})
+                       "avgPick": round(st.mean([p["pick"] for p in ps if p["pick"]] or [0]), 1)})
     # shrink small samples toward the league mean (5 phantom average picks) before grading
     for c in career:
         c["adj"] = round((c["avg"] * c["n"]) / (c["n"] + 5), 1)
@@ -203,13 +211,113 @@ def build(seasons, weekly, src, S, hist, managers, h2h_reg, h2h_po, pre2015_titl
     kmgr.sort(key=lambda r: -r["pov"])
     out["keepers"] = {"list": kept, "byMgr": kmgr}
 
+    # ---------------- every pick, 2017-2025 (ClickyDraft) ----------------
+    if clicky:
+        def starter(pos, rk):
+            top = 6 if pos in ("QB", "TE") else 12 if pos in ("RB", "WR") else 6
+            return rk is not None and rk <= top
+        drafts, flat = {}, []
+        unmatched = []
+        for y, d in sorted(clicky.items()):
+            Y = years.get(y)
+            rows = []
+            for rnd, pick, sl, keep, name, pos, nfl, mgr in d["picks"]:
+                pid = _find(hist, name, pos) if Y else None
+                if pid and pos == "DEF" and pid not in Y.pts: pid = None
+                if not pid: unmatched.append(f"{y} {name}")
+                g = Y.grade_pick(pid, pos, pick) if pid else {"adp": None, "pts": None, "posRank": None, "pov": None, "value": None, "exp": None}
+                r = {"year": y, "round": rnd, "pick": pick, "slot": sl, "keeper": bool(keep), "player": name, "pos": pos,
+                     "nfl": nfl, "mgr": mgr, "adp": g["adp"], "pts": g["pts"], "posRank": g["posRank"], "pov": g["pov"]}
+                r["starter"] = starter(pos, g["posRank"])
+                rows.append(r); flat.append(r)
+            drafts[y] = {"size": d["size"], "slots": {str(k): v for k, v in d["slots"].items()},
+                         "picks": [[r["round"], r["pick"], r["slot"], int(r["keeper"]), r["player"], r["pos"], r["nfl"], r["mgr"],
+                                    r["adp"], r["pts"], r["posRank"], r["pov"]] for r in rows]}
+        graded = [r for r in flat if r["pov"] is not None and not r["keeper"]]
+
+        # per manager-season: total points over ADP from non-keeper picks, curved within the season
+        ms = defaultdict(list)
+        for r in graded: ms[(r["year"], r["mgr"])].append(r)
+        seasons_rows = []
+        for y in sorted({k[0] for k in ms}):
+            keys = [k for k in ms if k[0] == y]
+            tot = {k: sum(r["pov"] for r in ms[k]) for k in keys}
+            zs = dict(zip(keys, _z([tot[k] for k in keys])))
+            tm = {t["mgr"]: t for t in seasons[y]["teams"]} if y in seasons else {}
+            order = sorted(keys, key=lambda k: -tot[k])
+            for i, k in enumerate(order):
+                t = tm.get(k[1]); g = t and t["w"] + t["l"] + t["t"]
+                seasons_rows.append({"year": y, "mgr": k[1], "pov": round(tot[k], 1), "z": round(zs[k], 2), "grade": _grade(zs[k]),
+                                     "rank": i + 1, "n": len(ms[k]), "starters": sum(r["starter"] for r in ms[k]),
+                                     "wp": round((t["w"] + .5 * t["t"]) / g, 3) if t else None,
+                                     "final": t["final"] if t else None, "champ": bool(t and t["final"] == 1)})
+        both = [r for r in seasons_rows if r["wp"] is not None]
+        r_wp = _r([r["z"] for r in both], [r["wp"] for r in both]) if both else 0
+        top = [r for r in both if r["rank"] == 1]
+
+        # career, by draft phase
+        phase = lambda rnd: "early" if rnd <= 3 else "mid" if rnd <= 8 else "late"
+        cm = defaultdict(list)
+        for r in graded: cm[r["mgr"]].append(r)
+        career = []
+        for m, ps in cm.items():
+            v = [p["pov"] for p in ps]
+            ph = {k: [p["pov"] for p in ps if phase(p["round"]) == k] for k in ("early", "mid", "late")}
+            sr = [r for r in seasons_rows if r["mgr"] == m]
+            late = [p for p in ps if p["round"] >= 6]
+            career.append({"mgr": m, "n": len(ps), "drafts": len(sr), "pov": round(sum(v), 1),
+                           "perDraft": round(sum(v) / len(sr), 1), "avg": round(st.mean(v), 2),
+                           "phase": {k: round(st.mean(x), 1) if x else None for k, x in ph.items()},
+                           "lateHits": sum(p["starter"] for p in late), "late": len(late),
+                           "best": max(ps, key=lambda p: p["pov"]), "worst": min(ps, key=lambda p: p["pov"]),
+                           "grades": {r["year"]: r["grade"] for r in sr}, "wins": sum(r["rank"] == 1 for r in sr)})
+        # shrink toward average as if each manager had 2 extra average drafts, then curve
+        for c in career:
+            c["adj"] = round(c["perDraft"] * c["drafts"] / (c["drafts"] + 2), 1)
+        for c, z in zip(career, _z([c["adj"] for c in career])):
+            c["z"] = round(z, 2); c["grade"] = _grade(z)
+        career.sort(key=lambda c: -c["adj"])
+
+        steals = sorted((r for r in graded if r["round"] >= 4), key=lambda r: -r["pov"])[:15]
+        busts = sorted((r for r in graded if r["round"] <= 4), key=lambda r: r["pov"])[:15]
+        out["drafts"] = {"years": drafts, "career": career, "seasons": seasons_rows,
+                         "steals": steals, "busts": busts, "rWp": round(r_wp, 3), "nSeasons": len(both),
+                         "topDrafter": {"n": len(top), "playoffs": sum(1 for r in top if seasons[r["year"]]["teams"] and
+                                                                   next(t for t in seasons[r["year"]]["teams"] if t["mgr"] == r["mgr"])["rank"] <= 6),
+                                        "titles": sum(r["champ"] for r in top)},
+                         "champRanks": [{"year": r["year"], "mgr": r["mgr"], "rank": r["rank"], "grade": r["grade"]} for r in both if r["champ"]],
+                         "unmatched": unmatched}
+
+        # position habits across every full draft (ClickyDraft 2017-2025 + Sleeper 2026)
+        hab = defaultdict(lambda: defaultdict(list))   # mgr -> stat -> values
+        all_drafts = [(y, [(r["round"], r["pos"], r["mgr"], r["keeper"]) for r in flat if r["year"] == y]) for y in drafts]
+        if S:
+            all_drafts.append((2026, [(p["round"], S["players"][p["pid"]]["pos"], p["mgr"], p.get("keeper", False)) for p in S["draft"]["picks"]]))
+        for y, picks in all_drafts:
+            by_m = defaultdict(list)
+            for rnd, pos, m, keep in picks: by_m[m].append((rnd, pos))
+            for m, ps in by_m.items():
+                for pos in ("QB", "TE", "K", "DEF"):
+                    rs = [rnd for rnd, p in ps if p == pos]
+                    if rs: hab[m]["first" + pos].append(min(rs))
+                early = [p for rnd, p in ps if rnd <= 5]
+                hab[m]["rbEarly"].append(sum(p == "RB" for p in early))
+                hab[m]["wrEarly"].append(sum(p == "WR" for p in early))
+                hab[m]["qbs"].append(sum(p == "QB" for rnd, p in ps))
+        habits = {m: {k: round(st.mean(v), 1) for k, v in d.items()} | {"drafts": len(d["rbEarly"])} for m, d in hab.items()}
+        lg = defaultdict(list)
+        for d in hab.values():
+            for k, v in d.items(): lg[k] += v
+        out["habits"] = {"byMgr": habits, "league": {k: round(st.mean(v), 1) for k, v in lg.items()},
+                         "years": [y for y, _ in all_drafts]}
+
     # ---------------- draft slot vs finish ----------------
     slot = []
     for y, s in sorted(seasons.items()):
         tm = {t["mgr"]: t for t in s["teams"]}
         for p in s["draftR1"]:
             t = tm.get(p["mgr"])
-            if not t: continue
+            if not t or not p["pick"]: continue
             g = t["w"] + t["l"] + t["t"]
             slot.append({"year": y, "mgr": p["mgr"], "slot": p["pick"], "size": s["size"], "final": t["final"],
                          "rank": t["rank"], "wp": round((t["w"] + .5 * t["t"]) / g, 3), "champ": t["final"] == 1,
