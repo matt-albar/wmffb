@@ -24,7 +24,7 @@
   --mid: #eef1f5;
   --pos-qb: #257de0; --pos-rb: #f47230; --pos-wr: #00b894; --pos-te: #f2a600; --pos-k: #ee7fac; --pos-def: #008a17;
   /* legacy-score parts: one teal hue, darker = bigger accomplishment */
-  --leg-1: #0c4640; --leg-2: #176860; --leg-3: #238b7f; --leg-4: #45a99d; --leg-5: #79c3ba; --leg-6: #addcd6;
+  --leg-1: #0a3d38; --leg-2: #145e56; --leg-3: #1f7f74; --leg-4: #3a9d90; --leg-5: #62b7ac; --leg-6: #8fcdc4; --leg-7: #bfe3dd;
   --nav-bg: rgba(255,255,255,.9);
   --shadow: 0 1px 2px rgba(10,30,60,.04), 0 4px 14px rgba(10,30,60,.04);
   --radius: 14px;
@@ -40,7 +40,7 @@
     --brand: #e8ecf1; --accent: #5cc4b6; --accent-soft: #12302c;
     --gold: #f2c95c; --gold-ink: #f2c95c; --gold-soft: #2e2811; --gold-line: #4a3c17;
     --grid: #222931; --muted-mark: #47505c; --mid: #2a323c;
-    --pos-qb: #338ced; --pos-rb: #e76624; --pos-wr: #00a888; --pos-te: #d28e05; --pos-k: #e24d8b; --pos-def: #0aac23; --leg-1: #c7ece5; --leg-2: #93d6ca; --leg-3: #5fbfb1; --leg-4: #3a9d90; --leg-5: #287a70; --leg-6: #1d5a53;
+    --pos-qb: #338ced; --pos-rb: #e76624; --pos-wr: #00a888; --pos-te: #d28e05; --pos-k: #e24d8b; --pos-def: #0aac23; --leg-1: #d6f2ed; --leg-2: #a8e0d6; --leg-3: #78cbbd; --leg-4: #4fb0a2; --leg-5: #348f83; --leg-6: #246e64; --leg-7: #1a5049;
     --nav-bg: rgba(15,19,24,.85);
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
   }
@@ -52,7 +52,7 @@
   --brand: #e8ecf1; --accent: #5cc4b6; --accent-soft: #12302c;
   --gold: #f2c95c; --gold-ink: #f2c95c; --gold-soft: #2e2811; --gold-line: #4a3c17;
   --grid: #222931; --muted-mark: #47505c; --mid: #2a323c;
-  --pos-qb: #338ced; --pos-rb: #e76624; --pos-wr: #00a888; --pos-te: #d28e05; --pos-k: #e24d8b; --pos-def: #0aac23; --leg-1: #c7ece5; --leg-2: #93d6ca; --leg-3: #5fbfb1; --leg-4: #3a9d90; --leg-5: #287a70; --leg-6: #1d5a53;
+  --pos-qb: #338ced; --pos-rb: #e76624; --pos-wr: #00a888; --pos-te: #d28e05; --pos-k: #e24d8b; --pos-def: #0aac23; --leg-1: #d6f2ed; --leg-2: #a8e0d6; --leg-3: #78cbbd; --leg-4: #4fb0a2; --leg-5: #348f83; --leg-6: #246e64; --leg-7: #1a5049;
   --nav-bg: rgba(15,19,24,.85);
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
 }

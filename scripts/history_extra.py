@@ -578,17 +578,78 @@ def build(seasons, weekly, src, S, hist, managers, h2h_reg, h2h_po, pre2015_titl
         out["trades"] = tr
 
     # ---------------- legacy score ----------------
-    out["legacy"] = legacy(seasons, S, managers, pre2015_titles)
+    out["allPlay"] = allplay(seasons, weekly, S)
+    out["legacy"] = legacy(seasons, S, managers, pre2015_titles, {(r["year"], r["mgr"]): r["expW"] for r in out["allPlay"]["rows"]})
     return out
 
 
-W_LEG = {"title": 40, "final": 20, "playoff": 10, "seed1": 5, "win": 1, "pf": 5, "last": -5, "pre2015Title": 40}
+W_LEG = {"title": 40, "final": 20, "playoff": 10, "seed1": 5, "win": 1, "allPlay": 0.5, "pf": 5, "last": -5, "pre2015Title": 40}
 
 
-def legacy(seasons, S, managers, pre2015):
+def allplay(seasons, weekly, S):
+    """All-play: each week, a team's record if it had played every other team. It strips out schedule luck.
+    Measured from weekly scores 2020 onward. 2015-2019 have no weekly scores, so all-play % is estimated
+    from season points (z-score within the season), using the fit from the measured seasons."""
+    meas, xs, ys = {}, [], []
+    for y, w in weekly.items():
+        for m, tm in w["teams"].items():
+            meas[(y, m)] = tm
+    for y, s in seasons.items():
+        if y not in weekly: continue
+        pfs = [t["pf"] for t in s["teams"]]; mu, sd = st.mean(pfs), st.pstdev(pfs)
+        for t in s["teams"]:
+            tm = meas.get((y, t["mgr"]))
+            if tm: xs.append((t["pf"] - mu) / sd); ys.append(tm["allPlayPct"])
+    mx, my = st.mean(xs), st.mean(ys)
+    b = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs); a = my - b * mx
+    resid = st.pstdev([y - (a + b * x) for x, y in zip(xs, ys)])
+    rows = []
+    for y, s in sorted(seasons.items()):
+        pfs = [t["pf"] for t in s["teams"]]; mu, sd = st.mean(pfs), st.pstdev(pfs)
+        for t in s["teams"]:
+            g = t["w"] + t["l"] + t["t"]; tm = meas.get((y, t["mgr"]))
+            if tm:
+                pct, apw, apl, est = tm["allPlayPct"], tm["allPlayW"], tm["allPlayL"], False
+            else:
+                pct, est = min(.95, max(.05, a + b * (t["pf"] - mu) / sd)), True
+                apw = apl = None
+            rows.append({"year": y, "mgr": t["mgr"], "pct": round(pct, 4), "apW": apw, "apL": apl, "est": est,
+                         "w": t["w"] + .5 * t["t"], "g": g, "expW": round(pct * g, 2), "luck": round(t["w"] + .5 * t["t"] - pct * g, 2),
+                         "rank": t["rank"]})
+    if S and 2026 in weekly:
+        for m, tm in weekly[2026]["teams"].items():
+            g = tm["w"] + tm["l"]
+            rows.append({"year": 2026, "mgr": m, "pct": tm["allPlayPct"], "apW": tm["allPlayW"], "apL": tm["allPlayL"], "est": False,
+                         "w": tm["w"], "g": g, "expW": round(tm["allPlayPct"] * g, 2), "luck": round(tm["w"] - tm["allPlayPct"] * g, 2),
+                         "rank": None, "inProgress": True})
+    # season all-play rank
+    for y in {r["year"] for r in rows}:
+        yr = sorted((r for r in rows if r["year"] == y), key=lambda r: -r["pct"])
+        for i, r in enumerate(yr): r["apRank"] = i + 1
+    car = defaultdict(list)
+    for r in rows: car[r["mgr"]].append(r)
+    career = []
+    for m, rs in car.items():
+        ms = [r for r in rs if not r["est"]]
+        W_, G = sum(r["w"] for r in rs), sum(r["g"] for r in rs)
+        e = sum(r["expW"] for r in rs)
+        career.append({"mgr": m, "n": len(rs), "nMeas": len(ms),
+                       "apW": sum(r["apW"] for r in ms), "apL": sum(r["apL"] for r in ms),
+                       "apPct": round(sum(r["apW"] for r in ms) / (sum(r["apW"] + r["apL"] for r in ms) or 1), 4) if ms else None,
+                       "measWp": round(sum(r["w"] for r in ms) / (sum(r["g"] for r in ms) or 1), 4) if ms else None,
+                       "expW": round(e, 1), "w": W_, "g": G, "wp": round(W_ / G, 4), "expPct": round(e / G, 4),
+                       "luck": round(W_ - e, 1), "apFirst": sum(r["apRank"] == 1 and not r.get("inProgress") for r in rs)})
+    career.sort(key=lambda c: -c["expPct"])
+    return {"rows": rows, "career": career, "fit": {"a": round(a, 4), "b": round(b, 4), "r": round(_r(xs, ys), 3),
+                                                     "residSd": round(resid, 4), "n": len(xs)},
+            "measuredFrom": min(weekly)}
+
+
+def legacy(seasons, S, managers, pre2015, ap=None):
     """Everything adds up; nothing is graded on a curve except points, which are scaled to each season's average.
     Per season: title 40 (a shared title is 20 each), title-game appearance 20 (champion and runner-up),
-    playoff berth 10, #1 seed 5, 1 per regular-season win (ties 0.5), 5 x (points for / league average points for),
+    playoff berth 10, #1 seed 5, 1 per regular-season win (ties 0.5), 0.5 per all-play expected win (schedule-neutral),
+    5 x (points for / league average points for),
     last place -5. Pre-2015 titles (years not recorded) add 40 each to the total but not to the per-season average.
     2026 counts wins and points so far; its playoff credit is added once the season is decided."""
     rows = defaultdict(lambda: {"seasons": [], "total": 0.0, "parts": defaultdict(float)})
@@ -611,12 +672,14 @@ def legacy(seasons, S, managers, pre2015):
                 "playoff": W_LEG["playoff"] if t["rank"] <= s["playoffTeams"] else 0,
                 "seed1": W_LEG["seed1"] if t["rank"] == 1 else 0,
                 "wins": W_LEG["win"] * (t["w"] + .5 * t["t"]),
+                "allPlay": W_LEG["allPlay"] * ap.get((y, m), 0),
                 "pf": W_LEG["pf"] * t["pf"] / avg_pf,
                 "last": W_LEG["last"] if t["final"] == s["size"] else 0})
     if S:
         avg_pf = st.mean(t["pf"] for t in S["standings"])
         for t in S["standings"]:
             add(t["mgr"], 2026, {"title": 0, "final": 0, "playoff": 0, "seed1": 0, "wins": W_LEG["win"] * t["w"],
+                                 "allPlay": W_LEG["allPlay"] * ap.get((2026, t["mgr"]), 0),
                                  "pf": W_LEG["pf"] * t["pf"] / avg_pf, "last": 0}, inProgress=True)
     out = []
     for m, R in rows.items():

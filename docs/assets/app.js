@@ -396,7 +396,7 @@
     <div class="grid g4">${list.map(m => `
       <a class="card mgr-card ${m.active ? "" : "alum"}" href="#/managers/${encodeURIComponent(m.key)}">
         <div class="name">${esc(m.key)} ${m.active ? "" : '<span class="badge">alum</span>'}</div>
-        <div class="rings" aria-label="${titlesTotal(m)} titles">${rings(titlesTotal(m))}</div>
+        <div class="rings" aria-label="${titlesTotal(m)} title${titlesTotal(m) === 1 ? "" : "s"}">${rings(titlesTotal(m))}</div>
         <dl>
           <dt>Record</dt><dd class="num">${rec(m.w, m.l, m.t)}</dd>
           <dt>Win %</dt><dd class="num">${pct(m.pct)}</dd>
@@ -405,6 +405,7 @@
         </dl>
       </a>`).join("")}</div>
     ${legacySection()}
+    ${allPlaySection()}
     ${streakSection()}
     <div class="card section"><h2>Early-era members (2010–2014)</h2><div class="pill-row">${alumni.map(m => `<span class="badge">${esc(m.key)} · ${m.years[0]}–${m.years[m.years.length - 1]}</span>`).join("")}</div></div>`;
   }
@@ -434,6 +435,7 @@
       <div class="card tile"><div class="label">Points vs. record</div><div class="value num">${signed(luckCareer, 0)}</div><div class="detail">Spots gained vs. points-for rank, all seasons</div></div>
     </div>
     ${mgrExtras(k)}
+    ${mgrAllPlay(k)}
     <div class="grid g2 section">
       <div class="card"><div class="card-head"><h2>Finish by season</h2><p>Final place (1 = champion)</p></div>
         ${lines([{ key: k, values: rows.map(r => r.t.final) }, { key: "Seed", values: rows.map(r => r.t.rank) }].map((s, i) => ({ ...s, key: i ? "Reg-season seed" : "Final place" })), rows.map(r => String(r.y)), { invert: true, yMin: 1, yMax: 12, highlight: "Final place", yFmt: v => ord(v) })}
@@ -970,7 +972,7 @@
   const gradePill = g => g ? `<span class="grade g${g}">${g}</span>` : "—";
   const sgn = (v, d = 0) => v == null ? "—" : signed(v, d);
   const posRk = p => p.posRank ? `${esc(p.pos)}${p.posRank}` : "—";
-  const LEG_KEYS = [["title", "Titles"], ["final", "Title games"], ["playoff", "Playoff berths"], ["seed1", "#1 seeds"], ["wins", "Wins"], ["pf", "Points"]];
+  const LEG_KEYS = [["title", "Titles"], ["final", "Title games"], ["playoff", "Playoff berths"], ["seed1", "#1 seeds"], ["wins", "Wins"], ["allPlay", "All-play"], ["pf", "Points"]];
   const legVar = i => `var(--leg-${i + 1})`;
   /** Horizontal stacked bars (ordered parts, one hue light→dark by importance). */
   function stackbars(items, keys, { width = halfW(), fmt = f0 } = {}) {
@@ -1023,10 +1025,59 @@
         { key: "f", label: "Title games", fmt: r => f0(r.parts.final), sortVal: r => r.parts.final, align: "r", num: true },
         { key: "p", label: "Playoffs", fmt: r => f0(r.parts.playoff), sortVal: r => r.parts.playoff, align: "r", num: true },
         { key: "w", label: "Wins", fmt: r => f1(r.parts.wins), sortVal: r => r.parts.wins, align: "r", num: true },
+        { key: "ap", label: "All-play", fmt: r => f1(r.parts.allPlay), sortVal: r => r.parts.allPlay, align: "r", num: true, title: "Half a point per all-play expected win: rewards scoring every week, whatever the schedule" },
         { key: "pf", label: "Points", fmt: r => f1(r.parts.pf), sortVal: r => r.parts.pf, align: "r", num: true },
         { key: "x", label: "Seeds/last", fmt: r => f0((r.parts.seed1 || 0) + (r.parts.last || 0)), sortVal: r => (r.parts.seed1 || 0) + (r.parts.last || 0), align: "r", num: true },
       ], rows, { sort: "total" })}
-      <p class="note">How it's scored, each season: title ${W.title} (a shared title splits it) · reaching the title game ${W.final} · playoff berth ${W.playoff} · #1 seed ${W.seed1} · ${W.win} per regular-season win · ${W.pf} × your points ÷ the league average (so an average scoring season is worth ${W.pf}) · last place ${W.last}. Each pre-2015 title adds ${W.pre2015Title}. ${CUR} counts wins and points so far, and its playoff credit is added once the season ends. The total rewards longevity, and the per-season average rewards rate.</p></div>`;
+      <p class="note">How it's scored, each season: title ${W.title} (a shared title splits it) · reaching the title game ${W.final} · playoff berth ${W.playoff} · #1 seed ${W.seed1} · ${W.win} per regular-season win · ${W.allPlay} per all-play win (the wins your weekly scores earned against the whole league, so schedule luck counts half as much) · ${W.pf} × your points ÷ the league average (so an average scoring season is worth ${W.pf}) · last place ${W.last}. Each pre-2015 title adds ${W.pre2015Title}. ${CUR} counts wins and points so far, and its playoff credit is added once the season ends. The total rewards longevity, and the per-season average rewards rate.</p></div>`;
+  }
+
+
+  function allPlaySection() {
+    const A = X.allPlay; if (!A) return "";
+    const C = A.career.filter(c => c.n >= 3);
+    const M = C.filter(c => c.nMeas >= 3).slice().sort((a, b) => b.apPct - a.apPct);
+    const luck = C.slice().sort((a, b) => b.luck - a.luck);
+    const f = A.fit, from = A.measuredFrom;
+    return `<div class="card section"><div class="card-head"><h2>All-play records</h2><p>Your record if you'd played every team every week · schedule luck removed</p></div>
+      <div class="callouts"><div class="callout">Best all-play record since ${from}: <b>${mlink(M[0].mgr)}</b>, ${M[0].apW}-${M[0].apL} (${pct(M[0].apPct)})</div>
+      <div class="callout">Luckiest schedule, 2015–${CUR}: <b>${mlink(luck[0].mgr)}</b>, ${sgn(luck[0].luck, 1)} wins over their all-play pace</div>
+      <div class="callout">Unluckiest: <b>${mlink(luck[luck.length - 1].mgr)}</b>, ${sgn(luck[luck.length - 1].luck, 1)} wins</div></div>
+      <div class="grid g2">
+        <div><h3>Schedule luck, 2015–${CUR}</h3>${hbars(luck.map(c => ({ label: c.mgr, value: c.luck, tip: `<b>${esc(c.mgr)}</b><br>${f1(c.w)} actual wins vs ${f1(c.expW)} all-play expected over ${c.n} seasons<br>${c.n - c.nMeas ? `${c.n - c.nMeas} season${c.n - c.nMeas === 1 ? "" : "s"} estimated from points` : "All seasons measured"}` })), { diverging: true, fmt: v => sgn(v, 1), sdec: 1 })}
+          <div class="legend"><span><i style="background:var(--pos)"></i>Won more than scores deserved</span><span><i style="background:var(--neg)"></i>Fewer</span></div></div>
+        <div><h3>All-play win %, ${from}–${CUR}</h3>${hbars(M.map(c => ({ label: c.mgr, value: +(c.apPct * 100).toFixed(1), tip: `<b>${esc(c.mgr)}</b><br>All-play ${c.apW}-${c.apL} (${pct(c.apPct)})<br>Actual win % those seasons: ${pct(c.measWp)}<br>Weekly #1 all-play season: ${c.apFirst}×` })), { fmt: v => v + "%", sdec: 1 })}</div>
+      </div>
+      ${table([
+        { key: "mgr", label: "Manager", fmt: c => mlink(c.mgr) },
+        { key: "rec", label: `All-play ${from}+`, fmt: c => c.nMeas ? `${c.apW}-${c.apL}` : "—", sortVal: c => c.apPct || 0, align: "r", num: true },
+        { key: "apPct", label: "All-play %", fmt: c => c.apPct == null ? "—" : pct(c.apPct), align: "r", num: true },
+        { key: "measWp", label: "Actual %", fmt: c => c.measWp == null ? "—" : pct(c.measWp), align: "r", num: true, title: `Real win % over the same ${from}+ seasons` },
+        { key: "expPct", label: "All-play % 2015+", fmt: c => pct(c.expPct), align: "r", num: true, title: "Includes 2015–2019 estimated from points" },
+        { key: "expW", label: "Exp. wins", fmt: c => f1(c.expW), align: "r", num: true },
+        { key: "w", label: "Wins", fmt: c => f1(c.w), align: "r", num: true },
+        { key: "luck", label: "Luck", fmt: c => sgn(c.luck, 1), align: "r", num: true, title: "Actual wins minus all-play expected wins" },
+        { key: "apFirst", label: "#1 all-play", align: "r", num: true, title: "Seasons with the league's best all-play record" },
+      ], C, { sort: "expPct" })}
+      <p class="note">All-play counts every week as a game against every other team: score the week's 3rd-most points in a 12-team league and you go 9-2. It measures how good a team was without the luck of who it happened to face. Weekly scores exist from ${from}; for 2015–${from - 1} all-play % is estimated from each team's season points (r = ${f2(f.r)} between the two in measured seasons, typical miss ±${f1(f.residSd * 100)} points of win %). Expected wins = all-play % × games played. Managers with 3+ seasons.</p></div>`;
+  }
+
+  function mgrAllPlay(k) {
+    const A = X.allPlay; if (!A) return "";
+    const rs = A.rows.filter(r => r.mgr === k).sort((a, b) => b.year - a.year);
+    if (!rs.length) return "";
+    const c = A.career.find(x => x.mgr === k);
+    return `<div class="card section"><div class="card-head"><h2>All-play by season</h2><p>${c ? `${sgn(c.luck, 1)} wins vs. all-play pace, 2015–${CUR}` : ""} · <a href="#/managers">about all-play</a></p></div>
+      ${hbars(rs.slice().reverse().map(r => ({ label: String(r.year) + (r.inProgress ? "*" : r.est ? "†" : ""), value: r.luck, tip: `<b>${r.year}${r.est ? " (estimated)" : ""}</b><br>Actual ${f1(r.w)}-${f1(r.g - r.w)} · all-play ${r.est ? pct(r.pct) + " est." : `${r.apW}-${r.apL} (${pct(r.pct)})`}<br>${f1(r.expW)} expected wins → luck ${sgn(r.luck, 1)}` })), { width: fullW(), diverging: true, fmt: v => sgn(v, 1), sdec: 1 })}
+      ${table([
+        { key: "year", label: "Year", fmt: r => `${r.year}${r.inProgress ? "*" : ""}`, align: "c" },
+        { key: "w", label: "Record", fmt: r => `${f0(r.w)}-${f0(r.g - r.w)}`, sortVal: r => r.w / r.g, align: "r", num: true },
+        { key: "pct", label: "All-play", fmt: r => r.est ? `<span class="sub">est.</span> ${pct(r.pct)}` : `${r.apW}-${r.apL} <span class="sub">${pct(r.pct)}</span>`, align: "r", num: true },
+        { key: "apRank", label: "All-play rank", fmt: r => "#" + r.apRank, align: "r", num: true, ascFirst: true },
+        { key: "rank", label: "Standings", fmt: r => r.rank ? "#" + r.rank : "—", align: "r", num: true, ascFirst: true },
+        { key: "luck", label: "Luck", fmt: r => sgn(r.luck, 1), align: "r", num: true, title: "Actual wins minus all-play expected wins" },
+      ], rs, { sort: "year" })}
+      <p class="note">† estimated from season points (no weekly scores before ${A.measuredFrom}). * season in progress.</p></div>`;
   }
 
   function streakSection() {

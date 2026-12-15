@@ -11,7 +11,7 @@ No build step and no dependencies. GitHub Pages serves the `docs/` folder as-is.
 | 2026 Season | Live scoreboard straight from Sleeper, standings with recent form, weekly results, lineup efficiency (points left on the bench), injury luck (draft value lost to injured players, weighted by round and keepers), schedule swap (every team's record with every other team's schedule), waiver-wire hits and trade winners (points the new players scored in the starting lineup), close games and blowouts, trades, transactions, rosters |
 | Home | Reigning champion, current-season table with all-play record, luck and playoff odds, legacy-score leaders, and a champions timeline |
 | Seasons | Every season 2010–present: standings, playoff bracket, consolation games, PF-vs-PA scatter, first round of the draft |
-| Managers | Career cards, the **legacy score** (total and per season), and a dynasty / drought tracker. Each profile adds legacy by season, full-draft grade, per-season draft grades, position habits (when they take a QB, TE, kicker and defense, RBs vs. WRs early), first-round picks, keepers, playoff clutch, close-game record, finish by season, rivalries, weekly-score stats and team names |
+| Managers | Career cards, the **legacy score** (total and per season), all-play records and schedule luck, and a dynasty / drought tracker. Each profile adds legacy by season, all-play by season, full-draft grade, per-season draft grades, position habits (when they take a QB, TE, kicker and defense, RBs vs. WRs early), first-round picks, keepers, playoff clutch, close-game record, finish by season, rivalries, weekly-score stats and team names |
 | Head-to-Head | Regular-season and playoff win/loss heatmap, a lookup for any two managers, and rivalry cards (most played, most lopsided, dead even, playoff rivalries) |
 | Records | Sortable all-time leaderboard, single-season and single-week records, weekly high/low-score counts, most points in a loss and fewest in a win, title games, playoff blowouts and nail-biters |
 | Analytics | Luck index, scoring vs. consistency, all-play standings, weekly heatmap, playoff odds and power-rank lines, career luck, draft slot vs. finish, where titles come from, regression to the mean, playoff clutch, close-game records, and transactions vs. winning (season moves vs. win %, standardized within each season, 2015–present) |
@@ -32,7 +32,7 @@ No build step and no dependencies. GitHub Pages serves the `docs/` folder as-is.
 
 ## Legacy score
 
-`scripts/history_extra.py` (`W_LEG`). Each season: title 40 (a shared title splits it), title-game appearance 20, playoff berth 10, #1 seed 5, 1 per regular-season win, 5 × points for ÷ league average, last place −5. Each pre-2015 title adds 40 to the total. The total rewards longevity, and the per-season average (2015 onward) rewards rate. The current season counts wins and points until its playoffs finish.
+`scripts/history_extra.py` (`W_LEG`). Each season: title 40 (a shared title splits it), title-game appearance 20, playoff berth 10, #1 seed 5, 1 per regular-season win, 0.5 per all-play expected win (all-play % × games, which strips out schedule luck), 5 × points for ÷ league average, last place −5. Each pre-2015 title adds 40 to the total. The total rewards longevity, and the per-season average (2015 onward) rewards rate. The current season counts wins and points until its playoffs finish.
 
 ## Updating each week
 
@@ -62,6 +62,7 @@ Then open http://localhost:8766.
 - Chris: NFL.com shows four titles (2016, 2019, 2020, 2023). The All-Time sheet says three.
 - 2026 keepers: the Keeper Eligibility sheet marks Brian Thomas Jr. as kept by Stephen, but Sleeper shows Dan drafting him at pick 96. The site follows Sleeper.
 - Injury luck: Sleeper doesn't say why a player sat, so any game a drafted player missed while his team played counts (suspensions excluded). Tuning knobs (`KEEPER_ROUNDS_EARLIER`, the known-out statuses) are at the top of the injury section in `scripts/sleeper_merge.py`.
+- All-play before 2020 is estimated from season points (r = 0.96 with measured all-play %, typical miss about 4 points of win %), because there are no weekly scores.
 - Weekly analytics cover 2020 onward (Stats Corner sheets). Two sheet totals differ from NFL.com's season points: Dan 2020 (−33), and Conor 2022 (−3.5). Season tables use NFL.com, and weekly charts use the sheets.
 - Drafts: full boards exist for 2017–2026 (ClickyDraft, then Sleeper). 2015–2016 only survive as NFL.com's round 1, and 2016's pick order wasn't saved, so 2016 is left out of the draft-slot analysis.
 - Draft grading: Fantasy Football Calculator's 2022 ADP only covers 124 players and 2025's 156, so late picks in those years are judged against the end of the ADP list. Two picks have no stats match (Tucker McCann 2021, Travis Hunter 2025).
