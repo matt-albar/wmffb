@@ -820,7 +820,7 @@
         </div>
         <p class="note">Welch's t-test on season move totals: t = ${f2(M.raw.t)}, ${pv(M.raw.p)}, d = ${f2(M.raw.d)}. Standardizing moves within each season (so busier years don't dominate) gives t = ${f2(M.within.t)}, d = ${f2(M.within.d)}. Same finding as the adds-vs-playoffs test in the Research folder (d ≈ 0.5), now over every season. It's a correlation: teams that are winning may also simply stay engaged.</p></div>`; })()}
     <div class="grid g32 section">
-      <div class="card"><div class="card-head"><h2>Every team-season</h2><div class="controls"><label class="sub" for="txnSel">Highlight</label><select id="txnSel"><option value="">Nobody</option>${mgrs.map(m => `<option ${m === hl ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
+      <div class="card"><div class="card-head"><h2>Every team-season</h2><div class="controls"><label class="sub" for="txnSel">Manager</label><select id="txnSel"><option value="">Everyone</option>${mgrs.map(m => `<option ${m === hl ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
         ${scatter(pts, { width: (document.documentElement.clientWidth <= 900 ? fullW() : (mainW() - 16) * 0.6 - 38), xLabel: "Moves vs. that season's average (std. devs)", yLabel: "Win % vs. average (std. devs)", xFmt: v => (v > 0 ? "+" : "") + v.toFixed(0), yFmt: v => (v > 0 ? "+" : "") + v.toFixed(0), refX: 0, refY: 0, trend: true,
           quads: ["Few moves, winning", "Active, winning", "Few moves, losing", "Active, losing"] })}
         <p class="note">Each dot is one manager's season, standardized within that season so NFL.com and Sleeper counts compare fairly. The line is the least-squares fit. ${rTxt(P.wins)}.</p></div>
@@ -1161,6 +1161,8 @@
     ];
     const ph = v => v == null ? "—" : sgn(v, 1);
     const sz = D.seasons.filter(r => r.wp != null);
+    const [dqf, dqsel] = mgrFilter("dqMgr", [...new Set(sz.map(r => r.mgr))].sort());
+    const dqMine = dqsel && sz.filter(r => r.mgr === dqsel);
     return `<div class="grid g4">
       <div class="card tile"><div class="label">Best drafter, ${y0}–${y1}</div><div class="value">${esc(C[0].mgr)}</div><div class="detail">${sgn(C[0].perDraft)} pts vs ADP per draft · grade ${C[0].grade}</div></div>
       <div class="card tile"><div class="label">Best pick after round 3</div><div class="value">${esc(st.player)}</div><div class="detail">${esc(st.mgr)} ${st.year} · round ${st.round} · ${sgn(st.pov)}</div></div>
@@ -1181,10 +1183,11 @@
           { key: "wins", label: "Best draft", fmt: c => c.wins ? `${c.wins}×` : "—", align: "r", num: true, title: "Seasons with the league's best draft" },
         ], C, { sort: "grade" })}
         <p class="note">Each draft is the sum of every non-keeper pick's points over what players around his ADP produced. Career grades are curved after pulling small samples toward average (as if every manager had 2 extra average drafts). Managers with 3+ drafts.</p></div>
-      <div class="card"><div class="card-head"><h2>Draft quality vs. winning</h2><p>One dot per manager-season · ${sz.length} team-seasons</p></div>
-        ${scatter(sz.map(r => ({ x: r.z, y: r.wp * 100, tip: `<b>${esc(r.mgr)} ${r.year}</b><br>Draft: ${r.grade} (${sgn(r.pov)} vs ADP, #${r.rank} that year)<br>Win ${f1(r.wp * 100)}% · finished ${ord(r.final)}${r.champ ? " · CHAMPION" : ""}` })),
+      <div class="card"><div class="card-head"><h2>Draft quality vs. winning</h2><p>One dot per manager-season · ${sz.length} team-seasons</p>${dqf}</div>
+        ${scatter(focusPts(sz.map(r => ({ mgr: r.mgr, focusLabel: `'${String(r.year).slice(2)}`, x: r.z, y: r.wp * 100, tip: `<b>${esc(r.mgr)} ${r.year}</b><br>Draft: ${r.grade} (${sgn(r.pov)} vs ADP, #${r.rank} that year)<br>Win ${f1(r.wp * 100)}% · finished ${ord(r.final)}${r.champ ? " · CHAMPION" : ""}` })), dqsel),
           { xLabel: "Draft quality (z-score within season)", yLabel: "Win %", xFmt: f1, yFmt: v => v + "%", refX: 0, refY: 50, trend: true,
             quads: ["Weak draft, won anyway", "Strong draft, won", "Weak draft, lost", "Strong draft, lost anyway"] })}
+        ${dqMine ? `<p><b>${esc(dqsel)}:</b> ${dqMine.length} drafts, average draft ${sgn(dqMine.reduce((a, r) => a + r.z, 0) / dqMine.length, 2)} std. devs vs. that season, ${pct(dqMine.reduce((a, r) => a + r.wp, 0) / dqMine.length)} average win %. Best draft: ${(m => `${m.year} (${m.grade}, finished ${ord(m.final)})`)(dqMine.slice().sort((a, b) => b.z - a.z)[0])}.</p>` : ""}
         <p class="note">r = ${f2(D.rWp)}: drafting well helps, but trades, waivers, injuries and schedule decide more of the season. Champions' draft rank that season: ${D.champRanks.map(c => `${c.mgr} '${String(c.year).slice(2)} #${c.rank}`).join(", ")}.</p></div>
     </div>
     <div class="card section"><div class="card-head"><h2>Graded draft board</h2><div class="controls">${yearSel("gradeYear", "gradeYear", yrs, ySel)}</div></div>
@@ -1378,10 +1381,24 @@
     </div>`;
   }
 
+
+  /** Manager filter for scatterplots with one dot per manager-season: the chosen manager's dots stay teal and get labeled, the rest go gray. */
+  function mgrFilter(id, list) {
+    const key = "flt_" + id, sel = list.includes(sessionStorage.getItem(key)) ? sessionStorage.getItem(key) : "";
+    setTimeout(() => { const el = document.getElementById(id); el && el.addEventListener("change", () => { sessionStorage.setItem(key, el.value); const y = scrollY; route(); scrollTo(0, y); }); });
+    return [`<div class="controls"><label class="sub" for="${id}">Manager</label><select id="${id}"><option value="">Everyone</option>${list.map(m => `<option ${m === sel ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></div>`, sel];
+  }
+  const focusPts = (pts, sel) => {
+    if (!sel) return pts;
+    pts.forEach(p => { const on = p.mgr === sel; p.color = on ? "var(--series-1)" : "var(--muted-mark)"; p.label = on ? p.focusLabel : ""; });
+    return pts.sort((a, b) => (a.mgr === sel) - (b.mgr === sel));
+  };
+
   function regressionSection() {
     const R = X.regression; if (!R) return "";
-    const pts = R.pairs.map(p => ({ x: p.luck * 100, y: p.dWp * 100, label: Math.abs(p.luck) >= .15 || Math.abs(p.dWp) >= .35 ? `${p.mgr} '${String(p.y).slice(2)}` : "", tip: `<b>${esc(p.mgr)} ${p.y} → ${p.y + 1}</b><br>Win % ${pct(p.wp)} → ${pct(p.wpNext)}<br>Luck ${signed(p.luck * 100, 1)} pts of win % vs. points-based expectation` }));
-    return `<div class="card section"><div class="card-head"><h2>Regression to the mean</h2><p>What carries over from one season to the next? ${R.n} manager-seasons, 2015–${LAST}</p></div>
+    const [rf, rsel] = mgrFilter("regMgr", [...new Set(R.pairs.map(p => p.mgr))].sort());
+    const pts = R.pairs.map(p => ({ mgr: p.mgr, focusLabel: `'${String(p.y).slice(2)}`, x: p.luck * 100, y: p.dWp * 100, label: Math.abs(p.luck) >= .15 || Math.abs(p.dWp) >= .35 ? `${p.mgr} '${String(p.y).slice(2)}` : "", tip: `<b>${esc(p.mgr)} ${p.y} → ${p.y + 1}</b><br>Win % ${pct(p.wp)} → ${pct(p.wpNext)}<br>Luck ${signed(p.luck * 100, 1)} pts of win % vs. points-based expectation` }));
+    return `<div class="card section"><div class="card-head"><h2>Regression to the mean</h2><p>What carries over from one season to the next? ${R.n} manager-seasons, 2015–${LAST}</p>${rf}</div>
       <div class="grid g2">
         <div>
           <div class="grid g3">
@@ -1392,7 +1409,7 @@
           <p>Teams that won 10+ points of win % more than their points deserved (${R.nLucky} of them) changed by <b>${signed(R.luckyNext * 100, 1)}</b> points of win % the next season. The ${R.nUnlucky} unluckiest changed by <b>${signed(R.unluckyNext * 100, 1)}</b>.</p>
           <p class="note">Luck here = actual win % minus the win % expected from points for and against (a Pythagorean formula with exponent ${R.k}, fitted to league history). r is the correlation (−1 to 1). With 10–12 teams and a yearly redraft, very little of one season predicts the next, so a big season is mostly worth enjoying while it lasts.</p>
         </div>
-        <div>${scatter(pts, { xLabel: "Luck this season (win % pts)", yLabel: "Change in win % next season", xFmt: v => v.toFixed(0), yFmt: v => v.toFixed(0), refX: 0, refY: 0, trend: true,
+        <div>${scatter(focusPts(pts, rsel), { xLabel: "Luck this season (win % pts)", yLabel: "Change in win % next season", xFmt: v => v.toFixed(0), yFmt: v => v.toFixed(0), refX: 0, refY: 0, trend: true,
           quads: ["Unlucky, then improved", "Lucky, kept rising", "Unlucky, got worse", "Lucky, then fell back"] })}</div>
       </div></div>`;
   }
@@ -1476,6 +1493,35 @@
     </div>`;
   }
 
+
+  /** Plain-language draft habits for a manager vs. the league. Each tag carries its numbers as a tooltip. */
+  function habitTags(hb, hl) {
+    const tags = [], n = hb.drafts;
+    const timing = (key, pos) => {
+      const v = hb[key], d = v != null ? v - hl[key] : null;
+      const tip = v != null ? `First ${pos} taken in round ${f1(v)} on average<br>League: round ${f1(hl[key])} · ${n} drafts` : `No ${pos} drafted in ${n} drafts`;
+      if (v == null) tags.push({ label: `Never drafts a ${pos === "DEF" ? "defense" : pos === "K" ? "kicker" : pos}`, tip });
+      else if (d >= 1.5) tags.push({ label: `Late ${pos}`, tip });
+      else if (d <= -1.5) tags.push({ label: `Early ${pos}`, tip });
+      else tags.push({ label: `${pos} on schedule`, tip, plain: true });
+    };
+    timing("firstQB", "QB"); timing("firstTE", "TE");
+    const st_ = (pos, word) => {
+      const c = hb["n" + pos] || 0, tip = `${f1(c)} ${word}s per draft · league ${f1(hl["n" + pos])}<br>${hb["first" + pos] ? `First one in round ${f1(hb["first" + pos])} on average` : `None drafted in ${n} drafts`}`;
+      if (!hb["first" + pos]) tags.push({ label: `Streams ${word}s`, tip: tip + "<br>Picks one up after the draft" });
+      else if (c < 0.6) tags.push({ label: `Usually streams ${word}s`, tip });
+      else if (hb["first" + pos] - hl["first" + pos] <= -1.5) tags.push({ label: `Early ${word}`, tip });
+      else tags.push({ label: `Drafts a ${word}`, tip, plain: true });
+    };
+    st_("K", "kicker"); st_("DEF", "defense");
+    const tip = `Rounds 1–5, per draft: ${f1(hb.rbEarly)} RBs (league ${f1(hl.rbEarly)}) and ${f1(hb.wrEarly)} WRs (league ${f1(hl.wrEarly)})`;
+    const dr = hb.rbEarly - hl.rbEarly, dw = hb.wrEarly - hl.wrEarly;
+    tags.push(dr >= .4 && dr >= dw ? { label: "RB-heavy start", tip } : dw >= .4 ? { label: "WR-heavy start", tip } : { label: "Balanced start", tip, plain: true });
+    const skill = ["RB", "WR"].map(pp => hb["n" + pp] - hl["n" + pp]).reduce((a, b) => a + b, 0);
+    if (skill >= 1) tags.push({ label: "Stacks RB/WR depth", tip: `${f1(hb.nRB + hb.nWR)} RBs + WRs per draft · league ${f1(hl.nRB + hl.nWR)}` });
+    return tags;
+  }
+
   function mgrExtras(k) {
     const lg = X.legacy && X.legacy.rows.find(r => r.mgr === k);
     const c1 = X.r1 && X.r1.career.find(c => c.mgr === k);
@@ -1505,11 +1551,13 @@
     <div class="grid g2 section">
       ${lg ? `<div class="card"><div class="card-head"><h2>Legacy by season</h2><p>Points earned each year · <a href="#/managers">how it's scored</a></p></div>
         ${stackbars(lg.seasons.slice().reverse().map(s => ({ label: String(s.year) + (s.inProgress ? "*" : ""), value: s.score, parts: s, tip: `<b>${s.year}${s.inProgress ? " (in progress)" : ""}</b> · ${f1(s.score)}<br>${LEG_KEYS.map(([kk, nn]) => `${nn}: ${f1(s[kk] || 0)}`).join("<br>")}${s.last ? `<br>Last place: ${f1(s.last)}` : ""}` })), LEG_KEYS)}${legLegend()}</div>` : ""}
-      <div class="card"><div class="card-head"><h2>Draft tendencies</h2><p>Position habits and first-round picks, 2015–${CUR}</p></div>
-        <div class="pill-row">${POS.filter(p => mix[p] || lgMix[p]).map(p => `<span class="badge" style="border-left:4px solid ${posVar(p)}">${p}: ${mix[p] || 0} <span class="sub">(${pct((mix[p] || 0) / (nMe || 1))} vs league ${pct((lgMix[p] || 0) / (nLg || 1))})</span></span>`).join("")}</div>
-        ${hb ? `<p><b>Habits over ${hb.drafts} full drafts (${X.habits.years[0]}–${X.habits.years[X.habits.years.length - 1]}):</b> first QB in round ${vs("firstQB")}, first TE in round ${vs("firstTE")}${hb.firstK ? `, kicker in round ${vs("firstK")}` : ""}${hb.firstDEF ? `, defense in round ${vs("firstDEF")}` : ""}. In rounds 1–5: ${vs("rbEarly")} RBs and ${vs("wrEarly")} WRs.</p>` : ""}
+      <div class="card"><div class="card-head"><h2>Draft tendencies</h2><p>${hb ? `${hb.drafts} full drafts, ${X.habits.years[0]}–${X.habits.years[X.habits.years.length - 1]} · hover a label for the numbers` : `First-round picks, 2015–${CUR}`}</p></div>
+        ${hb ? `<div class="pill-row">${habitTags(hb, hl).map(g => `<span class="badge tag${g.plain ? " plain" : ""}" data-tip="${g.tip}">${g.label}</span>`).join("")}</div>
+        <h3 style="margin-top:1rem">Players per draft, vs. the league</h3>
+        ${hbars(["QB", "RB", "WR", "TE", "K", "DEF"].map(pp => ({ label: `${pp} · ${f1(hb["n" + pp])}`, value: +(hb["n" + pp] - hl["n" + pp]).toFixed(1), tip: `<b>${pp}</b><br>${f1(hb["n" + pp])} per draft · league ${f1(hl["n" + pp])}` })), { diverging: true, fmt: v => sgn(v, 1), sdec: 1 })}
+        <p class="note">Bars show how many more (teal) or fewer (orange) players ${esc(k)} takes at each position than the league average, per 15-round draft. Keepers count as picks.</p>` : ""}
         ${sg.length ? `<p><b>Draft grade by season:</b> ${sg.map(r => `<a href="#/draft/${r.year}">${r.year}</a> ${gradePill(r.grade)}`).join(" ")}</p>` : ""}
-        ${first ? `<p><b>${CUR} draft:</b> first ${POS.filter(p => first[p]).sort((a, b) => first[a] - first[b]).map(p => `${p} in round ${first[p]}`).join(", ")}. ${POS.filter(p => full[p]).map(p => `${full[p].length} ${p}`).join(" · ")}.</p>` : ""}
+        <h3 style="margin-top:1rem">First-round picks</h3>
         ${table([
           { key: "year", label: "Year", align: "c" },
           { key: "pick", label: "Pick", fmt: p => p.pick || "—", align: "c", num: true },

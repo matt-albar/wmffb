@@ -304,6 +304,8 @@ def build(seasons, weekly, src, S, hist, managers, h2h_reg, h2h_po, pre2015_titl
                 hab[m]["rbEarly"].append(sum(p == "RB" for p in early))
                 hab[m]["wrEarly"].append(sum(p == "WR" for p in early))
                 hab[m]["qbs"].append(sum(p == "QB" for rnd, p in ps))
+                for pos in ("QB", "RB", "WR", "TE", "K", "DEF"):
+                    hab[m]["n" + pos].append(sum(p == pos for rnd, p in ps))
         habits = {m: {k: round(st.mean(v), 1) for k, v in d.items()} | {"drafts": len(d["rbEarly"])} for m, d in hab.items()}
         lg = defaultdict(list)
         for d in hab.values():

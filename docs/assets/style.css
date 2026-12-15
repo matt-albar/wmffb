@@ -247,3 +247,5 @@ select { font: inherit; font-size: .9rem; padding: .4rem .6rem; border-radius: 8
 .rival .names { font-weight: 600; }
 .rival .score { font-family: var(--serif, inherit); font-size: 1.15rem; margin: .15rem 0; }
 .h1ish { font-family: var(--serif, inherit); font-size: 1.6rem; margin: 0; }
+.badge.tag { border: 1px solid var(--series-1); font-weight: 600; cursor: help; }
+.badge.tag.plain { border-color: var(--border); font-weight: 400; color: var(--text-secondary); }
