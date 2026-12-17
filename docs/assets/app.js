@@ -293,7 +293,7 @@
     </div>
 
     ${seasonSection()}
-    <div class="card section">
+    <div class="card section" style="margin-top:2.75rem">
       <div class="card-head"><h2>Champions</h2><p>Click a season for standings, bracket and draft</p></div>
       <div class="timeline">
         ${champsByYear().reverse().map(c => c.champ ? `<a class="tl-item" href="#/seasons/${c.year}"><div class="y">${c.year}</div><div class="n">${esc(c.champ)}</div><div class="t">${esc(c.team)}</div></a>`
@@ -713,6 +713,10 @@
       <div class="card"><div class="card-head"><h2>Results</h2><div class="controls"><label class="sub" for="wkSel">Week</label><select id="wkSel">${weeks.slice().reverse().map(w => `<option ${w === wkSel ? "selected" : ""}>${w}</option>`).join("")}</select></div></div>
         <div class="scoreboard">${fin.filter(g => g.week === wkSel).map(match).join("")}</div></div>
     </div>
+    <div class="card section"><div class="card-head"><h2>Rosters</h2><div class="controls"><select id="rosterSel">${Object.keys(S.rosters).sort().map(m => `<option ${m === rm ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
+      <p class="sub">${esc(teamName(rm))} · sorted by season points (league scoring)</p>
+      ${hbars((S.rosters[rm] || []).map(([n, p, pts]) => ({ label: n.length > 18 ? n.slice(0, 17) + "…" : n, value: pts, color: posVar(p), tip: `<b>${esc(n)}</b> (${esc(p)})<br>${f1(pts)} season pts` })), { width: fullW(), fmt: f1 })}
+      ${posLegend()}</div>
     <div class="grid g2 section">
       <div class="card"><div class="card-head"><h2>Lineup efficiency</h2><p>Points scored ÷ best possible lineup, computed after the fact</p></div>
         ${table([
@@ -730,18 +734,7 @@
         ${S.trades.length ? S.trades.map(t => `<div class="trade"><div class="sub">Week ${t.week}</div><div class="trade-sides">${t.sides.map(s => `<div><b>${mlink(s.mgr)}</b> received<ul>${s.got.map(p => `<li>${esc(p)}</li>`).join("")}</ul><span class="sub">${f1(s.gotPts)} season pts from these players</span></div>`).join("")}</div></div>`).join("") : '<p class="empty">No trades yet.</p>'}
         <p class="note">Season points include weeks before the trade.</p>${tradeWinners()}</div>
     </div>
-    <div class="card section"><div class="card-head"><h2>Transactions</h2><p>Completed waiver claims, free-agent adds and trades</p></div>
-        ${table([
-          { key: "mgr", label: "Manager", fmt: x => mlink(x.mgr) },
-          { key: "waiver", label: "Waivers", align: "r", num: true }, { key: "fa", label: "Free agent", align: "r", num: true },
-          { key: "trade", label: "Trades", align: "r", num: true }, { key: "total", label: "Total adds", align: "r", num: true },
-        ], tx, { sort: "total" })}
-        <h3 style="margin-top:1rem">Most-added players</h3>
-        ${table([{ key: "player", label: "Player" }, { key: "pos", label: "Pos", fmt: x => `<span class="badge">${esc(x.pos)}</span>` }, { key: "n", label: "Times added", align: "r", num: true }, { key: "pts", label: "Season pts", fmt: x => f1(x.pts), align: "r", num: true }], S.topAdds.slice(0, 8), { sort: "n" })}</div>
-    <div class="card section"><div class="card-head"><h2>Rosters</h2><div class="controls"><select id="rosterSel">${Object.keys(S.rosters).sort().map(m => `<option ${m === rm ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
-      <p class="sub">${esc(teamName(rm))} · sorted by season points (league scoring)</p>
-      ${hbars((S.rosters[rm] || []).map(([n, p, pts]) => ({ label: n.length > 18 ? n.slice(0, 17) + "…" : n, value: pts, color: posVar(p), tip: `<b>${esc(n)}</b> (${esc(p)})<br>${f1(pts)} season pts` })), { width: fullW(), fmt: f1 })}
-      ${posLegend()}</div>`;
+`;
   }
 
   function injurySection(I) {

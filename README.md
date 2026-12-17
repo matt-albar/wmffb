@@ -8,7 +8,7 @@ No build step and no dependencies. GitHub Pages serves the `docs/` folder as-is.
 
 | Page | What's there |
 |---|---|
-| Home | Reigning champion and league tiles, then the full 2026 season from Sleeper: live scoreboard, standings with all-play record, luck, playoff odds and recent form, weekly results, lineup efficiency, injury luck, schedule swap, waiver-wire points and best pickups, trades with who won each, transactions and rosters. Champions timeline at the bottom. `#/season` still works |
+| Home | Reigning champion and league tiles, then the full 2026 season from Sleeper: live scoreboard, standings with all-play record, luck, playoff odds and recent form, weekly results, rosters, lineup efficiency, injury luck, schedule swap, waiver-wire points and best pickups, trades with who won each. Champions timeline at the bottom. `#/season` still works |
 | Seasons | Every season 2010–present: standings, playoff bracket, consolation games, PF-vs-PA scatter, and a draft-grades table (grade, points vs. ADP, starters drafted, final finish) (first round of the draft for 2015–2016, which have no full board) |
 | Managers | Career cards, the **legacy score** (total and per season), all-play records and schedule luck, and a dynasty / drought tracker. Each profile adds legacy by season, all-play by season, full-draft grade, per-season draft grades, position habits (when they take a QB, TE, kicker and defense, RBs vs. WRs early), first-round picks, keepers, playoff clutch, close-game record, finish by season, rivalries, weekly-score stats and team names |
 | Head-to-Head | Regular-season and playoff win/loss heatmap, a lookup for any two managers, and rivalry cards (most played, most lopsided, dead even, playoff rivalries) |
