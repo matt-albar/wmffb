@@ -91,7 +91,8 @@
   }
   /** Horizontal bars. items: [{label, value, tip}]; diverging -> pos/neg colors around 0. */
   function hbars(items, { width = halfW(), fmt = f1, diverging = false, color = "var(--series-1)", min = null, sdec = 2 } = {}) {
-    const rowH = 26, barH = 14, labelW = 78, valW = 56, top = 6;
+    const rowH = 26, barH = 14, valW = 56, top = 6;
+    const labelW = Math.max(78, Math.min(170, 12 + 7 * Math.max(0, ...items.map(d => String(d.label).length))));
     const H = top + items.length * rowH + 18;
     const vals = items.map(d => d.value);
     let lo = min != null ? min : Math.min(0, ...vals), hi = Math.max(0, ...vals);
@@ -795,65 +796,75 @@
   }
 
   function pageRetro(arg) {
-    const R = S && S.retro;
-    if (!R) return `<div class="page-head"><div><h1>Draft retrospective</h1><p>No ADP data yet.</p></div></div>`;
-    const P = R.picks, mine = P.filter(p => !p.keeper);
-    const pk = d => `${d.round}.${String(d.slot).padStart(2, "0")}`;
+    const R = S && S.retro, D = X.drafts;
+    if (!R && !D) return `<div class="page-head"><div><h1>Draft retrospective</h1><p>No ADP data yet.</p></div></div>`;
     const sg = (v, d = 0) => v == null ? "—" : signed(v, d);
-    const ptip = d => `<b>${esc(d.player)}</b> (${esc(d.pos)}) · ${esc(d.mgr)}<br>Pick ${d.pick} · ADP ${f1(d.adp)}<br>${f1(d.pts)} pts vs ${f1(d.expPts)} expected for ${esc(d.pos)}${d.adpPos} by ADP`;
-    const top = mine.slice().sort((a, b) => b.pov - a.pov);
-    const fell = mine.filter(d => d.ddv != null).sort((a, b) => b.ddv - a.ddv);
-    const M = R.managers, best = M[0];
-    const sel = M.some(m => m.mgr === arg) ? arg : (sessionStorage.getItem("retroMgr") || "Matt");
-    setTimeout(() => { const el = document.getElementById("retroSel"); el && el.addEventListener("change", () => { sessionStorage.setItem("retroMgr", el.value); location.hash = "#/retro/" + encodeURIComponent(el.value); }); });
-    const gradeCls = g => `grade g${g}`;
+    // one shape for every season: Sleeper retro for the current year, ClickyDraft-graded boards before it
+    const years = [...(R ? [S.season] : []), ...(D ? Object.keys(D.years).map(Number).sort((a, b) => b - a) : [])];
+    const yr = years.includes(+sessionStorage.getItem("retroYear")) ? +sessionStorage.getItem("retroYear") : years[0];
+    const cur = R && yr === S.season;
+    let P, M, size;
+    if (cur) {
+      P = R.picks.filter(p => !p.keeper); M = R.managers; size = Math.max(...R.picks.map(p => p.slot));
+    } else {
+      const d = D.years[yr]; size = d.size;
+      P = d.picks.filter(p => !p[3] && p[11] != null).map(([round, pick, , , player, pos, nfl, mgr, adp, pts, posRank, pov]) =>
+        ({ round, pick, slot: pick - (round - 1) * size, player, pos, nfl, mgr, adp, pts, posRank, pov, ddv: adp != null ? +(pick - adp).toFixed(1) : null }));
+      const cap = size * 3, gr = {}; D.seasons.filter(r => r.year === yr).forEach(r => gr[r.mgr] = r);
+      const by = {}; P.forEach(p => (by[p.mgr] = by[p.mgr] || []).push(p));
+      M = Object.entries(by).map(([mgr, l]) => {
+        const dd = l.filter(p => p.ddv != null).map(p => Math.max(-cap, Math.min(cap, p.ddv)));
+        const s = l.slice().sort((a, b) => b.pov - a.pov);
+        return { mgr, picks: l.length, pov: +l.reduce((a, p) => a + p.pov, 0).toFixed(1), hits: l.filter(p => p.pov > 0).length,
+          ddv: dd.length ? dd.reduce((a, v) => a + v, 0) / dd.length : 0, reaches: dd.filter(v => v <= -size).length, falls: dd.filter(v => v >= size).length,
+          best: s[0].player, worst: s[s.length - 1].player, grade: gr[mgr] ? gr[mgr].grade : null, z: gr[mgr] ? gr[mgr].z : 0 };
+      }).sort((a, b) => b.pov - a.pov);
+    }
+    const top = P.slice().sort((a, b) => b.pov - a.pov);
+    const fell = P.filter(d => d.ddv != null).sort((a, b) => b.ddv - a.ddv), reach = fell[fell.length - 1];
+    const mgrs = M.map(m => m.mgr).sort();
+    const sel = mgrs.includes(arg) ? arg : mgrs.includes(sessionStorage.getItem("retroMgr")) ? sessionStorage.getItem("retroMgr") : mgrs.includes("Matt") ? "Matt" : mgrs[0];
+    setTimeout(() => {
+      const el = document.getElementById("retroSel"); el && el.addEventListener("change", () => { sessionStorage.setItem("retroMgr", el.value); location.hash = "#/retro/" + encodeURIComponent(el.value); });
+      const ye = document.getElementById("retroYear"); ye && ye.addEventListener("change", () => { sessionStorage.setItem("retroYear", ye.value); const sy = scrollY; route(); scrollTo(0, sy); });
+    });
+    const pk = d => `${d.round}.${String(d.slot).padStart(2, "0")}`;
+    const ptip = d => `<b>${esc(d.player)}</b> (${esc(d.pos)}) · ${esc(d.mgr)}<br>Pick ${d.pick} · ADP ${f1(d.adp)}<br>${f1(d.pts)} pts${cur ? ` vs ${f1(d.expPts)} expected for ${esc(d.pos)}${d.adpPos} by ADP` : ""} · ${sg(d.pov)} vs ADP`;
     const pickCols = extra => [
       { key: "pick", label: "Pick", fmt: pk, align: "c", num: true, ascFirst: true, sortVal: d => d.pick },
-      { key: "player", label: "Player", fmt: d => `${esc(d.player)} <span class="badge">${esc(d.pos)}</span>${d.keeper ? ' <span class="badge">K</span>' : ""}` },
+      { key: "player", label: "Player", fmt: d => `${esc(d.player)} <span class="badge">${esc(d.pos)}</span>` },
       ...(extra ? [{ key: "mgr", label: "Manager", fmt: d => mlink(d.mgr) }] : []),
       { key: "adp", label: "ADP", fmt: d => f1(d.adp), align: "r", num: true, ascFirst: true },
       { key: "ddv", label: "Draft-day", fmt: d => sg(d.ddv), align: "r", num: true, title: "Pick minus ADP: + means he fell to you, − means a reach" },
       { key: "pts", label: "Pts", fmt: d => f1(d.pts), align: "r", num: true },
-      { key: "expPts", label: "Expected", fmt: d => f1(d.expPts), align: "r", num: true, title: "What players drafted at his position with a similar ADP scored" },
-      { key: "pov", label: "vs ADP", fmt: d => sg(d.pov), align: "r", num: true, title: "Points minus expected points" },
+      ...(cur ? [{ key: "expPts", label: "Expected", fmt: d => f1(d.expPts), align: "r", num: true, title: "What players drafted at his position with a similar ADP scored" }] : []),
+      { key: "pov", label: "vs ADP", fmt: d => sg(d.pov), align: "r", num: true, title: cur ? "Points minus expected points" : "Value over a replacement starter minus what players around his ADP produced" },
     ];
-    return `<div class="page-head"><div><h1>Draft retrospective</h1><p>Every pick of every draft since 2017, every first round since 2015, every keeper since 2024, and the ${S.season} draft so far, graded against where the market expected each player to go.</p></div></div>
+    const method = cur
+      ? `ADP is Sleeper's preseason half-PPR average draft position. Expected points = the average of drafted players at the same position within ${R.window} spots in ADP order. Points are through week ${S.lastFinalWeek}.`
+      : `ADP is Fantasy Football Calculator's 12-team ${yr >= 2018 ? "half-PPR" : "average of PPR and standard"} ADP. vs ADP = points over a replacement-level starter, minus what the players around his ADP produced (any position), the same grading as the full-draft report card and graded board.`;
+    return `<div class="page-head"><div><h1>Draft retrospective</h1><p>Every pick of every draft since 2017, graded against where the market expected each player to go.</p></div></div>
     ${fullDraftSection()}
-    ${r1Section()}
-    ${keeperHistSection()}
-    <div class="page-head section"><div><h2 class="h1ish">${S.season}: every pick</h2><p>ADP is Sleeper's preseason half-PPR average draft position, the same scoring we play. Points are through week ${S.lastFinalWeek}.</p></div></div>
-    <div class="grid g4">
-      <div class="card tile"><div class="label">Best draft</div><div class="value">${esc(best.mgr)}</div><div class="detail">${sg(best.pov)} pts over ADP · grade ${best.grade}</div></div>
-      <div class="card tile"><div class="label">Best pick vs ADP</div><div class="value">${esc(top[0].player)}</div><div class="detail">${esc(top[0].mgr)} · pick ${top[0].pick}, ADP ${f1(top[0].adp)} · ${sg(top[0].pov)}</div></div>
-      <div class="card tile"><div class="label">Worst pick vs ADP</div><div class="value">${esc(top[top.length - 1].player)}</div><div class="detail">${esc(top[top.length - 1].mgr)} · pick ${top[top.length - 1].pick} · ${sg(top[top.length - 1].pov)}</div></div>
-      <div class="card tile"><div class="label">Biggest reach</div><div class="value">${esc(fell[fell.length - 1].player)}</div><div class="detail">${esc(fell[fell.length - 1].mgr)} · pick ${fell[fell.length - 1].pick}, ADP ${f1(fell[fell.length - 1].adp)}</div></div>
-    </div>
-    <div class="card section"><div class="card-head"><h2>Report card</h2><p>Drafted picks only (keepers are below) · sortable</p></div>
+    <div class="page-head section"><div><h2 class="h1ish">Draft by season</h2><p>${method}</p></div><div class="controls">${yearSel("retroYear", "retroYear", years, yr)}</div></div>
+    <div class="card section"><div class="card-head"><h2>${yr} report card</h2><p>Drafted picks only, keepers excluded · sortable</p></div>
       ${table([
-        { key: "grade", label: "Grade", fmt: m => `<span class="${gradeCls(m.grade)}">${m.grade}</span>`, align: "c", sortVal: m => m.z },
+        { key: "grade", label: "Grade", fmt: m => gradePill(m.grade), align: "c", sortVal: m => m.z },
         { key: "mgr", label: "Manager", fmt: m => `<a href="#/retro/${encodeURIComponent(m.mgr)}">${esc(m.mgr)}</a>` },
         { key: "pov", label: "Pts over ADP", fmt: m => sg(m.pov), align: "r", num: true },
         { key: "hits", label: "Beat ADP", fmt: m => `${m.hits} of ${m.picks}`, align: "r", num: true },
-        { key: "ddv", label: "Avg draft-day value", fmt: m => sg(m.ddv, 1), align: "r", num: true, title: "Average pick minus ADP (capped at ±" + R.ddvCap + "): + means players fell to you" },
+        { key: "ddv", label: "Avg draft-day value", fmt: m => sg(m.ddv, 1), align: "r", num: true, title: "Average pick minus ADP (capped at 3 rounds either way): + means players fell to you" },
         { key: "reaches", label: "Reaches", align: "r", num: true, title: "Picks taken a round or more before ADP" },
         { key: "falls", label: "Steals", align: "r", num: true, title: "Picks taken a round or more after ADP" },
         { key: "best", label: "Best pick" }, { key: "worst", label: "Worst pick" },
       ], M, { sort: "pov" })}
-      <p class="note">Grades are on a curve: A is a standard deviation or more above the league average for points over ADP, B a third of one above, C within a third, D below, F a full standard deviation below. Injuries count: a hurt early pick scores well under his ADP expectation.</p></div>
-    <div class="card section"><div class="card-head"><h2>Points over ADP expectation</h2><p>Sum across each manager's drafted picks</p></div>
-        ${hbars(M.map(m => ({ label: m.mgr, value: m.pov, tip: `<b>${esc(m.mgr)}</b> · grade ${m.grade}<br>${sg(m.pov)} pts vs ADP expectation<br>${m.hits} of ${m.picks} picks beat their ADP<br>Best: ${esc(m.best)} · worst: ${esc(m.worst)}` })), { diverging: true, sdec: 0 })}
-        <div class="legend"><span><i style="background:var(--pos)"></i>Beat ADP</span><span><i style="background:var(--neg)"></i>Fell short</span></div></div>
+      <p class="note">Grades are on a curve within the season: A is a standard deviation or more above the league average for points over ADP, B a third of one above, C within a third, D below, F a full standard deviation below. Injuries count: a hurt early pick scores well under his ADP expectation.${reach ? ` Biggest reach: ${esc(reach.player)} (${esc(reach.mgr)}, pick ${reach.pick}, ADP ${f1(reach.adp)}).` : ""}</p></div>
     <div class="grid g2 section">
       <div class="card"><div class="card-head"><h2>Best picks vs. ADP</h2></div>${table(pickCols(true), top.slice(0, 10), { sort: "pov" })}</div>
       <div class="card"><div class="card-head"><h2>Worst picks vs. ADP</h2></div>${table(pickCols(true), top.slice(-10).reverse(), { sort: "pov", asc: true })}</div>
     </div>
-    <div class="card section"><div class="card-head"><h2>Keepers vs. ADP</h2><p>Keeper slot vs. where the player would have gone</p></div>
-      ${table(pickCols(true), P.filter(p => p.keeper), { sort: "ddv" })}
-      <p class="note">For keepers, draft-day value is the discount: a keeper in the pick-69 slot with a 9.2 ADP saved about 60 picks.</p></div>
-    <div class="card section"><div class="card-head"><h2>Every pick, by manager</h2><div class="controls"><select id="retroSel">${M.map(m => m.mgr).sort().map(m => `<option ${m === sel ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
-      ${hbars(P.filter(p => p.mgr === sel).map(d => ({ label: d.player.length > 16 ? d.player.slice(0, 15) + "…" : d.player, value: d.pov, tip: ptip(d) + (d.keeper ? "<br>KEEPER" : "") })), { width: fullW(), diverging: true, sdec: 0 })}
-      ${table(pickCols(false), P.filter(p => p.mgr === sel), { sort: "pick", asc: true })}
-      <p class="note">Expected points = the average of drafted players at the same position within ${R.window} spots in ADP order. ADP source: ${esc(R.source)}.</p></div>`;
+    <div class="card section"><div class="card-head"><h2>Every pick, by manager</h2><div class="controls"><select id="retroSel" aria-label="Manager">${mgrs.map(m => `<option ${m === sel ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
+      ${hbars(P.filter(p => p.mgr === sel).sort((a, b) => a.pick - b.pick).map(d => ({ label: d.player, value: d.pov, tip: ptip(d) })), { width: fullW(), diverging: true, sdec: 0 })}
+      ${table(pickCols(false), P.filter(p => p.mgr === sel), { sort: "pick", asc: true })}</div>`;
   }
 
   function pageDraft(arg) {
@@ -1052,7 +1063,7 @@
     const yrs = Object.keys(D.years).map(Number).sort((a, b) => b - a);
     const y0 = yrs[yrs.length - 1], y1 = yrs[0];
     const ySel = +sessionStorage.getItem("gradeYear") || y1;
-    const st = D.steals[0], bu = D.busts[0], top = D.topDrafter;
+    const top = D.topDrafter;
     const pk = r => `${r.round}.${String(r.pick - (r.round - 1) * D.years[r.year].size).padStart(2, "0")}`;
     const pcols = [
       { key: "year", label: "Year", align: "c" },
@@ -1068,13 +1079,7 @@
     const sz = D.seasons.filter(r => r.wp != null);
     const [dqf, dqsel] = mgrFilter("dqMgr", [...new Set(sz.map(r => r.mgr))].sort());
     const dqMine = dqsel && sz.filter(r => r.mgr === dqsel);
-    return `<div class="grid g4">
-      <div class="card tile"><div class="label">Best drafter, ${y0}–${y1}</div><div class="value">${esc(C[0].mgr)}</div><div class="detail">${sgn(C[0].perDraft)} pts vs ADP per draft · grade ${C[0].grade}</div></div>
-      <div class="card tile"><div class="label">Best pick after round 3</div><div class="value">${esc(st.player)}</div><div class="detail">${esc(st.mgr)} ${st.year} · round ${st.round} · ${sgn(st.pov)}</div></div>
-      <div class="card tile"><div class="label">Worst early pick</div><div class="value">${esc(bu.player)}</div><div class="detail">${esc(bu.mgr)} ${bu.year} · round ${bu.round} · ${sgn(bu.pov)}</div></div>
-      <div class="card tile"><div class="label">Does drafting win?</div><div class="value num">r = ${f2(D.rWp)}</div><div class="detail">The season's best drafter made the playoffs ${top.playoffs} of ${top.n} times and won ${top.titles} title${top.titles === 1 ? "" : "s"}</div></div>
-    </div>
-    <div class="grid g2 section">
+    return `<div class="grid g2">
       <div class="card"><div class="card-head"><h2>Full-draft report card</h2><p>Every pick, ${y0}–${y1}, vs. ADP</p></div>
         ${table([
           { key: "grade", label: "Grade", fmt: c => gradePill(c.grade), align: "c", sortVal: c => c.z },
@@ -1093,17 +1098,16 @@
           { xLabel: "Draft quality (z-score within season)", yLabel: "Win %", xFmt: f1, yFmt: v => v + "%", refX: 0, refY: 50, trend: true,
             quads: ["Weak draft, won anyway", "Strong draft, won", "Weak draft, lost", "Strong draft, lost anyway"] })}
         ${dqMine ? `<p><b>${esc(dqsel)}:</b> ${dqMine.length} drafts, average draft ${sgn(dqMine.reduce((a, r) => a + r.z, 0) / dqMine.length, 2)} std. devs vs. that season, ${pct(dqMine.reduce((a, r) => a + r.wp, 0) / dqMine.length)} average win %. Best draft: ${(m => `${m.year} (${m.grade}, finished ${ord(m.final)})`)(dqMine.slice().sort((a, b) => b.z - a.z)[0])}.</p>` : ""}
-        <p class="note">r = ${f2(D.rWp)}: drafting well helps, but trades, waivers, injuries and schedule decide more of the season. Champions' draft rank that season: ${D.champRanks.map(c => `${c.mgr} '${String(c.year).slice(2)} #${c.rank}`).join(", ")}.</p></div>
+        <p class="note">r = ${f2(D.rWp)}: drafting well helps, but trades, waivers, injuries and schedule decide more of the season. The season's best drafter made the playoffs ${top.playoffs} of ${top.n} times and won ${top.titles} title${top.titles === 1 ? "" : "s"}. Champions' draft rank that season: ${D.champRanks.map(c => `${c.mgr} '${String(c.year).slice(2)} #${c.rank}`).join(", ")}.</p></div>
     </div>
     <div class="card section"><div class="card-head"><h2>Graded draft board</h2><div class="controls">${yearSel("gradeYear", "gradeYear", yrs, ySel)}</div></div>
       ${histBoard(ySel, "value")}
       <div class="legend"><span><i style="background:var(--pos)"></i>Beat ADP</span><span><i style="background:var(--neg)"></i>Fell short</span><span><i style="background:var(--surface-2)"></i>Keeper (not graded)</span><span>Stronger shade = bigger gap · left edge = position</span></div>
       <p class="note">Header shows each manager's draft grade for the season, curved within that year. Boards from ClickyDraft.</p></div>
     <div class="grid g2 section">
-      <div class="card"><div class="card-head"><h2>Best picks after round 3</h2><p>${y0}–${y1}</p></div>${table(pcols, D.steals, { sort: "pov" })}</div>
-      <div class="card"><div class="card-head"><h2>Biggest busts, rounds 1–4</h2><p>${y0}–${y1}</p></div>${table(pcols, D.busts, { sort: "pov", asc: true })}</div>
-    </div>
-    <div class="page-head section"><div><h2 class="h1ish">First rounds, 2015–${CUR}</h2></div></div>`;
+      <div class="card"><div class="card-head"><h2>Best picks after round 3</h2><p>${y0}–${y1}</p></div>${table(pcols, D.steals.slice(0, 10), { sort: "pov" })}</div>
+      <div class="card"><div class="card-head"><h2>Biggest busts, rounds 1–4</h2><p>${y0}–${y1}</p></div>${table(pcols, D.busts.slice(0, 10), { sort: "pov", asc: true })}</div>
+    </div>`;
   }
 
 
@@ -1158,70 +1162,6 @@
         ], D.tiers)}</div>
       </div>
       <p class="note">In our half-PPR scoring, a top-12 RB outscores a top-12 WR by ${f1(half[0].gap)} points a game, the two are even in the second tier, and ${flip >= 0 ? `from the ${["first", "second", "third", "fourth", "fifth", "sixth"][flip]} tier down WRs score more` : "RBs keep the edge"}. So the RB premium is real but only at the very top: an elite back is worth a first-round pick, while depth is cheaper at WR. Full PPR erases even the top-tier edge; standard scoring widens it. Players ranked by season points in each format, then averaged per game played. Source: Sleeper season stats. From the RB vs. WR study in the league's Research folder, extended to ${R.years[0]}–${R.years[1]}.</p></div>`;
-  }
-
-  function r1Section() {
-    const R = X.r1; if (!R) return "";
-    const done = R.picks.filter(p => p.pov != null && !p.inProgress);
-    const C = R.career.filter(c => c.n >= 3);
-    const best = done.slice().sort((a, b) => b.pov - a.pov), hits = done.filter(p => p.hit === "hit").length, busts = done.filter(p => p.hit === "bust").length;
-    const yrs = [...new Set(R.picks.map(p => p.year))].sort((a, b) => b - a);
-    const cols = all => [
-      ...(all ? [{ key: "year", label: "Year", align: "c" }] : []),
-      { key: "pick", label: "Pick", fmt: p => p.pick || "—", align: "c", num: true, ascFirst: true },
-      { key: "player", label: "Player", fmt: p => `${esc(p.player)} <span class="badge">${esc(p.pos)}</span>` },
-      { key: "mgr", label: "Manager", fmt: p => mlink(p.mgr) },
-      { key: "adp", label: "ADP", fmt: p => f1(p.adp), align: "r", num: true, ascFirst: true },
-      { key: "pts", label: "Pts", fmt: p => f1(p.pts), align: "r", num: true },
-      { key: "posRank", label: "Finish", fmt: posRk, align: "r", ascFirst: true },
-      { key: "pov", label: "vs ADP", fmt: p => sgn(p.pov), align: "r", num: true, title: "Value over replacement minus what players drafted around his ADP produced" },
-      { key: "grade", label: "Grade", fmt: p => gradePill(p.grade), align: "c", sortVal: p => p.pov },
-    ];
-    return `<div class="grid g4">
-      <div class="card tile"><div class="label">Best first-round drafter</div><div class="value">${esc(C[0].mgr)}</div><div class="detail">${sgn(C[0].avg, 1)} per pick over ${C[0].n} seasons · grade ${C[0].grade}</div></div>
-      <div class="card tile"><div class="label">Best round-1 pick</div><div class="value">${esc(best[0].player)}</div><div class="detail">${esc(best[0].mgr)} ${best[0].year} · pick ${best[0].pick || "—"} · ${sgn(best[0].pov)}</div></div>
-      <div class="card tile"><div class="label">Worst round-1 pick</div><div class="value">${esc(best[best.length - 1].player)}</div><div class="detail">${esc(best[best.length - 1].mgr)} ${best[best.length - 1].year} · pick ${best[best.length - 1].pick || "—"} · ${sgn(best[best.length - 1].pov)}</div></div>
-      <div class="card tile"><div class="label">Hit rate</div><div class="value num">${pct(hits / done.length)}</div><div class="detail">${hits} of ${done.length} first-rounders finished as starters at their position · ${busts} busts</div></div>
-    </div>
-    <div class="card section"><div class="card-head"><h2>First-round report card</h2><p>2015–${yrs[1] || LAST}, every manager's round-1 pick vs. ADP</p></div>
-        ${table([
-          { key: "grade", label: "Grade", fmt: c => gradePill(c.grade), align: "c", sortVal: c => c.z },
-          { key: "mgr", label: "Manager", fmt: c => mlink(c.mgr) },
-          { key: "n", label: "Picks", align: "r", num: true },
-          { key: "avg", label: "Avg vs ADP", fmt: c => sgn(c.avg, 1), align: "r", num: true },
-          { key: "hits", label: "Hit/bust", fmt: c => `${c.hits}/${c.busts}`, align: "r", num: true },
-          { key: "avgPick", label: "Avg slot", fmt: c => f1(c.avgPick), align: "r", num: true },
-          { key: "best", label: "Best", fmt: c => `${esc(c.best.player)} <span class="sub">'${String(c.best.year).slice(2)}</span>`, sortVal: c => c.best.pov },
-          { key: "worst", label: "Worst", fmt: c => `${esc(c.worst.player)} <span class="sub">'${String(c.worst.year).slice(2)}</span>`, sortVal: c => -c.worst.pov },
-        ], C, { sort: "grade" })}
-        <p class="note">Grades are on a curve, after pulling small samples toward average (as if every manager had 5 extra average picks). Hit = top 12 at RB/WR or top 6 at QB/TE. Bust = outside the top 30 (RB/WR) or top 15 (QB/TE).</p></div>
-    <div class="grid g2 section">
-      <div class="card"><div class="card-head"><h2>Best first-round picks ever</h2></div>${table(cols(true), best.slice(0, 10), { sort: "pov" })}</div>
-      <div class="card"><div class="card-head"><h2>Worst first-round picks ever</h2></div>${table(cols(true), best.slice(-10).reverse(), { sort: "pov", asc: true })}</div>
-    </div>
-      <p class="note">Value = season points minus a replacement-level starter at the position (QB${R.repl.QB}, RB${R.repl.RB}, WR${R.repl.WR}, TE${R.repl.TE}), using league scoring: full PPR in 2015, half-PPR since. Expected = the average value of the players around his ADP (${R.window} spots either side, any position), so a pick is judged against what the market's alternatives produced. ADP: Fantasy Football Calculator 12-team (half-PPR from 2018; PPR and standard averaged for 2015–17); Sleeper for ${CUR}. Season stats: Sleeper. Pick order and every round for 2017–2025 come from the ClickyDraft boards. 2015–2016 only survive as NFL.com's round 1, and 2016's pick order wasn't saved. ${CUR} is through week ${S ? S.lastFinalWeek : "—"}.</p>`;
-  }
-
-  function keeperHistSection() {
-    const K = X.keepers; if (!K || !K.list.length) return "";
-    const yrs = [...new Set(K.list.map(k => k.year))];
-    return `<div class="grid g2 section">
-      <div class="card"><div class="card-head"><h2>Keeper value, ${yrs[0]}–${yrs[yrs.length - 1]}</h2><p>Points over what the round you paid usually produces</p></div>
-        ${hbars(K.byMgr.map(r => ({ label: r.mgr, value: r.pov, tip: `<b>${esc(r.mgr)}</b><br>${r.n} keepers · ${sgn(r.pov)} over their round<br>Avg ${sgn(r.surplus, 1)} rounds of discount vs ADP<br>Best: ${esc(r.best.player)} ${r.best.year}` })), { diverging: true, sdec: 0 })}
-        <p class="note">A keeper's round expectation is the average value of players with an ADP at that slot. Keeping a stud in round 10 can be worth hundreds of points. ${CUR} keepers are through week ${S ? S.lastFinalWeek : "—"}.</p></div>
-      <div class="card"><div class="card-head"><h2>Every keeper</h2><p>From the Keeper Eligibility sheet</p></div>
-        <div class="table-wrap" style="max-height:520px">${table([
-          { key: "year", label: "Year", align: "c" },
-          { key: "mgr", label: "Manager", fmt: k => mlink(k.mgr) },
-          { key: "player", label: "Player", fmt: k => `${esc(k.player)} <span class="badge">${esc(k.pos)}</span>` },
-          { key: "round", label: "Cost", fmt: k => "R" + k.round, align: "r", num: true, ascFirst: true },
-          { key: "adpRound", label: "ADP rd", fmt: k => k.adpRound ? "R" + k.adpRound : "undrafted", align: "r", num: true, ascFirst: true, title: "Round the market drafted him in that year" },
-          { key: "surplus", label: "Rounds saved", fmt: k => sgn(k.surplus), align: "r", num: true },
-          { key: "pts", label: "Pts", fmt: k => f1(k.pts), align: "r", num: true },
-          { key: "pov", label: "vs round", fmt: k => sgn(k.pov), align: "r", num: true },
-        ], K.list, { sort: "pov" })}</div>
-        <p class="note">2023 and earlier keeper picks weren't recorded in the sheet.</p></div>
-    </div>`;
   }
 
   function titlesSection() {
