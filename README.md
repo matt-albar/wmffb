@@ -8,9 +8,8 @@ No build step and no dependencies. GitHub Pages serves the `docs/` folder as-is.
 
 | Page | What's there |
 |---|---|
-| 2026 Season | Live scoreboard straight from Sleeper, standings with recent form, weekly results, lineup efficiency, injury luck with the biggest hits, schedule swap, waiver-wire points and best pickups, trades with who won each, transactions and rosters |
-| Home | Reigning champion, current-season table with all-play record, luck and playoff odds, legacy-score leaders, and a champions timeline |
-| Seasons | Every season 2010–present: standings, playoff bracket, consolation games, PF-vs-PA scatter, and each manager's draft grade (first round of the draft for 2015–2016, which have no full board) |
+| Home | Reigning champion and league tiles, then the full 2026 season from Sleeper: live scoreboard, standings with all-play record, luck, playoff odds and recent form, weekly results, lineup efficiency, injury luck, schedule swap, waiver-wire points and best pickups, trades with who won each, transactions and rosters. Champions timeline at the bottom. `#/season` still works |
+| Seasons | Every season 2010–present: standings, playoff bracket, consolation games, PF-vs-PA scatter, and a draft-grades table (grade, points vs. ADP, starters drafted, final finish) (first round of the draft for 2015–2016, which have no full board) |
 | Managers | Career cards, the **legacy score** (total and per season), all-play records and schedule luck, and a dynasty / drought tracker. Each profile adds legacy by season, all-play by season, full-draft grade, per-season draft grades, position habits (when they take a QB, TE, kicker and defense, RBs vs. WRs early), first-round picks, keepers, playoff clutch, close-game record, finish by season, rivalries, weekly-score stats and team names |
 | Head-to-Head | Regular-season and playoff win/loss heatmap, a lookup for any two managers, and rivalry cards (most played, most lopsided, dead even, playoff rivalries) |
 | Records | Sortable all-time leaderboard, single-season and single-week records, weekly high/low-score counts, most points in a loss and fewest in a win, title games, playoff blowouts and nail-biters |

@@ -103,9 +103,10 @@ main { max-width: 1180px; margin: 0 auto; padding: 2rem 1.5rem 3rem; outline: no
 .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .g32 { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.g-stand { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); }
 @media (max-width: 1180px) { .brand-text small { display: none; } .tabs a { padding: .4rem .5rem; font-size: .82rem; } }
 @media (max-width: 760px) { .topbar { padding: 0 .9rem; gap: .6rem; } .brand-text { display: none; } .tabs { justify-content: flex-start; } }
-@media (max-width: 900px) { .g32 { grid-template-columns: 1fr; } .g3, .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g2 { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .g32, .g-stand { grid-template-columns: 1fr; } .g3, .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g2 { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .g3, .g4 { grid-template-columns: 1fr; } .brand-text small { display: none; } }
 .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.15rem 1.3rem; box-shadow: var(--shadow); min-width: 0; }
 .card + .card { margin-top: 0; }

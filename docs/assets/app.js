@@ -266,8 +266,6 @@
     const s = seasonOf(LAST), ct = s.teams.find(t => t.final === 1);
     const fin = s.games.find(g => g.round === "Fantasy Super Bowl");
     const loser = fin ? (fin.a === s.champion ? fin.b : fin.a) : s.runnerUp;
-    const cs = currentStandings();
-    const w = L.weekly[CUR];
     const active = L.managers.filter(m => m.active && m.seasons15);
     const mostTitles = active.slice().sort((a, b) => titlesTotal(b) - titlesTotal(a))[0];
     const bestPct = active.filter(m => m.seasons15 >= 5).sort((a, b) => b.pct - a.pct)[0];
@@ -294,21 +292,7 @@
       </div>
     </div>
 
-    ${w ? `<div class="card section">
-      <div class="card-head"><h2>${CUR} season so far</h2><p>Through week ${w.regWeeksPlayed} · playoff odds as of week ${w.playoff_odds ? w.playoff_odds.Matt.length : "—"} (Stats Corner) · <a href="#/season">live scores &amp; more →</a></p></div>
-      ${table([
-        { key: "rk", label: "#", fmt: (x, i) => i + 1, noSort: true },
-        { key: "mgr", label: "Manager", fmt: x => mlink(x.mgr) },
-        { key: "w", label: "Record", fmt: x => rec(x.w, x.l), align: "r", num: true },
-        { key: "pf", label: "PF", fmt: x => f2(x.pf), align: "r", num: true },
-        { key: "avg", label: "Avg", fmt: x => f1(x.avg), align: "r", num: true },
-        { key: "allPlayPct", label: "All-play", fmt: x => `${x.allPlayW}-${x.allPlayL}`, align: "r", num: true, title: "Record if you played every team every week" },
-        { key: "luck", label: "Luck", fmt: x => signed(x.luck), align: "r", num: true, title: "Actual wins minus all-play expected wins" },
-        { key: "odds", label: "Playoff odds", fmt: x => x.odds == null ? "—" : x.odds + "%", align: "r", num: true },
-      ], cs, { rowClass: (x, i) => i === 5 ? "playoff-line" : "" })}
-    </div>` : ""}
-
-    ${legacySection(false)}
+    ${seasonSection()}
     <div class="card section">
       <div class="card-head"><h2>Champions</h2><p>Click a season for standings, bracket and draft</p></div>
       <div class="timeline">
@@ -335,7 +319,7 @@
         { key: "rk", label: "#", fmt: (x, i) => i + 1, noSort: true }, { key: "mgr", label: "Manager", fmt: x => mlink(x.mgr) },
         { key: "w", label: "W-L", fmt: x => rec(x.w, x.l), align: "r", num: true }, { key: "pf", label: "PF", fmt: x => f2(x.pf), align: "r", num: true },
         { key: "high", label: "High", fmt: x => f2(x.high), align: "r", num: true }, { key: "low", label: "Low", fmt: x => f2(x.low), align: "r", num: true },
-      ], cs, { rowClass: (x, i) => i === 5 ? "playoff-line" : "" })}<p class="note"><a href="#/season">Full ${y} season page (Sleeper) →</a> · <a href="#/analytics/${y}">${y} analytics →</a></p></div>`;
+      ], cs, { rowClass: (x, i) => i === 5 ? "playoff-line" : "" })}<p class="note"><a href="#/">Full ${y} season on Home (Sleeper) →</a> · <a href="#/analytics/${y}">${y} analytics →</a></p></div>`;
     }
     const s = seasonOf(y);
     const champGames = s.games.filter(g => g.kind === "champ");
@@ -378,7 +362,14 @@
         </div>
         <div class="card">
           ${X.drafts && X.drafts.years[y] ? `<div class="card-head"><h2>Draft grades</h2><p>Every pick vs. ADP</p></div>
-          <div class="pill-row">${X.drafts.seasons.filter(r => r.year === y).sort((a, b) => a.rank - b.rank).map(r => `<span class="badge">${mlink(r.mgr)} ${gradePill(r.grade)} <span class="sub">${sgn(r.pov)}</span></span>`).join("")}</div>
+          ${table([
+            { key: "rank", label: "#", align: "c", num: true, ascFirst: true },
+            { key: "mgr", label: "Manager", fmt: r => mlink(r.mgr) },
+            { key: "grade", label: "Grade", fmt: r => gradePill(r.grade), align: "c", sortVal: r => r.z },
+            { key: "pov", label: "Pts vs ADP", fmt: r => sgn(r.pov), align: "r", num: true },
+            { key: "starters", label: "Starters", align: "r", num: true, title: "Drafted players who finished as starters (top 12 RB/WR, top 6 QB/TE/K/DEF)" },
+            { key: "final", label: "Finished", fmt: r => ord(r.final) + (r.champ ? " 🏆" : ""), align: "r", num: true, ascFirst: true },
+          ], X.drafts.seasons.filter(r => r.year === y), { sort: "rank", asc: true })}
           <p class="note"><a href="#/draft/${y}">Full ${y} draft, graded →</a></p>` : `<div class="card-head"><h2>First round of the draft</h2></div>
           ${table([
             { key: "pick", label: "Pick", fmt: x => x.pick || "—", align: "c", num: true },
@@ -674,11 +665,12 @@
     }
   }
 
-  function pageSeason(arg) {
-    if (!S) return `<p class="empty">No Sleeper data loaded.</p>`;
+  function seasonSection() {
+    if (!S) return "";
     const fin = S.games.filter(g => g.final);
     const weeks = [...new Set(fin.map(g => g.week))].sort((a, b) => a - b);
-    const wkSel = +arg || weeks[weeks.length - 1];
+    const wkSel = weeks.includes(+sessionStorage.getItem("wkSel")) ? +sessionStorage.getItem("wkSel") : weeks[weeks.length - 1];
+    const cs = {}; currentStandings().forEach(x => cs[x.mgr] = x);
     const form = m => fin.filter(g => g.a === m || g.b === m).sort((x, y) => y.week - x.week).slice(0, 5)
       .map(g => { const me = g.a === m ? g.ap : g.bp, op = g.a === m ? g.bp : g.ap; return me > op ? "W" : me < op ? "L" : "T"; }).reverse();
     const stand = S.standings.slice().sort((a, b) => b.w - a.w || b.pf - a.pf);
@@ -691,13 +683,13 @@
     const rm = sessionStorage.getItem("rosterMgr") || "Matt";
     setTimeout(() => {
       loadLive();
-      const ws = document.getElementById("wkSel"); ws && ws.addEventListener("change", () => location.hash = "#/season/" + ws.value);
+      const ws = document.getElementById("wkSel"); ws && ws.addEventListener("change", () => { sessionStorage.setItem("wkSel", ws.value); const y = scrollY; route(); scrollTo(0, y); });
       const rs = document.getElementById("rosterSel"); rs && rs.addEventListener("change", () => { sessionStorage.setItem("rosterMgr", rs.value); const y = scrollY; route(); scrollTo(0, y); });
     });
     const match = g => { const aw = g.ap > g.bp; return `<div class="match"><div class="label">Margin ${f2(Math.abs(g.ap - g.bp))}</div>
       <div class="side ${aw ? "win" : ""}"><span>${mlink(g.a)} <span class="sub">${esc(teamName(g.a))}</span></span><span class="num">${f2(g.ap)}</span></div>
       <div class="side ${!aw ? "win" : ""}"><span>${mlink(g.b)} <span class="sub">${esc(teamName(g.b))}</span></span><span class="num">${f2(g.bp)}</span></div></div>`; };
-    return `<div class="page-head"><div><h1>${S.season} season</h1><p>Live from our <a href="https://sleeper.com/leagues/${S.leagueId}/matchup" target="_blank" rel="noopener">Sleeper league</a>. Stats through week ${S.lastFinalWeek} (data pulled ${esc(S.fetched)}). The scoreboard below is live.</p></div></div>
+    return `<div class="page-head section"><div><h2 class="h1ish">${S.season} season</h2><p>Live from our <a href="https://sleeper.com/leagues/${S.leagueId}/matchup" target="_blank" rel="noopener">Sleeper league</a>. Stats through week ${S.lastFinalWeek} (data pulled ${esc(S.fetched)}). The scoreboard below is live.</p></div></div>
     <div class="grid g4">
       <div class="card tile"><div class="label">Leader</div><div class="value">${esc(stand[0].mgr)}</div><div class="detail">${rec(stand[0].w, stand[0].l, stand[0].t)} · ${esc(stand[0].team)}</div></div>
       <div class="card tile"><div class="label">Most points</div><div class="value">${esc(stand.slice().sort((a, b) => b.pf - a.pf)[0].mgr)}</div><div class="detail">${f2(stand.slice().sort((a, b) => b.pf - a.pf)[0].pf)} PF</div></div>
@@ -705,7 +697,7 @@
       <div class="card tile"><div class="label">Busiest on waivers</div><div class="value">${esc(busiest.mgr)}</div><div class="detail">${busiest.total} adds (waiver + free agent)</div></div>
     </div>
     <div class="card section" id="liveBox"></div>
-    <div class="grid g32 section">
+    <div class="grid g32 g-stand section">
       <div class="card"><div class="card-head"><h2>Standings</h2><p>Top 6 make the playoffs (weeks ${S.playoffWeekStart}–17)</p></div>
         ${table([
           { key: "rk", label: "#", fmt: (x, i) => i + 1, noSort: true },
@@ -713,6 +705,9 @@
           { key: "w", label: "W-L", fmt: x => rec(x.w, x.l, x.t), align: "r", num: true },
           { key: "pf", label: "PF", fmt: x => f2(x.pf), align: "r", num: true },
           { key: "pa", label: "PA", fmt: x => f2(x.pa), align: "r", num: true },
+          { key: "ap", label: "All-play", fmt: x => cs[x.mgr] ? `${cs[x.mgr].allPlayW}-${cs[x.mgr].allPlayL}` : "—", sortVal: x => cs[x.mgr] ? cs[x.mgr].allPlayW : 0, align: "r", num: true, title: "Record if you played every team every week" },
+          { key: "luck", label: "Luck", fmt: x => cs[x.mgr] ? signed(cs[x.mgr].luck) : "—", sortVal: x => cs[x.mgr] ? cs[x.mgr].luck : 0, align: "r", num: true, title: "Actual wins minus all-play expected wins" },
+          { key: "odds", label: "Odds", fmt: x => cs[x.mgr] && cs[x.mgr].odds != null ? cs[x.mgr].odds + "%" : "—", sortVal: x => cs[x.mgr] ? cs[x.mgr].odds : 0, align: "r", num: true, title: "Playoff odds (Stats Corner)" },
           { key: "form", label: "Last 5", fmt: x => form(x.mgr).map(r => `<span class="form ${r}">${r}</span>`).join(""), noSort: true },
         ], stand, { rowClass: (x, i) => i === 5 ? "playoff-line" : "" })}</div>
       <div class="card"><div class="card-head"><h2>Results</h2><div class="controls"><label class="sub" for="wkSel">Week</label><select id="wkSel">${weeks.slice().reverse().map(w => `<option ${w === wkSel ? "selected" : ""}>${w}</option>`).join("")}</select></div></div>
@@ -1383,10 +1378,10 @@
   // ---------- router ----------
   function route() {
     const [, page = "", arg = ""] = (location.hash || "#/").split("/");
-    const map = { "": pageHome, season: pageSeason, seasons: pageSeasons, managers: arg ? pageManager : pageManagers, h2h: pageH2H, records: pageRecords, analytics: pageAnalytics, draft: pageDraftHistory, retro: pageDraftHistory };
+    const map = { "": pageHome, season: pageHome, seasons: pageSeasons, managers: arg ? pageManager : pageManagers, h2h: pageH2H, records: pageRecords, analytics: pageAnalytics, draft: pageDraftHistory, retro: pageDraftHistory };
     const fn = map[page] || pageHome;
     app.innerHTML = fn(decodeURIComponent(arg));
-    document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#/" + (page === "retro" ? "draft" : page)));
+    document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#/" + ({ retro: "draft", season: "" }[page] ?? page)));
     const ms = document.getElementById("mgrSel"); ms && ms.addEventListener("change", () => location.hash = "#/managers/" + ms.value);
     tip.classList.remove("show");
   }
