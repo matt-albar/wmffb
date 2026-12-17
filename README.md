@@ -16,7 +16,7 @@ No build step and no dependencies. GitHub Pages serves the `docs/` folder as-is.
 | Records | Sortable all-time leaderboard, single-season and single-week records, weekly high/low-score counts, most points in a loss and fewest in a win, title games, playoff blowouts and nail-biters |
 | Analytics | Scoring vs. consistency, power rankings, weekly heatmap and playoff odds for seasons with weekly scores; draft slot vs. finish, where titles come from, regression to the mean, playoff clutch, close games, and transactions vs. winning (including whether playoff teams make more moves). Scatterplots with one dot per manager-season have a manager filter |
 | Draft & Keepers | Full 2026 Sleeper draft board, 2026 keepers, past draft boards 2017–2025, and draft research: RB vs. WR value by scoring format, positions by round 2017–2026, when each position goes first, and whether early defenses and kickers pay off |
-| Draft Retro | Full-draft report card 2017–2025 (career and per-season grades, draft quality vs. win %, a graded board for each year, best late picks and worst early busts), first-round report card with the best and worst first-round picks since 2015, keeper value, and the 2026 draft pick by pick (report card, best and worst picks vs. ADP, keepers, every pick by manager) |
+| Draft Retro | Full-draft report card 2017–2025 (career grades, draft quality vs. win %, a graded board for each year, best late picks and worst early busts), the best and worst first-round picks since 2015 with the first-round hit rate (first-round grades are on manager profiles), keeper value and every keeper, and the 2026 draft (report card, best and worst picks vs. ADP, every pick by manager) |
 
 ## Data sources
 
