@@ -379,7 +379,7 @@
         <div class="card">
           ${X.drafts && X.drafts.years[y] ? `<div class="card-head"><h2>Draft grades</h2><p>Every pick vs. ADP</p></div>
           <div class="pill-row">${X.drafts.seasons.filter(r => r.year === y).sort((a, b) => a.rank - b.rank).map(r => `<span class="badge">${mlink(r.mgr)} ${gradePill(r.grade)} <span class="sub">${sgn(r.pov)}</span></span>`).join("")}</div>
-          <p class="note"><a href="#/draft/${y}">Full ${y} draft board →</a> · <a href="#/retro">how grades work</a></p>` : `<div class="card-head"><h2>First round of the draft</h2></div>
+          <p class="note"><a href="#/draft/${y}">Full ${y} draft, graded →</a></p>` : `<div class="card-head"><h2>First round of the draft</h2></div>
           ${table([
             { key: "pick", label: "Pick", fmt: x => x.pick || "—", align: "c", num: true },
             { key: "player", label: "Player" },
@@ -638,7 +638,11 @@
     ${regressionSection()}
     ${clutchSection()}
     ${closeSection()}
-    ${txnSection()}`;
+    ${txnSection()}
+    <div class="page-head section"><div><h2 class="h1ish">Draft research</h2><p>Questions from the league's Research folder, answered with every draft since 2017.</p></div></div>
+    ${researchRbWrSection()}
+    ${researchTrendsSection()}
+    ${researchDstSection()}`;
   }
 
   // ---------- current season (Sleeper) ----------
@@ -795,12 +799,13 @@
     `;
   }
 
-  function pageRetro(arg) {
+  function pageDraftHistory(arg) {
     const R = S && S.retro, D = X.drafts;
-    if (!R && !D) return `<div class="page-head"><div><h1>Draft retrospective</h1><p>No ADP data yet.</p></div></div>`;
+    if (!R && !D) return `<div class="page-head"><div><h1>Draft history</h1><p>No ADP data yet.</p></div></div>`;
     const sg = (v, d = 0) => v == null ? "—" : signed(v, d);
     // one shape for every season: Sleeper retro for the current year, ClickyDraft-graded boards before it
     const years = [...(R ? [S.season] : []), ...(D ? Object.keys(D.years).map(Number).sort((a, b) => b - a) : [])];
+    if (years.includes(+arg)) sessionStorage.setItem("retroYear", arg);
     const yr = years.includes(+sessionStorage.getItem("retroYear")) ? +sessionStorage.getItem("retroYear") : years[0];
     const cur = R && yr === S.season;
     let P, M, size;
@@ -825,10 +830,10 @@
     const mgrs = M.map(m => m.mgr).sort();
     const sel = mgrs.includes(arg) ? arg : mgrs.includes(sessionStorage.getItem("retroMgr")) ? sessionStorage.getItem("retroMgr") : mgrs.includes("Matt") ? "Matt" : mgrs[0];
     setTimeout(() => {
-      const el = document.getElementById("retroSel"); el && el.addEventListener("change", () => { sessionStorage.setItem("retroMgr", el.value); location.hash = "#/retro/" + encodeURIComponent(el.value); });
+      const el = document.getElementById("retroSel"); el && el.addEventListener("change", () => { sessionStorage.setItem("retroMgr", el.value); location.hash = "#/draft/" + encodeURIComponent(el.value); });
       const ye = document.getElementById("retroYear"); ye && ye.addEventListener("change", () => { sessionStorage.setItem("retroYear", ye.value); const sy = scrollY; route(); scrollTo(0, sy); });
     });
-    const pk = d => `${d.round}.${String(d.slot).padStart(2, "0")}`;
+    const pk = d => `${d.round}.${String(d.pick - (d.round - 1) * size).padStart(2, "0")}`;
     const ptip = d => `<b>${esc(d.player)}</b> (${esc(d.pos)}) · ${esc(d.mgr)}<br>Pick ${d.pick} · ADP ${f1(d.adp)}<br>${f1(d.pts)} pts${cur ? ` vs ${f1(d.expPts)} expected for ${esc(d.pos)}${d.adpPos} by ADP` : ""} · ${sg(d.pov)} vs ADP`;
     const pickCols = extra => [
       { key: "pick", label: "Pick", fmt: pk, align: "c", num: true, ascFirst: true, sortVal: d => d.pick },
@@ -840,16 +845,22 @@
       ...(cur ? [{ key: "expPts", label: "Expected", fmt: d => f1(d.expPts), align: "r", num: true, title: "What players drafted at his position with a similar ADP scored" }] : []),
       { key: "pov", label: "vs ADP", fmt: d => sg(d.pov), align: "r", num: true, title: cur ? "Points minus expected points" : "Value over a replacement starter minus what players around his ADP produced" },
     ];
+    let board;
+    if (cur) {
+      const slots = {}; R.picks.filter(p => p.round === 1).forEach(p => slots[p.slot] = p.mgr);
+      const gr = {}; R.managers.forEach(m => gr[m.mgr] = m);
+      board = histBoard(yr, "value", { size, slots, picks: R.picks.map(p => [p.round, p.pick, p.slot, p.keeper ? 1 : 0, p.player, p.pos, p.nfl, p.mgr, p.adp, p.pts, p.posRank, p.pov]) }, gr);
+    } else board = histBoard(yr, "value");
+    const K = X.keepers ? X.keepers.list.filter(k => k.year === yr) : [];
     const method = cur
       ? `ADP is Sleeper's preseason half-PPR average draft position. Expected points = the average of drafted players at the same position within ${R.window} spots in ADP order. Points are through week ${S.lastFinalWeek}.`
       : `ADP is Fantasy Football Calculator's 12-team ${yr >= 2018 ? "half-PPR" : "average of PPR and standard"} ADP. vs ADP = points over a replacement-level starter, minus what the players around his ADP produced (any position), the same grading as the full-draft report card and graded board.`;
-    return `<div class="page-head"><div><h1>Draft retrospective</h1><p>Every pick of every draft since 2017, graded against where the market expected each player to go.</p></div></div>
-    ${fullDraftSection()}
-    <div class="page-head section"><div><h2 class="h1ish">Draft by season</h2><p>${method}</p></div><div class="controls">${yearSel("retroYear", "retroYear", years, yr)}</div></div>
+    return `<div class="page-head"><div><h1>Draft history</h1><p>Every pick of every draft since 2017, graded against where the market expected each player to go. Pick a season below; the all-time view is at the bottom.</p></div><div class="controls">${yearSel("retroYear", "retroYear", years, yr)}</div></div>
+    <p class="note">${method}</p>
     <div class="card section"><div class="card-head"><h2>${yr} report card</h2><p>Drafted picks only, keepers excluded · sortable</p></div>
       ${table([
         { key: "grade", label: "Grade", fmt: m => gradePill(m.grade), align: "c", sortVal: m => m.z },
-        { key: "mgr", label: "Manager", fmt: m => `<a href="#/retro/${encodeURIComponent(m.mgr)}">${esc(m.mgr)}</a>` },
+        { key: "mgr", label: "Manager", fmt: m => `<a href="#/draft/${encodeURIComponent(m.mgr)}">${esc(m.mgr)}</a>` },
         { key: "pov", label: "Pts over ADP", fmt: m => sg(m.pov), align: "r", num: true },
         { key: "hits", label: "Beat ADP", fmt: m => `${m.hits} of ${m.picks}`, align: "r", num: true },
         { key: "ddv", label: "Avg draft-day value", fmt: m => sg(m.ddv, 1), align: "r", num: true, title: "Average pick minus ADP (capped at 3 rounds either way): + means players fell to you" },
@@ -858,43 +869,29 @@
         { key: "best", label: "Best pick" }, { key: "worst", label: "Worst pick" },
       ], M, { sort: "pov" })}
       <p class="note">Grades are on a curve within the season: A is a standard deviation or more above the league average for points over ADP, B a third of one above, C within a third, D below, F a full standard deviation below. Injuries count: a hurt early pick scores well under his ADP expectation.${reach ? ` Biggest reach: ${esc(reach.player)} (${esc(reach.mgr)}, pick ${reach.pick}, ADP ${f1(reach.adp)}).` : ""}</p></div>
+    <div class="card section"><div class="card-head"><h2>${yr} draft board, graded</h2><p>Hover any pick · number = season points · vs ADP after the dot</p></div>
+      ${board}
+      <div class="legend"><span><i style="background:var(--pos)"></i>Beat ADP</span><span><i style="background:var(--neg)"></i>Fell short</span><span><i style="background:var(--surface-2)"></i>Keeper (not graded)</span><span>Stronger shade = bigger gap · left edge = position</span></div>
+      <p class="note">Header shows each manager's draft grade for the season. ${cur ? "Board from Sleeper." : "Board from ClickyDraft."}</p></div>
     <div class="grid g2 section">
       <div class="card"><div class="card-head"><h2>Best picks vs. ADP</h2></div>${table(pickCols(true), top.slice(0, 10), { sort: "pov" })}</div>
       <div class="card"><div class="card-head"><h2>Worst picks vs. ADP</h2></div>${table(pickCols(true), top.slice(-10).reverse(), { sort: "pov", asc: true })}</div>
     </div>
     <div class="card section"><div class="card-head"><h2>Every pick, by manager</h2><div class="controls"><select id="retroSel" aria-label="Manager">${mgrs.map(m => `<option ${m === sel ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
       ${hbars(P.filter(p => p.mgr === sel).sort((a, b) => a.pick - b.pick).map(d => ({ label: d.player, value: d.pov, tip: ptip(d) })), { width: fullW(), diverging: true, sdec: 0 })}
-      ${table(pickCols(false), P.filter(p => p.mgr === sel), { sort: "pick", asc: true })}</div>`;
+      ${table(pickCols(false), P.filter(p => p.mgr === sel), { sort: "pick", asc: true })}</div>
+    ${K.length ? `<div class="card section"><div class="card-head"><h2>${yr} keepers</h2><p>${K.length} players kept · from the Keeper Eligibility sheet</p></div>
+      ${table([
+        { key: "mgr", label: "Manager", fmt: k => mlink(k.mgr) },
+        { key: "player", label: "Player", fmt: k => `${esc(k.player)} <span class="badge">${esc(k.pos)}</span>` },
+        { key: "round", label: "Round cost", fmt: k => "R" + k.round, align: "r", num: true, ascFirst: true },
+        { key: "pts", label: "Season pts", fmt: k => f1(k.pts), align: "r", num: true },
+        { key: "posRank", label: "Finish", fmt: posRk, align: "r", ascFirst: true },
+      ], K, { sort: "mgr", asc: true })}</div>` : `<p class="note">${yr} keepers weren't recorded; the keeper sheet starts in 2024.</p>`}
+    ${fullDraftSection()}`;
   }
 
-  function pageDraft(arg) {
-    const D = S ? S.draft : [];
-    const keepers = D.filter(d => d.keeper);
-    const rounds = S ? S.draftRounds : 0;
-    const slotMgr = {}; D.filter(d => d.round === 1).forEach(d => slotMgr[d.slot] = d.mgr);
-    const cell = d => `<td class="dcell ${d.keeper ? "keeper" : ""}" style="border-left-color:${posVar(d.pos)}" data-tip="<b>${esc(d.player)}</b> · ${esc(d.pos)} ${esc(d.nfl)}<br>Pick ${d.round}.${String(d.slot).padStart(2, "0")} (#${d.pick}) · ${esc(d.mgr)}${d.keeper ? " · KEEPER" : ""}<br>Drafted ${esc(d.pos)}${d.posDraft} · scoring ${esc(d.pos)}${d.posRank} · ${f1(d.pts)} pts"><span class="dn">${esc(d.player)}</span><span class="sub">${esc(d.pos)} · ${f0(d.pts)}${d.keeper ? " · K" : ""}</span></td>`;
-    const HY = X.drafts ? Object.keys(X.drafts.years).map(Number).sort((a, b) => b - a) : [];
-    if (HY.includes(+arg)) sessionStorage.setItem("boardYear", arg);
-    const bY = +sessionStorage.getItem("boardYear") || HY[0];
-    const pastBoards = HY.length ? `<div class="card section" id="pastBoards"><div class="card-head"><h2>Past draft boards</h2><p>Every pick, ${HY[HY.length - 1]}–${HY[0]}, from ClickyDraft · hover any pick · number = season points</p><div class="controls">${yearSel("boardYear", "boardYear", HY, bY)}</div></div>
-      ${histBoard(bY, "pos")}${posLegend()}
-      <p class="note">${bY >= 2024 ? "K = keeper. " : ""}For grades vs. ADP, see the graded board on <a href="#/retro">Draft Retro</a>.</p></div>` : "";
-    if (HY.includes(+arg)) setTimeout(() => { const el = document.getElementById("pastBoards"); el && el.scrollIntoView(); });
-    return `<div class="page-head"><div><h1>Draft &amp; keepers</h1><p>The ${CUR} draft from Sleeper (${rounds}-round snake, 2 keepers per team), with grades on Draft Retro. Full boards go back to ${HY[HY.length - 1] || 2015} (ClickyDraft), and first rounds to 2015 (NFL.com).</p></div></div>
-    ${S ? `<div class="card"><div class="card-head"><h2>${CUR} draft board</h2><p>Hover any pick · <b>K</b> = keeper · left edge color = position · number = season points</p></div>
-      <div class="table-wrap board"><table><thead><tr><th>Rd</th>${Array.from({ length: 12 }, (_, i) => `<th>${esc(slotMgr[i + 1] || "Slot " + (i + 1))}</th>`).join("")}</tr></thead><tbody>
-      ${Array.from({ length: rounds }, (_, r) => `<tr><td class="c num"><b>${r + 1}</b></td>${Array.from({ length: 12 }, (_, s) => { const d = D.find(x => x.round === r + 1 && x.slot === s + 1); return d ? cell(d) : "<td></td>"; }).join("")}</tr>`).join("")}
-      </tbody></table></div>${posLegend()}
-      <p class="note">Grades for this draft, pick by pick, are on <a href="#/retro">Draft Retro</a>.</p></div>
-    <div class="card section"><div class="card-head"><h2>${CUR} keepers</h2><p>${keepers.length} players kept, matched from the keeper sheet to Sleeper draft slots</p></div>
-      ${table([{ key: "mgr", label: "Manager", fmt: x => mlink(x.mgr) }, { key: "player", label: "Player" }, { key: "pos", label: "Pos", fmt: x => `<span class="badge">${esc(x.pos)}</span>` }, { key: "round", label: "Round cost", align: "r", num: true }, { key: "pts", label: "Season pts", fmt: x => f1(x.pts), align: "r", num: true }, { key: "value", label: "Value", fmt: x => (x.value > 0 ? "+" : "") + x.value, align: "r", num: true }], keepers, { sort: "pts" })}</div>` : ""}
-    ${pastBoards}
-    <div class="page-head section"><div><h2 class="h1ish">Draft research</h2><p>Questions from the league's Research folder, answered with every draft since 2017.</p></div></div>
-    ${researchRbWrSection()}
-    ${researchTrendsSection()}
-    ${researchDstSection()}
-    `;
-  }
+
 
   // ---------- league-history extras (LEAGUE.extra) ----------
   const X = L.extra || {};
@@ -1036,11 +1033,11 @@
 
   // ---------- full drafts 2017-2025 (ClickyDraft) ----------
   /** One historical draft board. mode "pos" colors only the position edge; "value" also shades each cell by points vs ADP. */
-  function histBoard(y, mode) {
-    const d = X.drafts && X.drafts.years[y]; if (!d) return "";
+  function histBoard(y, mode, d = X.drafts && X.drafts.years[y], gr = null) {
+    if (!d) return "";
     const n = d.size, rounds = Math.max(...d.picks.map(p => p[0]));
     const at = {}; d.picks.forEach(p => at[p[0] + "|" + p[2]] = p);
-    const gr = {}; X.drafts.seasons.filter(r => r.year === +y).forEach(r => gr[r.mgr] = r);
+    if (!gr) { gr = {}; X.drafts.seasons.filter(r => r.year === +y).forEach(r => gr[r.mgr] = r); }
     const cell = p => {
       const [rnd, pick, , kp, name, pos, nfl, mgr, adp, pts, rk, pov] = p;
       const graded = mode === "value" && pov != null && !kp;
@@ -1062,7 +1059,6 @@
     const C = D.career.filter(c => c.drafts >= 3);
     const yrs = Object.keys(D.years).map(Number).sort((a, b) => b - a);
     const y0 = yrs[yrs.length - 1], y1 = yrs[0];
-    const ySel = +sessionStorage.getItem("gradeYear") || y1;
     const top = D.topDrafter;
     const pk = r => `${r.round}.${String(r.pick - (r.round - 1) * D.years[r.year].size).padStart(2, "0")}`;
     const pcols = [
@@ -1079,7 +1075,8 @@
     const sz = D.seasons.filter(r => r.wp != null);
     const [dqf, dqsel] = mgrFilter("dqMgr", [...new Set(sz.map(r => r.mgr))].sort());
     const dqMine = dqsel && sz.filter(r => r.mgr === dqsel);
-    return `<div class="grid g2">
+    return `<div class="page-head section"><div><h2 class="h1ish">All-time, ${y0}–${y1}</h2><p>Every non-keeper pick of every ClickyDraft board, graded against ADP.</p></div></div>
+    <div class="grid g2">
       <div class="card"><div class="card-head"><h2>Full-draft report card</h2><p>Every pick, ${y0}–${y1}, vs. ADP</p></div>
         ${table([
           { key: "grade", label: "Grade", fmt: c => gradePill(c.grade), align: "c", sortVal: c => c.z },
@@ -1100,10 +1097,6 @@
         ${dqMine ? `<p><b>${esc(dqsel)}:</b> ${dqMine.length} drafts, average draft ${sgn(dqMine.reduce((a, r) => a + r.z, 0) / dqMine.length, 2)} std. devs vs. that season, ${pct(dqMine.reduce((a, r) => a + r.wp, 0) / dqMine.length)} average win %. Best draft: ${(m => `${m.year} (${m.grade}, finished ${ord(m.final)})`)(dqMine.slice().sort((a, b) => b.z - a.z)[0])}.</p>` : ""}
         <p class="note">r = ${f2(D.rWp)}: drafting well helps, but trades, waivers, injuries and schedule decide more of the season. The season's best drafter made the playoffs ${top.playoffs} of ${top.n} times and won ${top.titles} title${top.titles === 1 ? "" : "s"}. Champions' draft rank that season: ${D.champRanks.map(c => `${c.mgr} '${String(c.year).slice(2)} #${c.rank}`).join(", ")}.</p></div>
     </div>
-    <div class="card section"><div class="card-head"><h2>Graded draft board</h2><div class="controls">${yearSel("gradeYear", "gradeYear", yrs, ySel)}</div></div>
-      ${histBoard(ySel, "value")}
-      <div class="legend"><span><i style="background:var(--pos)"></i>Beat ADP</span><span><i style="background:var(--neg)"></i>Fell short</span><span><i style="background:var(--surface-2)"></i>Keeper (not graded)</span><span>Stronger shade = bigger gap · left edge = position</span></div>
-      <p class="note">Header shows each manager's draft grade for the season, curved within that year. Boards from ClickyDraft.</p></div>
     <div class="grid g2 section">
       <div class="card"><div class="card-head"><h2>Best picks after round 3</h2><p>${y0}–${y1}</p></div>${table(pcols, D.steals.slice(0, 10), { sort: "pov" })}</div>
       <div class="card"><div class="card-head"><h2>Biggest busts, rounds 1–4</h2><p>${y0}–${y1}</p></div>${table(pcols, D.busts.slice(0, 10), { sort: "pov", asc: true })}</div>
@@ -1383,17 +1376,17 @@
           { key: "grade", label: "Grade", fmt: p => gradePill(p.grade), align: "c", sortVal: p => p.pov },
         ], picks, { sort: "year" })}
         ${kp.length ? `<h3 style="margin-top:1rem">Keepers</h3><div class="pill-row">${kp.map(x => `<span class="badge">${x.year}: ${esc(x.player)} (R${x.round}) ${sgn(x.pov)}</span>`).join("")}</div>` : ""}
-        <p class="note">Grades and "vs ADP" are explained on the <a href="#/retro">Draft Retro</a> page.</p></div>
+        <p class="note">Grades and "vs ADP" are explained on the <a href="#/draft">Draft History</a> page.</p></div>
     </div>`;
   }
 
   // ---------- router ----------
   function route() {
     const [, page = "", arg = ""] = (location.hash || "#/").split("/");
-    const map = { "": pageHome, season: pageSeason, seasons: pageSeasons, managers: arg ? pageManager : pageManagers, h2h: pageH2H, records: pageRecords, analytics: pageAnalytics, draft: pageDraft, retro: pageRetro };
+    const map = { "": pageHome, season: pageSeason, seasons: pageSeasons, managers: arg ? pageManager : pageManagers, h2h: pageH2H, records: pageRecords, analytics: pageAnalytics, draft: pageDraftHistory, retro: pageDraftHistory };
     const fn = map[page] || pageHome;
     app.innerHTML = fn(decodeURIComponent(arg));
-    document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#/" + page));
+    document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#/" + (page === "retro" ? "draft" : page)));
     const ms = document.getElementById("mgrSel"); ms && ms.addEventListener("change", () => location.hash = "#/managers/" + ms.value);
     tip.classList.remove("show");
   }
