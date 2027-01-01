@@ -73,7 +73,8 @@
   // ---------- charts (SVG) ----------
   // charts render at their real on-screen width so 11px text stays 11px
   const mainW = () => Math.min(1180, document.documentElement.clientWidth) - 40;
-  const fullW = () => Math.max(300, mainW() - 38);
+  const small = () => document.documentElement.clientWidth <= 560;
+  const fullW = () => small() ? Math.max(240, document.documentElement.clientWidth - 66) : Math.max(300, mainW() - 38);
   const halfW = () => document.documentElement.clientWidth <= 900 ? fullW() : Math.max(300, (mainW() - 16) / 2 - 38);
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   function niceTicks(min, max, n = 5) {
@@ -125,8 +126,11 @@
     const y = v => { const t = (v - lo) / (hi - lo || 1); return invert ? m.t + t * (height - m.t - m.b) : height - m.b - t * (height - m.t - m.b); };
     let s = `<svg viewBox="0 0 ${width} ${height}" role="img">`;
     niceTicks(lo, hi, 5).forEach(t => { s += `<line class="gridline" x1="${m.l}" x2="${width - m.r}" y1="${y(t)}" y2="${y(t)}"/><text x="${m.l - 6}" y="${y(t) + 4}" text-anchor="end">${yFmt(t)}</text>`; });
-    const every = Math.ceil(n / 12);
-    xLabels.forEach((lb, i) => { if (i % every === 0 || i === n - 1) s += `<text x="${x(i)}" y="${height - 6}" text-anchor="middle">${esc(lb)}</text>`; });
+    // phones: only as many labels as fit, and no last label jammed against the one before it
+    const wide = Math.max(...xLabels.map(l => String(l).length)) * 6.5 + 12;
+    const every = Math.ceil(n / (small() ? Math.max(2, Math.min(12, Math.floor((width - m.l - m.r) / wide))) : 12));
+    const lastFits = !small() || (n - 1) % every >= every * 0.75;
+    xLabels.forEach((lb, i) => { if (i % every === 0 || (i === n - 1 && lastFits)) s += `<text x="${x(i)}" y="${height - 6}" text-anchor="middle">${esc(lb)}</text>`; });
     if (yLabel) s += `<text x="${m.l}" y="${m.t - 1}" text-anchor="start">${esc(yLabel)}</text>`;
     const order = series.slice().sort((a, b) => (a.key === highlight) - (b.key === highlight));
     order.forEach(se => {
@@ -857,7 +861,7 @@
         { key: "best", label: "Best pick" }, { key: "worst", label: "Worst pick" },
       ], M, { sort: "pov" })}
       <p class="note">Grades are on a curve within the season: A is a standard deviation or more above the league average for points over ADP, B a third of one above, C within a third, D below, F a full standard deviation below. Injuries count: a hurt early pick scores well under his ADP expectation.${reach ? ` Biggest reach: ${esc(reach.player)} (${esc(reach.mgr)}, pick ${reach.pick}, ADP ${f1(reach.adp)}).` : ""}</p></div>
-    <div class="card section"><div class="card-head"><h2>${yr} draft board, graded</h2><p>Hover any pick · number = season points · vs ADP after the dot</p></div>
+    <div class="card section"><div class="card-head"><h2>${yr} draft board, graded</h2><p>Hover or tap any pick · number = season points · vs ADP after the dot</p></div>
       ${board}
       <div class="legend"><span><i style="background:var(--pos)"></i>Beat ADP</span><span><i style="background:var(--neg)"></i>Fell short</span><span><i style="background:var(--surface-2)"></i>Keeper (not graded)</span><span>Stronger shade = bigger gap · left edge = position</span></div>
       <p class="note">Header shows each manager's draft grade for the season. ${cur ? "Board from Sleeper." : "Board from ClickyDraft."}</p></div>
@@ -1348,7 +1352,7 @@
     <div class="grid g2 section">
       ${lg ? `<div class="card"><div class="card-head"><h2>Legacy by season</h2><p>Points earned each year · <a href="#/managers">how it's scored</a></p></div>
         ${stackbars(lg.seasons.slice().reverse().map(s => ({ label: String(s.year) + (s.inProgress ? "*" : ""), value: s.score, parts: s, tip: `<b>${s.year}${s.inProgress ? " (in progress)" : ""}</b> · ${f1(s.score)}<br>${LEG_KEYS.map(([kk, nn]) => `${nn}: ${f1(s[kk] || 0)}`).join("<br>")}${s.last ? `<br>Last place: ${f1(s.last)}` : ""}` })), LEG_KEYS)}${legLegend()}</div>` : ""}
-      <div class="card"><div class="card-head"><h2>Draft tendencies</h2><p>${hb ? `${hb.drafts} full drafts, ${X.habits.years[0]}–${X.habits.years[X.habits.years.length - 1]} · hover a label for the numbers` : `First-round picks, 2015–${CUR}`}</p></div>
+      <div class="card"><div class="card-head"><h2>Draft tendencies</h2><p>${hb ? `${hb.drafts} full drafts, ${X.habits.years[0]}–${X.habits.years[X.habits.years.length - 1]} · hover or tap a label for the numbers` : `First-round picks, 2015–${CUR}`}</p></div>
         ${hb ? `<div class="pill-row">${habitTags(hb, hl).map(g => `<span class="badge tag${g.plain ? " plain" : ""}" data-tip="${g.tip}">${g.label}</span>`).join("")}</div>
         <h3 style="margin-top:1rem">Players per draft, vs. the league</h3>
         ${hbars(["QB", "RB", "WR", "TE", "K", "DEF"].map(pp => ({ label: `${pp} · ${f1(hb["n" + pp])}`, value: +(hb["n" + pp] - hl["n" + pp]).toFixed(1), tip: `<b>${pp}</b><br>${f1(hb["n" + pp])} per draft · league ${f1(hl["n" + pp])}` })), { diverging: true, fmt: v => sgn(v, 1), sdec: 1 })}
@@ -1368,6 +1372,20 @@
     </div>`;
   }
 
+  // ---------- sideways-scroll hint ----------
+  // fades the right edge of a table or the tab strip while there is more to see that way
+  const fade = el => el.classList.toggle("more", el.scrollWidth - el.clientWidth - el.scrollLeft > 4);
+  const fadeAll = () => {
+    document.querySelectorAll(".table-wrap, .bracket, .seg, #tabs").forEach(fade);
+    document.querySelectorAll(".table-wrap").forEach(w => {
+      const th = w.querySelector("thead th"); if (!th || w.querySelector(".heat, .rowh, [colspan]") || w.matches(".board")) return;
+      w.classList.add(/^(#|seed|grade|rank|rk)?$/i.test(th.textContent.trim()) ? "pin2" : "pin1");
+    });
+  };
+  document.addEventListener("scroll", e => { if (e.target.matches && e.target.matches(".table-wrap, .bracket, .seg, #tabs")) fade(e.target); }, true);
+  let fz; new MutationObserver(() => { cancelAnimationFrame(fz); fz = requestAnimationFrame(fadeAll); }).observe(app, { childList: true, subtree: true });
+  addEventListener("resize", fadeAll);
+
   // ---------- router ----------
   function route() {
     const [, page = "", arg = ""] = (location.hash || "#/").split("/");
@@ -1375,6 +1393,9 @@
     const fn = map[page] || pageHome;
     app.innerHTML = fn(decodeURIComponent(arg));
     document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#/" + ({ retro: "draft", season: "" }[page] ?? page)));
+    const tabs = document.getElementById("tabs"), on = tabs.querySelector(".active");   // keep the current tab in view on phones
+    if (on && tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft = on.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2;
+    fadeAll();
     const ms = document.getElementById("mgrSel"); ms && ms.addEventListener("change", () => location.hash = "#/managers/" + ms.value);
     tip.classList.remove("show");
   }
