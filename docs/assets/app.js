@@ -227,16 +227,17 @@
   function divColor(p) {
     const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
     const mid = dark ? [42, 50, 60] : [238, 241, 245];
-    const pos = [42, 157, 143], neg = [231, 111, 81];  // teal / sienna, same as --pos / --neg
+    const pos = dark ? [51, 120, 200] : [11, 92, 173], neg = [196, 43, 52];  // blue / red, like --pos / --neg
     const t = Math.min(1, Math.abs(p - 0.5) * 2.4);
     const end = p >= 0.5 ? pos : neg;
     const c = mid.map((v, i) => Math.round(v + (end[i] - v) * t));
-    const lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]);
-    return { bg: `rgb(${c.join(",")})`, fg: lum < 140 ? "#fff" : (dark ? "#e8ecf1" : "#14181d") };
+    // white or near-black text, whichever has more contrast on this cell
+    const [r, g, b] = c.map(v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    return { bg: `rgb(${c.join(",")})`, fg: 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.19 ? "#fff" : "#14181d" };
   }
   function seqColor(v, lo, hi) {
-    // single-hue teal ramp, light -> dark (lightness strictly decreasing)
-    const steps = ["#e0f2ef", "#c7e8e3", "#addcd6", "#93d0c8", "#79c3ba", "#5fb6ab", "#45a99d", "#2a9d8f", "#238b7f", "#1d7a70", "#176860", "#115750", "#0c4640"];
+    // single-hue green ramp, light -> dark (lightness strictly decreasing)
+    const steps = ["#e0f2e9", "#c6e7d6", "#acdbc3", "#92cfb0", "#78c29d", "#5fb58a", "#47a97b", "#2f9e6e", "#24845a", "#1c7751", "#126443", "#085236", "#004029"];
     const t = Math.max(0, Math.min(1, (v - lo) / (hi - lo || 1)));
     const i = Math.round(t * (steps.length - 1));
     return { bg: steps[i], fg: i >= 8 ? "#fff" : "#14181d" };
@@ -1188,7 +1189,7 @@
   }
 
 
-  /** Manager filter for scatterplots with one dot per manager-season: the chosen manager's dots stay teal and get labeled, the rest go gray. */
+  /** Manager filter for scatterplots with one dot per manager-season: the chosen manager's dots stay green and get labeled, the rest go gray. */
   function mgrFilter(id, list) {
     const key = "flt_" + id, sel = list.includes(sessionStorage.getItem(key)) ? sessionStorage.getItem(key) : "";
     setTimeout(() => { const el = document.getElementById(id); el && el.addEventListener("change", () => { sessionStorage.setItem(key, el.value); const y = scrollY; route(); scrollTo(0, y); }); });
@@ -1356,7 +1357,7 @@
         ${hb ? `<div class="pill-row">${habitTags(hb, hl).map(g => `<span class="badge tag${g.plain ? " plain" : ""}" data-tip="${g.tip}">${g.label}</span>`).join("")}</div>
         <h3 style="margin-top:1rem">Players per draft, vs. the league</h3>
         ${hbars(["QB", "RB", "WR", "TE", "K", "DEF"].map(pp => ({ label: `${pp} · ${f1(hb["n" + pp])}`, value: +(hb["n" + pp] - hl["n" + pp]).toFixed(1), tip: `<b>${pp}</b><br>${f1(hb["n" + pp])} per draft · league ${f1(hl["n" + pp])}` })), { diverging: true, fmt: v => sgn(v, 1), sdec: 1 })}
-        <p class="note">Bars show how many more (teal) or fewer (orange) players ${esc(k)} takes at each position than the league average, per 15-round draft. Keepers count as picks.</p>` : ""}
+        <p class="note">Bars show how many more (blue) or fewer (red) players ${esc(k)} takes at each position than the league average, per 15-round draft. Keepers count as picks.</p>` : ""}
         ${sg.length ? `<p><b>Draft grade by season:</b> ${sg.map(r => `<a href="#/draft/${r.year}">${r.year}</a> ${gradePill(r.grade)}`).join(" ")}</p>` : ""}
         <h3 style="margin-top:1rem">First-round picks</h3>
         ${table([
