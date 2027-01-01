@@ -44,7 +44,7 @@ After a ClickyDraft draft, add its ids to `DRAFTS` in `fetch_clicky.py` and run 
 
 ## Look and feel
 
-The theme matches the personal pages of [matt-albar.github.io](https://matt-albar.github.io/): Fraunces headings, Inter body text, and Lincoln green with blue in support. Data colors are blue for good, red for bad and gray in the middle. Both sites store the light/dark choice under the same `theme` key, so the setting carries between them.
+The theme matches the personal-projects section of [matt-albar.github.io](https://matt-albar.github.io/): Fraunces headings, Inter body text, and the charcoal / Persian green / saffron / burnt sienna palette. Data colors (teal for good, sienna for bad, gray in the middle) passed the dataviz palette validator in light and dark mode. Both sites store the light/dark choice under the same `theme` key, so the setting carries between them.
 
 ## Preview locally
 
